@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 root="$PWD"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
-node test.mjs
+npm test
 cd "$HOME"
 node - "$root" "$(command -v node)" <<'JS'
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process')
