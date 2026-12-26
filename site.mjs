@@ -1,77 +1,149 @@
-import {chromium} from 'playwright-core'
 const origin='https://www.loot-drop.io'
+const indexUrl=origin+'/rebuilds'
+const maxPlans=20
+const maxResponse=4_000_000
+const fold=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+const decode=s=>s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k)=>{
+ const table={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}
+ if(k[0]!=='#')return table[k.toLowerCase()]??m
+ const n=k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):Number(k.slice(1))
+ return n>=0&&n<=0x10ffff?String.fromCodePoint(n):m
+})
+export function htmlText(html){
+ return decode(html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'')
+  .replace(/<\/?(?:p|div|h[1-6]|li|tr|td|section|header|footer|main|article|br|span)\b[^>]*>/gi,'\n')
+  .replace(/<[^>]+>/g,'')).split('\n').map(s=>s.trim()).filter(Boolean).join('\n')
+}
+function sameSite(value,base=origin){
+ try {const u=new URL(value,base);return u.origin===origin&&!u.username&&!u.password?u.href:null}catch{return null}
+}
+function planUrl(value,base=origin){
+ const url=sameSite(value,base)
+ return url&&/^\/rebuild\/\d+-[a-z0-9-]+\/?$/i.test(new URL(url).pathname)?url.split(/[?#]/)[0].replace(/\/$/,''):null
+}
+export function planLinks(html,base){
+ const result=[]
+ for(const a of html.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
+  const url=planUrl(decode(a[1]),base)
+  if(url)result.push({url,text:htmlText(a[2])})
+ }
+ return result
+}
 export function parsePlan(text,url){
  const lines=text.split('\n').map(x=>x.trim()).filter(Boolean)
- const before=label=>lines[lines.indexOf(label)-1]||null
- const company=text.match(/Based on the failure of (.+?)(?: ·|\n)/i)?.[1]
- const rebuild=lines[lines.indexOf('REBUILD PLAN')+1]
- if(!company||!lines.includes('REBUILD PLAN')||!rebuild)throw Error('Unknown plan format')
+ const before=label=>{
+  const i=lines.findIndex(s=>s.toUpperCase()===label)
+  return i>0?lines[i-1]:null
+ }
+ const company=text.match(/Based on the failure of\s+(.+?)(?: ·|\n|$)/i)?.[1]
+ const i=lines.findIndex(s=>s.toUpperCase()==='REBUILD PLAN')
+ const rebuild=i>=0?lines[i+1]:null
+ if(!company||!rebuild)throw Error('Unknown plan format')
  const rating=(label,re)=>re.test(before(label)||'')?before(label):null
+ const concept=text.match(/WHAT TO BUILD\s+([\s\S]*?)(?=\n(?:\d{2}\s*[—–-]|DIED FROM:|$)|$)/i)?.[1]||null
  return {url,company,rebuild,cause:text.match(/DIED FROM:\s*([^\n]+)/i)?.[1]||null,
   market:rating('MARKET POTENTIAL',/^(high|medium|low)$/i),
   scalability:rating('SCALABILITY',/^[0-5]\s*\/\s*5$/),
   difficulty:rating('BUILD DIFFICULTY',/^(easy|medium|hard)$/i),
-  concept:text.match(/WHAT TO BUILD\s+([^\n]+)/i)?.[1]?.slice(0,480)||null}
+  concept}
 }
 export function parseStats(text,url){
  const failures=text.match(/([\d,]+)\s+failures\b/i)?.[1]
  if(!failures)throw Error('Missing category data')
- const shares=Object.fromEntries([...text.matchAll(/^(Competition|No Market Need|Product\/Tech Failure|Unit Economics|Team\/Founder Conflict|Ran Out of Cash|Legal\/Regulatory)\s+([\d.]+)%/gim)].map(m=>[m[1],Number(m[2])]))
+ const shares=Object.fromEntries([...text.matchAll(/^(Competition|No Market Need|Product\/Tech Failure|Unit Economics|Team\/Founder Conflict|Ran Out of Cash|Legal\/Regulatory)\s+([\d.]+)\s*%/gim)].map(m=>[m[1],Number(m[2])]))
  return {url,failures:Number(failures.replaceAll(',','')),sharesPercent:shares,capital:text.match(/(\$[\d.,]+[KMB]?)\s+capital burned/i)?.[1]||null,averageYears:text.match(/([\d.]+)\s*yr\s+avg lifespan/i)?.[1]||null}
 }
-export async function readSite({queries,category}){
- const browser=await chromium.launch({channel:'chrome',headless:true,timeout:8000}).catch(()=>{throw Error('Cannot start headless Chrome for Loot Drop. Check Chrome installation and sandbox permissions.')})
- try{
-  const context=await browser.newContext({serviceWorkers:'block'})
-  await context.route('**/*',route=>{
-   const req=route.request()
-   if(req.isNavigationRequest()&&new URL(req.url()).origin!==origin)return route.abort()
-   return route.continue()
-  })
-  const page=await context.newPage()
-  page.setDefaultTimeout(9000)
-  async function open(url){
-   const response=await page.goto(url,{waitUntil:'domcontentloaded'})
-   if(!response?.ok()||new URL(page.url()).origin!==origin)throw Error('Loot Drop unavailable')
+export function httpReader(fetcher=fetch){
+ return async url=>{
+  if(!sameSite(url))throw Error('Only Loot Drop URLs are allowed')
+  let res
+  try{res=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{accept:'text/html, application/xml, text/xml, text/plain'}})}
+  catch(e){throw Error('Loot Drop HTTP request failed: '+(e.cause?.code||e.name||'network error'))}
+  if(!res.ok)throw Error('Loot Drop HTTP '+res.status)
+  if(!res.body)throw Error('Empty HTTP response')
+  let size=0
+  const decoder=new TextDecoder()
+  let html=''
+  for await(const chunk of res.body){
+   size+=chunk.byteLength
+   if(size>maxResponse)throw Error('HTTP response exceeded size limit')
+   html+=decoder.decode(chunk,{stream:true})
   }
-  await open(origin+'/rebuilds')
-  const selector='a[href^="/rebuild/"]'
-  await page.locator(selector).first().waitFor()
-  const candidates=new Map(),warnings=[],comparisons=[]
-  for(const term of queries){
-   const search=page.getByPlaceholder('Search rebuild plans...')
-   await search.fill(term)
-   // The site debounces its client-side filter. Ignore stale or unrelated cards.
-   await page.waitForTimeout(650)
-   const cards=await page.locator(selector).evaluateAll(as=>as.map(a=>[a.pathname,a.innerText]))
-   if(cards.length&&!cards.some(([,body])=>body.includes('Based on ')))throw Error('Unexpected Loot Drop card format')
-   if(!cards.length&&!await page.getByText(/No rebuild opportunities match/i).isVisible())throw Error('Loot Drop search did not finish')
-   let matched=false
-   for(const [path,body] of cards){
-    if(!/^\/rebuild\/\d+-[a-z0-9-]+$/i.test(path))continue
-    const summary=body.split('\n')[3]?.toLowerCase()||''
-    if(!summary.includes(term))continue
-    matched=true
-    const url=origin+path
-    candidates.set(url,[...candidates.get(url)||[],term])
-   }
-   if(cards.length&&!matched)warnings.push('No visible summary confirmed the term '+term)
+  return html+decoder.decode()
+ }
+}
+const locs=xml=>Array.from(xml.matchAll(/<loc\b[^>]*>([\s\S]*?)<\/loc>/gi),m=>decode(m[1].trim()))
+async function sitemap(get){
+ const robots=await get(origin+'/robots.txt').catch(()=> '')
+ const roots=Array.from(robots.matchAll(/^Sitemap:\s*(\S+)/gim),m=>sameSite(m[1])).filter(Boolean)
+ if(!roots.length)roots.push(origin+'/sitemap.xml')
+ const visited=new Set(),plans=new Set()
+ const queue=[...new Set(roots)]
+ while(queue.length&&visited.size<5){
+  const url=queue.shift()
+  if(visited.has(url))continue
+  visited.add(url)
+  const xml=await get(url).catch(()=> '')
+  for(const link of locs(xml)){
+   const plan=planUrl(link)
+   if(plan)plans.add(plan)
+   else if(/<sitemapindex\b/i.test(xml)&&sameSite(link))queue.push(link)
   }
-  for(const [url,terms] of [...candidates].slice(0,6)){
+ }
+ return [...plans]
+}
+function termMatches(text,queries){
+ const clean=' '+fold(text)+' '
+ return queries.filter(q=>clean.includes(' '+fold(q)+' '))
+}
+export async function readSite({queries,category},get=httpReader()){
+ // Read the public HTML and sitemap. Never guess private APIs or execute page scripts.
+ const warnings=[],comparisons=[],candidates=new Map()
+ let stats=null,categoryText=''
+ let index
+ try{index=await get(indexUrl)}
+ catch(e){throw Error(e.message)}
+ const indexLinks=planLinks(index,indexUrl)
+ for(const {url,text} of indexLinks){
+  const terms=termMatches(text,queries)
+  if(terms.length)candidates.set(url,terms)
+ }
+ if(category){
+  const slug=category.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+  const url=origin+'/deep-dive/'+slug
+  try{
+   const html=await get(url)
+   categoryText=htmlText(html)
+   stats=parseStats(categoryText,url)
+   if(!Object.keys(stats.sharesPercent).length)warnings.push('Category failure percentages could not be parsed')
+   for(const link of planLinks(html,url))if(!candidates.has(link.url))candidates.set(link.url,[])
+  }catch(e){warnings.push('Category unavailable: '+e.message)}
+ }
+ // When the index is client-rendered, find known company names in the category text
+ // and match those names to real published rebuild URLs from the site's sitemap.
+ if(categoryText){
+  const text=' '+fold(categoryText)+' '
+  const urls=await sitemap(get)
+  for(const url of urls){
+   const slug=new URL(url).pathname.split('/').pop().replace(/^\d+-/,'')
+   const name=fold(slug)
+   if(name.length>=3&&text.includes(' '+name+' ')&&!candidates.has(url))candidates.set(url,[])
+  }
+ }
+ if(!indexLinks.length)warnings.push('The HTTP index did not expose rebuild links. Only category-linked or sitemap-matched plans can be checked.')
+ if(candidates.size>maxPlans)warnings.push('Candidate limit reached; remaining plans were not read.')
+ const ranked=[...candidates].sort((a,b)=>b[1].length-a[1].length).slice(0,maxPlans)
+ for(let i=0;i<ranked.length;i+=4){
+  await Promise.all(ranked.slice(i,i+4).map(async ([url])=>{
    try{
-    await open(url)
-    await page.getByText(/^build difficulty$/i).first().waitFor({timeout:3500}).catch(()=>{})
-    const plan=parsePlan(await page.locator('body').innerText(),url)
-    comparisons.push({...plan,terms})
-   }catch{warnings.push('Could not read '+url)}
-  }
-  let stats=null
-  if(category){
-   const slug=category.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
-   const url=origin+'/deep-dive/'+slug
-   try{await open(url);stats=parseStats(await page.locator('body').innerText(),url)}
-   catch{warnings.push('Category unavailable: '+url)}
-  }
-  return {comparisons,warnings,stats}
- }finally{await browser.close()}
+    const plan=parsePlan(htmlText(await get(url)),url)
+    const terms=termMatches(plan.concept||'',queries)
+    if(terms.length)comparisons.push({...plan,concept:plan.concept?.slice(0,480),terms})
+   }catch(e){warnings.push('Could not read '+url+': '+e.message)}
+  }))
+ }
+ comparisons.sort((a,b)=>b.terms.length-a.terms.length||a.url.localeCompare(b.url))
+ // Public HTML links may be paginated or incomplete, so never imply exhaustive search.
+ if(!candidates.size)warnings.push('No candidate links discovered in the available HTTP pages.')
+ return {comparisons:comparisons.slice(0,6),warnings,stats}
 }

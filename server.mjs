@@ -30,7 +30,7 @@ async function handle(raw){
  const {id,method,params:p}=m
  if(id===undefined)return
  const ok=result=>({jsonrpc:'2.0',id,result})
- if(method==='initialize')return ok({protocolVersion:versions.includes(p?.protocolVersion)?p.protocolVersion:versions[0],serverInfo:{name:'falsify',version:'0.5.0'},capabilities:{tools:{}}})
+ if(method==='initialize')return ok({protocolVersion:versions.includes(p?.protocolVersion)?p.protocolVersion:versions[0],serverInfo:{name:'falsify',version:'0.6.0'},capabilities:{tools:{}}})
  if(method==='ping')return ok({})
  if(method==='tools/list')return ok({tools})
  if(method!=='tools/call')return err(id,-32601,'Method not found')

@@ -58,3 +58,32 @@ assert.equal(result.proposal.kind,'new proposal')
 assert.equal((await lookup(input,mock([]))).status,'no_matches')
 await assert.rejects(lookup(input,async()=>{throw Error('unavailable')}),/unavailable/)
 console.log('Native ratings, proposal separation, deduplication, no matches and retrieval errors passed')
+const {readSite,httpReader}=await import('./site.mjs')
+const origin='https://www.loot-drop.io'
+const planPage='<h1>REBUILD PLAN</h1><h2>Example</h2><p>Based on the failure of Original · UK</p><div>HIGH</div><div>MARKET POTENTIAL</div><div>3/5</div><div>SCALABILITY</div><div>HARD</div><div>BUILD DIFFICULTY</div><h3>WHAT TO BUILD</h3><p>A solar installation marketplace.</p><h3>02 — WHAT KILLED THE ORIGINAL</h3><p>DIED FROM: COMPETITION</p>'
+const fixturePages=new Map([
+ [origin+'/rebuilds','<a href="/rebuild/1-example">Solar installation</a><a href="https://example.org/rebuild/2-test">Solar</a>'],
+ [url,planPage],
+ [origin+'/deep-dive/energy','<p>10 FAILURES</p><p>Competition 20%</p>'],
+ [origin+'/robots.txt','Sitemap: '+origin+'/sitemap.xml'],
+ [origin+'/sitemap.xml','<urlset></urlset>']
+])
+const seen=[]
+const reader=httpReader(async target=>{
+ seen.push(target)
+ return new Response(fixturePages.get(target)||'',{status:fixturePages.has(target)?200:404})
+})
+const liveFixture=await readSite({queries:['solar'],category:'Energy'},reader)
+assert.equal(liveFixture.comparisons[0].market,'HIGH')
+assert.equal(liveFixture.stats.failures,10)
+assert.equal(liveFixture.warnings.length,0)
+assert.ok(seen.every(u=>new URL(u).origin===origin))
+fixturePages.set(origin+'/rebuilds','<script>dynamic</script>')
+fixturePages.set(origin+'/deep-dive/energy','<p>10 FAILURES</p><p>Competition 20%</p><p>Example</p>')
+fixturePages.set(origin+'/sitemap.xml','<urlset><url><loc>'+url+'</loc></url></urlset>')
+const rendered=await readSite({queries:['solar'],category:'Energy'},reader)
+assert.equal(rendered.comparisons.length,1)
+assert.ok(rendered.warnings.length)
+await assert.rejects(httpReader(async()=>new Response('',{status:302,headers:{location:'https://example.org'}}))(url),/302/)
+await assert.rejects(httpReader(async()=>{throw Object.assign(new Error('network'),{cause:{code:'ENOTFOUND'}})})(url),/ENOTFOUND/)
+console.log('HTTP index, category, sitemap, same-origin and network error fixtures passed')

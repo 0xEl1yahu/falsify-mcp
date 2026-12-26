@@ -1,6 +1,6 @@
-# Falsify • idea investigation MCP v0.5
+# Falsify • idea investigation MCP v0.6
 
-Node 22 or newer and Google Chrome. Run `npm install` once. Unzip into a permanent directory, open a terminal there and run `node test.mjs`. The stdio server starts on demand. No background process is needed.
+Node 22 or newer. No dependencies to install. Unzip into a permanent directory, open a terminal there and run `node test.mjs`. The stdio server starts on demand. No background process is needed.
 
 ## Connect
 
@@ -20,7 +20,7 @@ For ChatGPT web, local stdio entries do not connect directly. Run `node test.mjs
 
 ## Loot Drop only
 
-Call research_idea with a functional description in idea. Optionally pass proposalName separately, category and up to four public product terms in terms. The server filters Loot Drop's Rebuild Plans by function in a temporary headless Chrome session and reads up to six matching plans and a category deep dive. It checks the first page per term. No general search, saved examples or custom scores. Missing ratings stay null. A network or site failure is distinct from no matches. Chrome needs access to Loot Drop and the resources its pages load. Only generic search terms go in the filter. Do not put confidential information in search terms. The proposal is always treated as new.
+Call research_idea with a functional description in idea. Optionally pass proposalName separately, category and up to four public product terms in terms. The server uses native HTTP GET requests to Loot Drop and parses public rebuild pages and category deep dives. It discovers published links from the rebuild index, category page and sitemap, checks at most twenty candidates per request and ranks them by matching public functional terms. The HTML index may be client-rendered, so this is a limited search, not a full-database query. If discovery or parsing is incomplete the response includes warnings. There is no browser, external search, API key, saved example or custom score. Missing ratings stay null. Network failures are returned as errors. The proposal name and functional description are not transmitted to the website. The proposal is always treated as new.
 
 Remove registrations with `claude mcp remove falsify -s user`, `codex mcp remove falsify` and `agy mcp remove falsify`. Remove only the falsify entry from project or desktop configs if used.
 
