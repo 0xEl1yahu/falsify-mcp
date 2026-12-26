@@ -1,4 +1,4 @@
-# Falsify • idea investigation MCP v0.1
+# Falsify • idea investigation MCP v0.4
 
 Node 22 or newer. No package install. Unzip into a permanent directory, open a terminal there and run `node test.mjs`. The stdio server starts on demand. No background process is needed.
 
@@ -16,15 +16,11 @@ sh connect.sh antigravity
 
 Restart the clients. Verify with `claude mcp get falsify`, `codex mcp get falsify` and Antigravity's `/mcp`. Claude Code uses the first command. For Claude Desktop, merge the falsify entry printed by setup.mjs into mcpServers in the desktop app's developer configuration. For Antigravity IDE builds using a separate settings file, use Manage MCP Servers and merge the same entry. Keep other entries. Codex and compatible ChatGPT desktop builds use the shared Codex configuration. Availability depends on client version, workspace trust and policy.
 
-For ChatGPT web, local stdio entries do not connect directly. Run `node test.mjs --live` then `node server.mjs --http` on a machine that allows loopback listeners. This provides a stateless Streamable HTTP JSON POST endpoint at http://127.0.0.1:8765/mcp. Connect via a supported private OpenAI Secure MCP Tunnel or access-controlled gateway with a private upstream, and configure that endpoint in the account. No tunnel, OAuth or public exposure is included. Never publish this unauthenticated listener. It accepts loopback Host values and no Origin header. Keep the Exa key off shared deployments. Ctrl-C stops HTTP.
+For ChatGPT web, local stdio entries do not connect directly. Run `node test.mjs --live` then `node server.mjs --http` on a machine that allows loopback listeners. This provides a stateless Streamable HTTP JSON POST endpoint at http://127.0.0.1:8765/mcp. Connect via a supported private OpenAI Secure MCP Tunnel or access-controlled gateway with a private upstream, and configure that endpoint in the account. No tunnel, OAuth or public exposure is included. Never publish this unauthenticated listener. It accepts loopback Host values and no Origin header.  Ctrl-C stops HTTP.
 
-## Try it
+## Loot Drop only
 
-“Use Falsify to investigate a dependency checker for parallel coding agents. The buyer is a platform engineering lead. Plan the searches, research alternatives and contradictory findings with web search, audit the evidence, and give separate business and engineering recommendations.”
-
-The host model writes the memo. plan_investigation returns the reusable methodology and query suggestions. Use the host's web tool or search_public. The latter sends a public query to Exa and may incur charges only when EXA_API_KEY is provided to the server process. No key is bundled. No search runs automatically. Never send confidential repository details. The server reads its prompt and supplied inputs only. It does not crawl private repositories, save history or independently verify facts.
-
-audit_evidence accepts idea and an evidence array. Each row needs claim, lens, stance (supports/challenges/unclear), source, date, event and limitation. Use stable event IDs across duplicate reporting. Matching uses trimmed, lowercased claim and event text. The tool flags missing lenses and conflicting stances. It cannot infer that differently worded claims are equivalent. See prompt.md for the seven lenses.
+Ask your host to use research_idea with an idea and optional category. For example: “Use Falsify on Example developer tool, a scheduler for parallel coding agents, using only Loot Drop.” This build replaces earlier research and scoring tools with one read-only tool. No API key, network requests, proprietary scoring, or historical model. The bundled snapshot covers Developer Tools and two example rebuilds only, checked 26 December 2026. It is not a mirror of the site. The client needs browsing for live lookups or other categories. The server supplies only Loot Drop URLs. The client is responsible for obeying that restriction during browsing.
 
 Remove registrations with `claude mcp remove falsify -s user`, `codex mcp remove falsify` and `agy mcp remove falsify`. Remove only the falsify entry from project or desktop configs if used.
 

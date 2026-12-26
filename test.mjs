@@ -24,14 +24,16 @@ for(const http of process.argv.includes("--live")?[false,true]:[false]){
  const idea='Example developer tool'
  assert.equal((await rpc('initialize',{protocolVersion:'2025-06-18'})).protocolVersion,'2025-06-18')
  await rpc('notifications/initialized',{},true)
- assert.equal((await rpc('tools/list')).tools.length,3)
- assert.match((await call('plan_investigation',{idea,keywords:'coding agent coordination'})).content[0].text,/loot-drop/)
- assert.ok((await call('search_public',{query:'test'})).isError)
- assert.ok((await call('audit_evidence',{idea,evidence:[{}]})).isError)
- const row={claim:'checks prove integration',lens:'technical delivery',event:'run-1',source:'fixture',date:'2026-12-26',limitation:'synthetic'}
- const result=JSON.parse((await call('audit_evidence',{idea,evidence:['supports','challenges'].map(stance=>({...row,stance}))})).content[0].text)
- assert.equal(result.claims[0].distinctEvents,1);assert.equal(result.claims[0].assessment,'contested')
- assert.equal(result.unexamined.length,6)
+ assert.equal((await rpc('tools/list')).tools.length,1)
+ const result=JSON.parse((await call('research_idea',{idea})).content[0].text)
+ assert.equal(result.ideaRating,null)
+ assert.equal(result.snapshot.failures,65)
+ assert.equal(result.snapshot.examples[1].scalability,'3/5')
+ for(const url of [...result.browse,result.snapshot.url,...result.snapshot.examples.map(e=>e.url)])assert.equal(new URL(url).hostname,'www.loot-drop.io')
+ assert.equal(JSON.parse((await call('research_idea',{idea:'solar panels'})).content[0].text).snapshot,null)
+ assert.ok((await call('research_idea',{idea,url:'https://example.org'})).isError)
+ assert.equal(await call('search_public',{query:'test'}),undefined)
+ console.log(result.snapshot.category,result.snapshot.sharesPercent)
  console.log(http?'HTTP':'stdio','passed')
  }finally{child.kill()}
 }
@@ -42,7 +44,7 @@ for(const [method,origin,expected] of [['GET',null,405],['POST','https://untrust
  const req=Object.assign(Readable.from([JSON.stringify({jsonrpc:'2.0',id:4,method:'tools/list'})]),{method,url:'/mcp',headers:{host:'localhost:8765',origin,'content-type':'application/json'}})
  let status,body
  await httpHandler(req,{writeHead(code){status=code},end(msg){body=msg}})
- assert.equal(status,expected);if(status===200)assert.equal(JSON.parse(body).result.tools.length,3)
+ assert.equal(status,expected);if(status===200)assert.equal(JSON.parse(body).result.tools.length,1)
 }
 console.log('HTTP handler passed in memory')
 clearTimeout(timeout)
