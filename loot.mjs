@@ -1,19 +1,30 @@
+import {readSite} from './site.mjs'
 export const base='https://www.loot-drop.io'
-export const snapshot={
- checked:'2026-12-26',category:'Developer Tools',url:base+'/deep-dive/developer-tools',
- failures:65,reportedFundingUSD:702000000,averageYears:3.7,
- sharesPercent:{Competition:76.9,'No Market Need':15.4,'Product/Tech Failure':3.1,'Unit Economics':1.5,'Team/Founder Conflict':1.5,'Ran Out of Cash':1.5},
- examples:[
-  {company:'Sider',rebuild:'ContextCode',cause:'Competition',market:'High',scalability:'4/5',difficulty:'Easy',url:base+'/rebuild/2494-sider',scope:'Automated code review'},
-  {company:'Dev Tools AI',rebuild:'CodeGuard AI',cause:'Competition',market:'Medium',scalability:'3/5',difficulty:'Medium',url:base+'/rebuild/1256-dev-tools-ai',scope:'Code security and compliance'}
- ]
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+const words=s=>s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]
+export function plan({idea,proposalName,terms=[],category}){
+ const implicit=idea.match(/^([A-Z][\w.-]*)\s+(?:is|helps|coordinates|orchestrates|provides|manages|builds|automates|lets|runs|schedules)\b/)?.[1]
+ const name=(proposalName||implicit||'').trim()
+ const description=name?idea.split(name).join(' '):idea
+ const queries=terms.slice()
+ // Prefer the host's public functional phrases. Use a small lexical fallback.
+ if(!queries.length&&words(description).length>1){
+  const stop=new Set('this that with from want build platform helps company make using would tool idea product startup project have will about'.split(' '))
+  queries.push(...words(description).filter(w=>w.length>3&&!stop.has(w)))
+ }
+ const clean=[...new Set(queries.map(q=>q.trim().toLowerCase()).filter(q=>norm(q)&&(!name||!norm(q).includes(norm(name)))&&!/[:/@]/.test(q)))].slice(0,4)
+ if(!clean.length)throw Error('Describe what the proposal does or supply functional terms. A name alone is insufficient.')
+ return {name,queries:clean,category:category?.trim()||null}
 }
-export function lookup({idea,category}){
- const dev=category?category.trim().toLowerCase()==='developer tools':/\b(developer tools?|coding agents?|git worktrees?|code review|software development|devtools)\b/i.test(idea)
- return {idea,source:'Loot Drop only',suggestedCategory:dev?snapshot.category:category||null,
-   categoryBasis:category?'host supplied':'keyword suggestion; confirm fit',
-   snapshot:dev?snapshot:null,ideaRating:null,
-   evidenceStatus:dev?'Cached category and two adjacent examples. Check the database for an exact match.':'No cached category. Use the linked Loot Drop pages with host browsing.',
-   browse:[base+'/database-view',base+'/deep-dives',base+'/rebuilds',base+'/why-they-fail',base+'/faq'],
-   interpretation:'Percentages describe failures in this category. Ratings belong to individual rebuilds. Never infer a success probability or a score for an unlisted idea.'}
+export async function lookup(input,read=readSite){
+ const spec=plan(input)
+ const {comparisons,stats,warnings}=await read(spec)
+ const seen=new Set()
+ const matches=comparisons.filter(c=>{
+  if(spec.name&&[c.company,c.rebuild].some(x=>norm(x)===norm(spec.name)))return false
+  if(seen.has(c.url))return false
+  seen.add(c.url)
+  return true
+ })
+ return {proposal:{name:spec.name||null,idea:input.idea,kind:'new proposal'},source:'Loot Drop',checked:new Date().toISOString(),queries:spec.queries,category:spec.category,stats,comparisons:matches,warnings,status:warnings.length?'partial':matches.length?'ok':'no_matches',framework:base+'/why-they-fail'}
 }

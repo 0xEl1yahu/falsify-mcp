@@ -21,20 +21,13 @@ for(const http of process.argv.includes("--live")?[false,true]:[false]){
  assert.equal(out.id,id);return out.result
  }
  const call=(name,args)=>rpc('tools/call',{name,arguments:args})
- const idea='Example developer tool'
- assert.equal((await rpc('initialize',{protocolVersion:'2025-06-18'})).protocolVersion,'2025-06-18')
- await rpc('notifications/initialized',{},true)
- assert.equal((await rpc('tools/list')).tools.length,1)
- const result=JSON.parse((await call('research_idea',{idea})).content[0].text)
- assert.equal(result.ideaRating,null)
- assert.equal(result.snapshot.failures,65)
- assert.equal(result.snapshot.examples[1].scalability,'3/5')
- for(const url of [...result.browse,result.snapshot.url,...result.snapshot.examples.map(e=>e.url)])assert.equal(new URL(url).hostname,'www.loot-drop.io')
- assert.equal(JSON.parse((await call('research_idea',{idea:'solar panels'})).content[0].text).snapshot,null)
- assert.ok((await call('research_idea',{idea,url:'https://example.org'})).isError)
- assert.equal(await call('search_public',{query:'test'}),undefined)
- console.log(result.snapshot.category,result.snapshot.sharesPercent)
- console.log(http?'HTTP':'stdio','passed')
+ const idea="A solar panel installation marketplace"
+ assert.equal((await rpc("initialize",{protocolVersion:"2025-06-18"})).protocolVersion,"2025-06-18")
+ await rpc("notifications/initialized",{},true)
+ assert.equal((await rpc("tools/list")).tools.length,1)
+ assert.ok((await call("research_idea",{idea:"Placeholder"})).isError)
+ assert.ok((await call("research_idea",{idea,url:"https://example.org"})).isError)
+ console.log(http?"HTTP":"stdio","passed")
  }finally{child.kill()}
 }
 process.argv.push('--handler-only')
@@ -48,3 +41,20 @@ for(const [method,origin,expected] of [['GET',null,405],['POST','https://untrust
 }
 console.log('HTTP handler passed in memory')
 clearTimeout(timeout)
+const {lookup,plan}=await import('./loot.mjs')
+const {parsePlan,parseStats}=await import('./site.mjs')
+const input={proposalName:'Placeholder',idea:'A new marketplace',terms:['Placeholder','solar','solar']}
+assert.deepEqual(plan(input).queries,['solar'])
+assert.throws(()=>plan({idea:'Placeholder'}))
+const url='https://www.loot-drop.io/rebuild/1-example'
+const record=parsePlan('REBUILD PLAN\nExample\nBased on the failure of Original · UK\nHIGH\nMARKET POTENTIAL\n3/5\nSCALABILITY\nHARD\nBUILD DIFFICULTY\nDIED FROM: COMPETITION',url)
+assert.deepEqual([record.market,record.scalability,record.difficulty],['HIGH','3/5','HARD'])
+assert.equal(parsePlan('REBUILD PLAN\nExample\nBased on the failure of Original · UK\n',url).market,null)
+assert.equal(parseStats('10 FAILURES\nCompetition 20%',url).sharesPercent.Competition,20)
+const mock=rows=>async()=>({comparisons:rows,warnings:[],stats:null})
+const result=await lookup(input,mock([{...record,company:input.proposalName},{...record,rebuild:input.proposalName},record,record]))
+assert.deepEqual(result.comparisons,[record])
+assert.equal(result.proposal.kind,'new proposal')
+assert.equal((await lookup(input,mock([]))).status,'no_matches')
+await assert.rejects(lookup(input,async()=>{throw Error('unavailable')}),/unavailable/)
+console.log('Native ratings, proposal separation, deduplication, no matches and retrieval errors passed')

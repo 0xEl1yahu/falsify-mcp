@@ -1,6 +1,6 @@
-# Falsify • idea investigation MCP v0.4
+# Falsify • idea investigation MCP v0.5
 
-Node 22 or newer. No package install. Unzip into a permanent directory, open a terminal there and run `node test.mjs`. The stdio server starts on demand. No background process is needed.
+Node 22 or newer and Google Chrome. Run `npm install` once. Unzip into a permanent directory, open a terminal there and run `node test.mjs`. The stdio server starts on demand. No background process is needed.
 
 ## Connect
 
@@ -20,7 +20,7 @@ For ChatGPT web, local stdio entries do not connect directly. Run `node test.mjs
 
 ## Loot Drop only
 
-Ask your host to use research_idea with an idea and optional category. For example: “Use Falsify on Example developer tool, a scheduler for parallel coding agents, using only Loot Drop.” This build replaces earlier research and scoring tools with one read-only tool. No API key, network requests, proprietary scoring, or historical model. The bundled snapshot covers Developer Tools and two example rebuilds only, checked 26 December 2026. It is not a mirror of the site. The client needs browsing for live lookups or other categories. The server supplies only Loot Drop URLs. The client is responsible for obeying that restriction during browsing.
+Call research_idea with a functional description in idea. Optionally pass proposalName separately, category and up to four public product terms in terms. The server filters Loot Drop's Rebuild Plans by function in a temporary headless Chrome session and reads up to six matching plans and a category deep dive. It checks the first page per term. No general search, saved examples or custom scores. Missing ratings stay null. A network or site failure is distinct from no matches. Chrome needs access to Loot Drop and the resources its pages load. Only generic search terms go in the filter. Do not put confidential information in search terms. The proposal is always treated as new.
 
 Remove registrations with `claude mcp remove falsify -s user`, `codex mcp remove falsify` and `agy mcp remove falsify`. Remove only the falsify entry from project or desktop configs if used.
 

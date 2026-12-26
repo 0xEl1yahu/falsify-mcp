@@ -20,7 +20,7 @@ function validate(v,s){
   v.forEach(x=>validate(x,s.items))
  }else if(typeof v!=='string'||!v.trim()||v.length>s.maxLength||(s.enum&&!s.enum.includes(v)))throw Error('Invalid text or enum value')
 }
-add('research_idea','Use only Loot Drop native rebuild ratings and descriptive statistics. Supply an idea and optionally its Loot Drop product type. Browse only the listed site using host tools for current data.',obj({idea:str,category:str},['idea']),input=>({method:prompt,...lookup(input)}))
+add('research_idea','Research a NEW proposal. Pass only the product function in idea. Keep the name separate in proposalName. Derive up to four public search phrases in terms and a Loot Drop product type in category. Never search a company name.',obj({idea:str,proposalName:str,category:str,terms:{type:'array',items:{type:'string',maxLength:60},maxItems:4}},['idea']),async input=>({method:prompt,...await lookup(input)}),true)
 const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 const err=(id,code,message)=>({jsonrpc:'2.0',id,error:{code,message}})
 async function handle(raw){
@@ -30,7 +30,7 @@ async function handle(raw){
  const {id,method,params:p}=m
  if(id===undefined)return
  const ok=result=>({jsonrpc:'2.0',id,result})
- if(method==='initialize')return ok({protocolVersion:versions.includes(p?.protocolVersion)?p.protocolVersion:versions[0],serverInfo:{name:'falsify',version:'0.4.0'},capabilities:{tools:{}}})
+ if(method==='initialize')return ok({protocolVersion:versions.includes(p?.protocolVersion)?p.protocolVersion:versions[0],serverInfo:{name:'falsify',version:'0.5.0'},capabilities:{tools:{}}})
  if(method==='ping')return ok({})
  if(method==='tools/list')return ok({tools})
  if(method!=='tools/call')return err(id,-32601,'Method not found')
