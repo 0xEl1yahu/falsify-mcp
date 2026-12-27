@@ -1,27 +1,15 @@
 import { CAUSES } from './types.ts'
-import type { CategoryStats, Cause, Difficulty, Market, Rebuild, RiskAnswers } from './types.ts'
+import type { CategoryStats, Cause, Difficulty, Market, Scalability, RiskAnswers } from './types.ts'
 const marketPoints: Record<Market, number> = { low: 1, medium: 3, high: 5 }
 const easePoints: Record<Difficulty, number> = { easy: 5, medium: 3, hard: 2 }
 
-export function opportunityPoints(value: Pick<Rebuild, 'market' | 'scalability' | 'difficulty'>) {
+export function opportunityPoints(value: {market:Market|null; scalability:Scalability|null; difficulty:Difficulty|null}) {
   return {
     market: value.market === null ? null : marketPoints[value.market],
     scalability: value.scalability,
     ease: value.difficulty === null ? null : easePoints[value.difficulty],
   }
 }
-// Missing scores sort last in the affected dimension. No imputed or combined score.
-export function rankOpportunities(comparisons: Rebuild[]) {
-  const rows = comparisons.map(row => ({ ...row, nativePoints: opportunityPoints(row) }))
-  return rows.sort((a, b) => (
-    (b.nativePoints.market ?? -1) - (a.nativePoints.market ?? -1) ||
-    (b.nativePoints.scalability ?? -1) - (a.nativePoints.scalability ?? -1) ||
-    (b.nativePoints.ease ?? -1) - (a.nativePoints.ease ?? -1) ||
-    b.terms.length - a.terms.length ||
-    a.url.localeCompare(b.url)
-  ))
-}
-
 export const riskFramework: Record<Cause, { name: string; anchor: string; question: string; levels: [string,string,string] }> = {
   'No Market Need': {name:'The Hallucination',anchor:'no-market-need',question:'How do prospective customers act without prompting?',levels:['They actively pursue adoption or purchasing.','They show interest or start pilots with continued founder involvement.','They express polite interest without an independent next step.']},
   'Ran Out of Cash': {name:'The Bonfire',anchor:'ran-out-of-cash',question:'Without further fundraising, how soon could the business reach profitability?',levels:['Within 3–6 months with targeted cuts.','Within 6–12 months after restructuring.','Requires a fundamental business model change or more capital.']},
@@ -32,6 +20,14 @@ export const riskFramework: Record<Cause, { name: string; anchor: string; questi
   'Unit Economics': {name:'The Math Problem',anchor:'unit-economics',question:'After a realistic 25% reduction in current unit costs, could customers accept a price giving 20% gross margin?',levels:['Already pay that price or credible evidence of willingness.','Would need a price increase of 30–60%, with hoped-for additional value.','Would need more than twice current prices, or pricing has not been tested.']}
 }
 const round = (x:number) => Math.round(x * 100) / 100
+export function distributionError(stats: CategoryStats) {
+  const entries = Object.entries(stats.sharesPercent)
+  const total = entries.reduce((sum,[,v])=>sum+v,0)
+  if (!Number.isInteger(stats.failures) || stats.failures<=0 || !entries.length ||
+      entries.some(([cause,v])=>!CAUSES.includes(cause as Cause)||!Number.isFinite(v)||v<0||v>100) ||
+      Math.abs(total-100)>1) return 'Reported failure shares are missing or do not approximately sum to 100%.'
+  return null
+}
 export function riskIndex(answers: RiskAnswers, stats: CategoryStats | null) {
   const vector = CAUSES.map(cause => ({
     cause, framework: riskFramework[cause].name,
@@ -41,11 +37,9 @@ export function riskIndex(answers: RiskAnswers, stats: CategoryStats | null) {
   const base = {vector, answeredDimensions:vector.filter(r=>r.level!==null).length, maxDimensions:CAUSES.length}
   const invalid = (reason:string) => ({...base, weighted: null, reason})
   if (!stats) return invalid('Category statistics unavailable.')
-  const entries = Object.entries(stats.sharesPercent)
-  const total = entries.reduce((sum,[,v])=>sum+v,0)
-  if (!Number.isInteger(stats.failures) || stats.failures<=0 || !entries.length ||
-      entries.some(([cause,v])=>!CAUSES.includes(cause as Cause)||!Number.isFinite(v)||v<0||v>100) ||
-      Math.abs(total-100)>1) return invalid('Reported failure shares are missing or do not approximately sum to 100%.')
+  const issue = distributionError(stats)
+  if (issue) return invalid(issue)
+  const total = Object.values(stats.sharesPercent).reduce((sum,share)=>sum+share,0)
   // Reported percentages may be rounded. Omitted causes contribute zero only
   // when the reported distribution is essentially complete.
   const weights = Object.fromEntries(CAUSES.map(c=>[c,(stats.sharesPercent[c]??0)/total])) as Record<Cause,number>

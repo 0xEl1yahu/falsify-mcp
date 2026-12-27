@@ -18,17 +18,19 @@ Restart the clients. Verify with `claude mcp get falsify`, `codex mcp get falsif
 
 For ChatGPT web, local stdio entries do not connect directly. Run `npm test` then `node server.mjs --http` on a machine that allows loopback listeners. This provides a stateless Streamable HTTP JSON POST endpoint at http://127.0.0.1:8765/mcp. Connect via a supported private OpenAI Secure MCP Tunnel or access-controlled gateway with a private upstream, and configure that endpoint in the account. No tunnel, OAuth or public exposure is included. Never publish this unauthenticated listener. It accepts loopback Host values and no Origin header.  Ctrl-C stops HTTP.
 
-## Loot Drop only
-
-Call research_idea with a functional description in idea. Optionally pass proposalName separately, category and up to four public product terms in terms. The server uses native HTTP GET requests to Loot Drop and parses public rebuild pages and category deep dives. It discovers published links from the rebuild index, category page and sitemap, checks at most twenty candidates per request and ranks them by matching public functional terms. The HTML index may be client-rendered, so this is a limited search, not a full-database query. If discovery or parsing is incomplete the response includes warnings. There is no browser, external search, API key, saved example or custom score. Missing ratings stay null. Network failures are returned as errors. The proposal name and functional description are not transmitted to the website. The proposal is always treated as new. Relevance matches and ranked opportunities are separate; the public HTML search may be incomplete.
-
-### Assessment workflow
+## Research a product or feature
 
 Use the optional `falsify_assessment` MCP prompt or ask the host to follow `prompt.md`.
 
-- `research_idea` discovers comparable rebuilds and category statistics. It returns published market, scalability and build difficulty ratings. Opportunity ordering is market (5/3/1), scalability (1–5), published ease of building (5/3/2), phrase overlap, then URL. Unknown values sort last in their dimension. These are observed display mappings; there is no combined opportunity score.
-- `score_assessment` accepts the seven native risk answers (0, 1, 2 or null) with supporting evidence, optional separate Falsify-inferred opportunity ratings and optional category. It retrieves historical failure percentages from Loot Drop directly, normalises their rounded sum and weights answered risks. Missing answers produce a possible range and historical-weight coverage. The index describes a diagnostic, never a probability of failure. Without suitable category data there is no weighted score.
-- `npm run test:core` runs deterministic fixtures without network or SDK dependencies. `npm test` typechecks the whole server and runs both core and official SDK integration tests. For a live stdio handshake and investigation, pass a JSON research input on stdin to `npm run test:live --silent`. The input should stay outside the repository.
+The host (e.g. Codex) uses its own web search to investigate buyer behaviour, alternatives, documented failures and reasons to walk away. The MCP supplies the research method and Loot Drop's advisory risk questions and historical weights. A web-enabled host is required for market research.
+
+Call `research_idea` with a description and optional `kind` (`product` or `feature`), `proposalName`, up to four public `terms`, and a generic `category`. Only the category slug goes to Loot Drop. The response includes the questions, search terms and available category shares ordered by historical frequency. Missing shares stay null. The server no longer crawls or ranks rebuilds.
+
+If direct access fails (including DNS errors), the tool still returns guidance and warnings. The host can open the returned `categoryUrl` and repeat the call with `categoryEvidence` containing `url` and `excerpt` (the published failure count and percentage rows, one per line). Falsify checks the URL against the category and validates the distribution. Host excerpts are labelled `host-excerpt` and their authenticity depends on the host. If both paths fail, continue the web investigation without weights.
+
+`score_assessment` is optional, for an explicitly requested diagnostic. It accepts the same category inputs and evidence-backed answers (0, 1, 2 or null). Missing evidence limits coverage. Historical shares cannot predict failure.
+
+`npm test` typechecks the server and runs offline core and SDK tests. Pipe a JSON object into `npm run test:live --silent` for a live stdio research call. The host conducts the subsequent searches.
 
 Remove registrations with `claude mcp remove falsify -s user`, `codex mcp remove falsify` and `agy mcp remove falsify`. Remove only the falsify entry from project or desktop configs if used.
 
