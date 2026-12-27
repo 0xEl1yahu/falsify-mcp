@@ -1,72 +1,128 @@
 import { CAUSES } from './types.ts'
 import type { CategoryStats, Cause, HttpReader } from './types.ts'
-export const origin='https://www.loot-drop.io'
-const maxResponse=4_000_000
-const decode=(s:string)=>s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k)=>{
- const table: Record<string,string>={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '}
- if(k[0]!=='#')return table[k.toLowerCase()]??m
- const n=k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):Number(k.slice(1))
- return n>=0&&n<=0x10ffff?String.fromCodePoint(n):m
-})
-export function htmlText(html:string){
- return decode(html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'')
-  .replace(/<\/?(?:p|div|h[1-6]|li|tr|td|section|header|footer|main|article|br|span)\b[^>]*>/gi,'\n')
-  .replace(/<[^>]+>/g,'')).split('\n').map(s=>s.trim()).filter(Boolean).join('\n')
+
+export const origin = 'https://www.loot-drop.io'
+const maxResponse = 4_000_000
+
+const decode = (s: string) =>
+  s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (m, k) => {
+    const table: Record<string, string> = {
+      amp: '&',
+      lt: '<',
+      gt: '>',
+      quot: '"',
+      apos: "'",
+      nbsp: ' ',
+    }
+    if (k[0] !== '#') return table[k.toLowerCase()] ?? m
+    const n = k[1].toLowerCase() === 'x' ? parseInt(k.slice(2), 16) : Number(k.slice(1))
+    return n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m
+  })
+
+export function htmlText(html: string) {
+  return decode(
+    html
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(
+        /<\/?(?:p|div|h[1-6]|li|tr|td|section|header|footer|main|article|br|span)\b[^>]*>/gi,
+        '\n',
+      )
+      .replace(/<[^>]+>/g, ''),
+  )
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join('\n')
 }
-function sameSite(value:string,base=origin){
- try {const u=new URL(value,base);return u.origin===origin&&!u.username&&!u.password?u.href:null}catch{return null}
-}
-export function parseStats(text:string,url:string):CategoryStats{
- const failures=text.match(/([\d,]+)\s+failures\b/i)?.[1]
- if(!failures)throw Error('Missing category data')
- const shares: Partial<Record<Cause,number>> = {}
- for(const row of text.matchAll(/^(.+?)\s+(\d+(?:\.\d+)?)\s*%/gm)){
-  const cause=CAUSES.find(c=>c.toLowerCase()===row[1].trim().toLowerCase())
-  if(!cause)continue
-  if(cause in shares)throw Error('Duplicate failure cause: '+cause)
-  shares[cause]=Number(row[2])
- }
- return {url,failures:Number(failures.replaceAll(',','')),sharesPercent:shares,capital:text.match(/(\$[\d.,]+[KMB]?)\s+capital burned/i)?.[1]||null,averageYears:text.match(/([\d.]+)\s*yr\s+avg lifespan/i)?.[1]||null}
-}
-export const errorMessage=(err:unknown)=>err instanceof Error?err.message:String(err)
-export function httpReader(fetcher:typeof fetch=fetch):HttpReader{
- return async url=>{
-  if(!sameSite(url))throw Error('Only Loot Drop URLs are allowed')
-  let res
-  try{res=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(12000),headers:{accept:'text/html, application/xml, text/xml, text/plain'}})}
-  catch(e){
-   const cause=e instanceof Error?e.cause:undefined
-   const code=cause&&typeof cause==='object'&&'code' in cause?String(cause.code):errorMessage(e)
-   if(code==='ENOTFOUND'||code==='EAI_AGAIN'){
-    const hint=process.env.CODEX_SANDBOX_NETWORK_DISABLED==='1'
-     ? 'Codex sandbox network access is disabled. Run the MCP server in a network-enabled environment.'
-     : 'Check DNS and outbound HTTPS access where the MCP server runs, including any sandbox restrictions.'
-    throw Error(`Loot Drop could not resolve ${new URL(url).hostname} (${code}). ${hint}`)
-   }
-   throw Error('Loot Drop HTTP request failed: '+code)
+
+function sameSite(value: string, base = origin) {
+  try {
+    const u = new URL(value, base)
+    return u.origin === origin && !u.username && !u.password ? u.href : null
+  } catch {
+    return null
   }
-  if(!res.ok)throw Error('Loot Drop HTTP '+res.status)
-  if(!res.body)throw Error('Empty HTTP response')
-  let size=0
-  const decoder=new TextDecoder()
-  let html=''
-  const reader=res.body.getReader()
-  try {for(;;){
-   const {done,value}=await reader.read()
-   if(done)break
-   size+=value.byteLength
-   if(size>maxResponse){await reader.cancel();throw Error('HTTP response exceeded size limit')}
-   html+=decoder.decode(value,{stream:true})
-  }} finally {reader.releaseLock()}
-  return html+decoder.decode()
- }
 }
-export function categoryUrl(category:string){
- const slug=category.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
- if(!slug)throw Error('Invalid product category')
- return origin+'/deep-dive/'+slug
+
+export function parseStats(text: string, url: string): CategoryStats {
+  const failures = text.match(/([\d,]+)\s+failures\b/i)?.[1]
+  if (!failures) throw Error('Missing category data')
+  const shares: Partial<Record<Cause, number>> = {}
+  for (const row of text.matchAll(/^(.+?)\s+(\d+(?:\.\d+)?)\s*%/gm)) {
+    const cause = CAUSES.find((c) => c.toLowerCase() === row[1].trim().toLowerCase())
+    if (!cause) continue
+    if (cause in shares) throw Error('Duplicate failure cause: ' + cause)
+    shares[cause] = Number(row[2])
+  }
+  return {
+    url,
+    failures: Number(failures.replaceAll(',', '')),
+    sharesPercent: shares,
+    capital: text.match(/(\$[\d.,]+[KMB]?)\s+capital burned/i)?.[1] || null,
+    averageYears: text.match(/([\d.]+)\s*yr\s+avg lifespan/i)?.[1] || null,
+  }
 }
-export async function readCategory(category:string,get=httpReader()):Promise<CategoryStats>{
- const url=categoryUrl(category)
- return parseStats(htmlText(await get(url)),url)
+
+export const errorMessage = (err: unknown) => (err instanceof Error ? err.message : String(err))
+
+export function httpReader(fetcher: typeof fetch = fetch): HttpReader {
+  return async (url) => {
+    if (!sameSite(url)) throw Error('Only Loot Drop URLs are allowed')
+    let res
+    try {
+      res = await fetcher(url, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(12000),
+        headers: { accept: 'text/html, application/xml, text/xml, text/plain' },
+      })
+    } catch (e) {
+      const cause = e instanceof Error ? e.cause : undefined
+      const code =
+        cause && typeof cause === 'object' && 'code' in cause ? String(cause.code) : errorMessage(e)
+      if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+        const hint =
+          process.env.CODEX_SANDBOX_NETWORK_DISABLED === '1'
+            ? 'Codex sandbox network access is disabled. Run the MCP server in a network-enabled environment.'
+            : 'Check DNS and outbound HTTPS access where the MCP server runs, including any sandbox restrictions.'
+        throw Error(`Loot Drop could not resolve ${new URL(url).hostname} (${code}). ${hint}`)
+      }
+      throw Error('Loot Drop HTTP request failed: ' + code)
+    }
+    if (!res.ok) throw Error('Loot Drop HTTP ' + res.status)
+    if (!res.body) throw Error('Empty HTTP response')
+    let size = 0
+    const decoder = new TextDecoder()
+    let html = ''
+    const reader = res.body.getReader()
+    try {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        size += value.byteLength
+        if (size > maxResponse) {
+          await reader.cancel()
+          throw Error('HTTP response exceeded size limit')
+        }
+        html += decoder.decode(value, { stream: true })
+      }
+    } finally {
+      reader.releaseLock()
+    }
+    return html + decoder.decode()
+  }
+}
+
+export function categoryUrl(category: string) {
+  const slug = category
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  if (!slug) throw Error('Invalid product category')
+  return origin + '/deep-dive/' + slug
+}
+
+export async function readCategory(category: string, get = httpReader()): Promise<CategoryStats> {
+  const url = categoryUrl(category)
+  return parseStats(htmlText(await get(url)), url)
 }

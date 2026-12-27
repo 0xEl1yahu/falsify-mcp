@@ -1,0 +1,3 @@
+# Prompt and docs are edited by hand
+*.md
+package-lock.json
