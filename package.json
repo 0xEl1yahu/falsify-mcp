@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test:core": "node --test tests/core.test.ts",
     "test:sdk": "node --test tests/sdk.test.ts",
-    "test": "npm run typecheck && npm run test:core && npm run test:sdk",
+    "test:harness": "node --test tests/harness.test.ts",
+    "test": "npm run typecheck && npm run test:core && npm run test:sdk && npm run test:harness",
     "test:live": "node tests/live.ts"
   },
   "dependencies": {

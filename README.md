@@ -28,7 +28,7 @@ Call `research_idea` with a description and optional `kind` (`product` or `featu
 
 If direct access fails (including DNS errors), the tool still returns guidance and warnings. The host can open the returned `categoryUrl` and repeat the call with `categoryEvidence` containing `url` and `excerpt` (the published failure count and percentage rows, one per line). Falsify checks the URL against the category and validates the distribution. Host excerpts are labelled `host-excerpt` and their authenticity depends on the host. If both paths fail, continue the web investigation without weights.
 
-`score_assessment` is optional, for an explicitly requested diagnostic. It accepts the same category inputs and evidence-backed answers (0, 1, 2 or null). Missing evidence limits coverage. Historical shares cannot predict failure.
+After completing the web investigation, call `score_assessment` with the same category inputs and evidence-backed answers (0, 1, 2 or null) to produce the weighted diagnostic. Missing evidence limits coverage. Historical shares cannot predict failure.
 
 `npm test` typechecks the server and runs offline core and SDK tests. Pipe a JSON object into `npm run test:live --silent` for a live stdio research call. The host conducts the subsequent searches.
 

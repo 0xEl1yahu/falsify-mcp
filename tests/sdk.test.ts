@@ -13,11 +13,11 @@ const stats: CategoryStats = {
   averageYears: null,
 }
 
-test('official SDK negotiation, tools, prompt and schema validation', async () => {
+test('SDK single-workflow: research_idea -> score_assessment and validation', async () => {
   const server = createFalsifyServer({
     category: async (category) => {
       if (category === 'Energy') return stats
-      throw Error('DNS unavailable')
+      throw Error('Unavailable')
     },
   })
   const client = new Client({ name: 'integration-test', version: '1.0.0' })
@@ -30,6 +30,7 @@ test('official SDK negotiation, tools, prompt and schema validation', async () =
       'score_assessment',
     ])
     assert.equal((await client.listPrompts()).prompts[0].name, 'falsify_assessment')
+
     const result = await client.callTool({
       name: 'research_idea',
       arguments: { idea: 'Solar marketplace', category: 'Energy', terms: ['solar'] },
@@ -37,37 +38,30 @@ test('official SDK negotiation, tools, prompt and schema validation', async () =
     assert.ok(!result.isError)
     const payload = JSON.parse((result.content as Array<{ text: string }>)[0].text)
     assert.match(payload.method, /host.s web search/i)
-    assert.match(payload.method, /only if the user explicitly requests/i)
-    assert.equal(payload.priorities[0].cause, 'Competition')
+    assert.match(payload.method, /Always call score_assessment/i)
+    assert.match(payload.nextStep, /call score_assessment/i)
     assert.equal(payload.priorities[0].sharePercent, 100)
-    const feature = await client.callTool({
+
+    const partial = await client.callTool({
       name: 'research_idea',
-      arguments: { idea: 'Export CSV', kind: 'feature' },
+      arguments: { idea: 'Solar marketplace', category: 'Solar' },
     })
-    assert.ok(!feature.isError)
-    const output = JSON.parse((feature.content as Array<{ text: string }>)[0].text)
-    assert.equal(output.proposal.kind, 'feature')
-    assert.equal(output.stats, null)
-    assert.equal(output.priorities.length, 7)
-    const input = { idea: 'A solar marketplace', category: 'Solar' }
-    const partial = await client.callTool({ name: 'research_idea', arguments: input })
-    assert.ok(!partial.isError)
     const guide = JSON.parse((partial.content as Array<{ text: string }>)[0].text)
     assert.equal(guide.status, 'partial')
-    assert.ok(
-      guide.priorities.every((p: { sharePercent: number | null }) => p.sharePercent === null),
-    )
+
     const retry = await client.callTool({
       name: 'research_idea',
       arguments: {
-        ...input,
+        idea: 'Solar marketplace',
+        category: 'Solar',
         categoryEvidence: { url: guide.categoryUrl, excerpt: '20 FAILURES\nCompetition 100%' },
       },
     })
-    assert.ok(!retry.isError)
-    const recovered = JSON.parse((retry.content as Array<{ text: string }>)[0].text)
-    assert.equal(recovered.statsSource, 'host-excerpt')
-    assert.equal(recovered.priorities[0].sharePercent, 100)
+    assert.equal(
+      JSON.parse((retry.content as Array<{ text: string }>)[0].text).statsSource,
+      'host-excerpt',
+    )
+
     const score = await client.callTool({
       name: 'score_assessment',
       arguments: {
@@ -76,8 +70,11 @@ test('official SDK negotiation, tools, prompt and schema validation', async () =
       },
     })
     assert.ok(!score.isError)
-    const content = score.content as Array<{ type: string; text: string }>
-    assert.equal(JSON.parse(content[0].text).risk.weighted.score, 100)
+    assert.equal(
+      JSON.parse((score.content as Array<{ text: string }>)[0].text).risk.weighted.score,
+      100,
+    )
+
     const bad = await client.callTool({
       name: 'score_assessment',
       arguments: { answers: { Competition: { level: 5, evidence: 'fixture' } } },

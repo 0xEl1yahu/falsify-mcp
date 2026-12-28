@@ -95,7 +95,7 @@ export async function research(input: ResearchInput, read: CategoryReader = read
     ...data,
     status: data.warnings.length ? 'partial' : 'ok',
     nextStep:
-      'Use host web search for current evidence. Prioritize historical shares as advisory guidance and test the biggest uncertainty even if it has low or unknown weight.',
+      'Use host web search for current evidence, then call score_assessment with evidence-backed levels (or null for unknowns) before writing the final recommendation.',
   }
 }
 

@@ -119,7 +119,7 @@ export function createFalsifyServer(deps: { category?: CategoryReader } = {}) {
     'score_assessment',
     {
       description:
-        'Optional diagnostic only when explicitly requested. Provide evidence and use null for unknown levels. Historical shares guide inquiry and cannot estimate success or failure probability.',
+        'Score the investigation after host web search using evidence-backed levels (or null for unknowns). Historical shares guide inquiry and cannot estimate success or failure probability.',
       annotations,
       inputSchema: z
         .object({

@@ -24,4 +24,4 @@ Use the host's web search with the public function, target buyer and questions b
 
 Lead with a build, narrow, test or stop recommendation and its strongest reason. Give the buyer, supporting and contrary evidence with source links, and the most consequential unknown. Propose the smallest test that could change the decision, with a baseline and an explicit proposed threshold. Keep the answer proportional to the question.
 
-Call score_assessment only if the user explicitly requests a diagnostic. Use supported levels and evidence, leaving unknowns null. Disclose missing coverage and source limitations. A diagnostic is separate from willingness to pay.
+Always call score_assessment after completing the host's web search. Use supported levels and evidence, leaving unknowns null. Disclose missing coverage and source limitations, and include the weighted diagnostic alongside the recommendation. A diagnostic is separate from willingness to pay.

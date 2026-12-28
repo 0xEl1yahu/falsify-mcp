@@ -3,6 +3,8 @@ import type { CategoryStats, Cause, HttpReader } from './types.ts'
 
 export const origin = 'https://www.loot-drop.io'
 const maxResponse = 4_000_000
+const categoryCacheTtlMs = 15 * 60 * 1000
+const categoryCache = new Map<string, { stats: CategoryStats; expiresAt: number }>()
 
 const decode = (s: string) =>
   s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (m, k) => {
@@ -77,17 +79,7 @@ export function httpReader(fetcher: typeof fetch = fetch): HttpReader {
         headers: { accept: 'text/html, application/xml, text/xml, text/plain' },
       })
     } catch (e) {
-      const cause = e instanceof Error ? e.cause : undefined
-      const code =
-        cause && typeof cause === 'object' && 'code' in cause ? String(cause.code) : errorMessage(e)
-      if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
-        const hint =
-          process.env.CODEX_SANDBOX_NETWORK_DISABLED === '1'
-            ? 'Codex sandbox network access is disabled. Run the MCP server in a network-enabled environment.'
-            : 'Check DNS and outbound HTTPS access where the MCP server runs, including any sandbox restrictions.'
-        throw Error(`Loot Drop could not resolve ${new URL(url).hostname} (${code}). ${hint}`)
-      }
-      throw Error('Loot Drop HTTP request failed: ' + code)
+      throw Error('Loot Drop HTTP request failed: ' + errorMessage(e))
     }
     if (!res.ok) throw Error('Loot Drop HTTP ' + res.status)
     if (!res.body) throw Error('Empty HTTP response')
@@ -122,7 +114,21 @@ export function categoryUrl(category: string) {
   return origin + '/deep-dive/' + slug
 }
 
-export async function readCategory(category: string, get = httpReader()): Promise<CategoryStats> {
+export function clearCategoryCache() {
+  categoryCache.clear()
+}
+
+export async function readCategory(
+  category: string,
+  get?: HttpReader,
+  useCache = !get,
+): Promise<CategoryStats> {
   const url = categoryUrl(category)
-  return parseStats(htmlText(await get(url)), url)
+  if (useCache) {
+    const cached = categoryCache.get(url)
+    if (cached && cached.expiresAt > Date.now()) return cached.stats
+  }
+  const stats = parseStats(htmlText(await (get ?? httpReader())(url)), url)
+  if (useCache) categoryCache.set(url, { stats, expiresAt: Date.now() + categoryCacheTtlMs })
+  return stats
 }
