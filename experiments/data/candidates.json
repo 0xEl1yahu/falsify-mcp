@@ -1,0 +1,478 @@
+{
+  "seed": 2026,
+  "perCategory": 3,
+  "excludePilot": true,
+  "count": 24,
+  "candidates": [
+    {
+      "candidate_id": "developer-tools-25966",
+      "category": "Developer Tools",
+      "in_pilot": false,
+      "yc_id": 25966,
+      "name": "Sendo",
+      "batch": "Winter 2022",
+      "website": "https://sendo.dev",
+      "industries": [
+        "B2B",
+        "Engineering, Product and Design"
+      ],
+      "tags": [
+        "Developer Tools",
+        "Messaging",
+        "API",
+        "SMS"
+      ],
+      "one_liner": "The best SMS/RCS API for startups",
+      "long_description": "We're making it easy, cheap and fun for startups to build on SMS again. Sendo is the most developer-friendly SMS API, with great documentation, a fast dashboard, helpful monitoring features, easier 10DLC compliance and much more.\r\n\r\nSave 40%+ compared to Twilio and other options, and get started sending messages in 1-2 days instead of waiting weeks for your 10DLC campaigns to get approved."
+    },
+    {
+      "candidate_id": "developer-tools-26666",
+      "category": "Developer Tools",
+      "in_pilot": false,
+      "yc_id": 26666,
+      "name": "Airtrain AI",
+      "batch": "Summer 2022",
+      "website": "https://airtrain.ai",
+      "industries": [
+        "B2B",
+        "Infrastructure"
+      ],
+      "tags": [
+        "AIOps",
+        "Developer Tools",
+        "SaaS",
+        "Cloud Computing",
+        "AI"
+      ],
+      "one_liner": "No-code data curation for LLM fine-tuning and evaluation.",
+      "long_description": "Airtrain AI is a no-code data platform for Large Language Models.\r\n\r\nProprietary AI models such as GPT-4 are very powerful but also very costly, slow, unreliable, and unsecured.\r\n\r\nAs businesses look to scale their AI prototypes into production-grade products, they struggle with large AI bills, slow APIs and large failure rates.\r\nOn the other hand, smaller language models have been proven to be able to perform on-part with large ones with fine-tuned on high-quality datasets.\r\n\r\nAirtrain AI lets AI practitioners explore alternatives to proprietary models, build up training datasets, evaluate, fine-tune, and serve a large selection of open-source LLMs."
+    },
+    {
+      "candidate_id": "developer-tools-25644",
+      "category": "Developer Tools",
+      "in_pilot": false,
+      "yc_id": 25644,
+      "name": "Kable",
+      "batch": "Winter 2022",
+      "website": "https://kable.io",
+      "industries": [
+        "B2B",
+        "Finance and Accounting"
+      ],
+      "tags": [
+        "Developer Tools",
+        "API",
+        "Billing"
+      ],
+      "one_liner": "Usage-based billing for API companies",
+      "long_description": "Kable makes it easy for developers to add usage-based billing, invoicing, analytics, and authentication to their API products with just three lines of code.\r\n\r\nWe help API companies bring their products to market faster, more securely, and with flexible billing tools that help businesses scale. We provide everything needed to create a delightful experience for developer communities and to optimize revenue while giving time back to engineering teams to focus on what matters most."
+    },
+    {
+      "candidate_id": "saas-b2b--37",
+      "category": "SaaS (B2B)",
+      "in_pilot": false,
+      "yc_id": 37,
+      "name": "Zillabyte",
+      "batch": "Winter 2012",
+      "website": "http://zillabyte.com",
+      "industries": [
+        "B2B",
+        "Engineering, Product and Design"
+      ],
+      "tags": [
+        "Analytics",
+        "Sales"
+      ],
+      "one_liner": "Palantir for sales people",
+      "long_description": "Zillabyte is a cloud platform for data analysis.  Build apps, not infrastructure. \n\n\nWe set up and maintain the infrastructure you need to analyze your data. All you need to do is develop your app locally and test it using the our CLI. When you need to scale, push to our servers. \n\nEasily add more functionality with components, modular code blocks that let you perform additional functions such as: geo coding, fraud analysis, and web scraping.\n\nUse your own private datasets or plug into our off-the-shelf data, which includes a copy of the web. You can even combine the two and extract rich insights."
+    },
+    {
+      "candidate_id": "saas-b2b--28858",
+      "category": "SaaS (B2B)",
+      "in_pilot": false,
+      "yc_id": 28858,
+      "name": "CraftOS",
+      "batch": "Summer 2023",
+      "website": "http://craftos.com",
+      "industries": [
+        "B2B",
+        "Retail"
+      ],
+      "tags": [
+        "SaaS",
+        "B2B",
+        "Retail"
+      ],
+      "one_liner": "Inventory Management and POS for the Wine industry",
+      "long_description": "CraftOS is how wineries track and sell their wine. 83% of wine production in the US comes from small batch wineries, we provide inventory tracking and POS tools for them."
+    },
+    {
+      "candidate_id": "saas-b2b--1060",
+      "category": "SaaS (B2B)",
+      "in_pilot": false,
+      "yc_id": 1060,
+      "name": "Elucify",
+      "batch": "Winter 2016",
+      "website": "https://getelucify.com",
+      "industries": [
+        "B2B",
+        "Sales"
+      ],
+      "tags": [
+        "SaaS"
+      ],
+      "one_liner": "Elucify is an API that plugs into your CRM which automatically cleans…",
+      "long_description": "Elucify believes that good data is the foundation of effective sales organizations. Their mission is to build the infrastructure that enables salespeople to focus on their passion: selling.\r\n\r\nElucify was acquired in 2018 by Circleback. "
+    },
+    {
+      "candidate_id": "marketplace-22565",
+      "category": "Marketplace",
+      "in_pilot": false,
+      "yc_id": 22565,
+      "name": "Gonddo",
+      "batch": "Winter 2021",
+      "website": "https://gonddo.com.br/",
+      "industries": [
+        "B2B",
+        "Retail"
+      ],
+      "tags": [
+        "Marketplace"
+      ],
+      "one_liner": "Wholesale marketplace for independent retailers buy & manage inventory",
+      "long_description": "Gonddo is a B2B wholesale marketplace that digitalizes inventories purchases for independent retailers and brings technology to modernise distribution and trade credit for SMBs in Brazil. With gonddo, retailers can find fresh products, discover new brands and easily connect with wholesalers"
+    },
+    {
+      "candidate_id": "marketplace-21984",
+      "category": "Marketplace",
+      "in_pilot": false,
+      "yc_id": 21984,
+      "name": "Oico",
+      "batch": "Summer 2020",
+      "website": "https://en.oico.com.br/",
+      "industries": [
+        "B2B",
+        "Operations"
+      ],
+      "tags": [
+        "Marketplace",
+        "Construction",
+        "B2B"
+      ],
+      "one_liner": "B2B marketplace for construction material in Brazil.",
+      "long_description": "Oico is the best way for large contractors in Brazil to buy construction material. We replace the time-consuming work of managing orders, deliveries and payments across dozens of suppliers, with a one-stop solution."
+    },
+    {
+      "candidate_id": "marketplace-22600",
+      "category": "Marketplace",
+      "in_pilot": false,
+      "yc_id": 22600,
+      "name": "Neverland",
+      "batch": "Winter 2021",
+      "website": "http://www.enterneverland.com/",
+      "industries": [
+        "Consumer",
+        "Home and Personal"
+      ],
+      "tags": [
+        "Marketplace",
+        "Gardening"
+      ],
+      "one_liner": "The first online home garden and lawn marketplace ",
+      "long_description": "Neverland is the first marketplace that connect buyers of everything needed for indoor and outdoor gardening with the 24,000 shops across the US. Neverland is taking this offline category online starting with this $26B market. "
+    },
+    {
+      "candidate_id": "ai-24524",
+      "category": "AI",
+      "in_pilot": false,
+      "yc_id": 24524,
+      "name": "outloud.ai",
+      "batch": "Summer 2021",
+      "website": "https://www.outloud.ai/",
+      "industries": [
+        "B2B",
+        "Retail"
+      ],
+      "tags": [
+        "Machine Learning",
+        "SaaS",
+        "B2B"
+      ],
+      "one_liner": "Building Gong.io for offline retail.",
+      "long_description": "We record conversations that customers have when they are placing orders in drive-thru restaurants, automatically analyze them, and help operators to upsell better or alert them when they are out of stock.\r\n"
+    },
+    {
+      "candidate_id": "ai-27045",
+      "category": "AI",
+      "in_pilot": false,
+      "yc_id": 27045,
+      "name": "Argovox",
+      "batch": "Summer 2022",
+      "website": "https://www.argovox.com/",
+      "industries": [
+        "Fintech"
+      ],
+      "tags": [
+        "Fintech",
+        "Healthcare",
+        "LegalTech",
+        "Call Center",
+        "AI Assistant"
+      ],
+      "one_liner": "Voice AI agents for patient billing and collections",
+      "long_description": "We help healthcare providers increase profitability and cashflow by automating their patient billing and collections processes.\r\n\r\nToday, healthcare providers in the US are leaving up to 20% of their profit margins on the table due to subpar patient billing and collections processes. Billing patients and collecting their payments is a complex process that requires specialized skills and a lot of effort. Traditionally, healthcare providers have done this manually, with limited automation around one-way reminders. This leads to limited engagement with payers and subpar collection results.\r\n\r\nArgovox changes this by making new levels of payer engagement possible at scale. Through both voice and text conversations, our AI agents can engage in complex, multi-turn patient billing and collection conversation. This leads higher engagement with payers and optimal collection results."
+    },
+    {
+      "candidate_id": "ai-28371",
+      "category": "AI",
+      "in_pilot": false,
+      "yc_id": 28371,
+      "name": "Fetchr",
+      "batch": "Winter 2023",
+      "website": "https://www.fetchr.so",
+      "industries": [
+        "Consumer",
+        "Apparel and Cosmetics"
+      ],
+      "tags": [
+        "Consumer",
+        "E-commerce",
+        "Fashion",
+        "AI"
+      ],
+      "one_liner": "The Personal Shopper  in Your Pocket",
+      "long_description": "Fetchr is the first personalized shopping app for clothes. Let Fetchr buy you clothes uniquely tailored to you — without any work."
+    },
+    {
+      "candidate_id": "financial-fintech-12453",
+      "category": "Financial & Fintech",
+      "in_pilot": false,
+      "yc_id": 12453,
+      "name": "Path",
+      "batch": "Summer 2019",
+      "website": "https://path.me",
+      "industries": [
+        "Fintech",
+        "Consumer Finance"
+      ],
+      "tags": [
+        "Education",
+        "Fintech",
+        "Crypto / Web3"
+      ],
+      "one_liner": "Financial advisors for Gen-Z",
+      "long_description": "Path gives you a money manager who:\r\n\r\n- gets you money for college\r\n- builds your credit with a debit card\r\n- gives you a savings account that pays you 5% interest\r\n- helps you make more money\r\n\r\nand makes sure you don’t f**k up your financial future in your 20’s \r\n\r\nall for $20/mo"
+    },
+    {
+      "candidate_id": "financial-fintech-25820",
+      "category": "Financial & Fintech",
+      "in_pilot": false,
+      "yc_id": 25820,
+      "name": "Fello",
+      "batch": "Winter 2022",
+      "website": "https://fello.in",
+      "industries": [
+        "Fintech"
+      ],
+      "tags": [
+        "Fintech",
+        "Consumer",
+        "Gaming"
+      ],
+      "one_liner": "Grow money and win $1000 every week by saving and playing games",
+      "long_description": "Fello is a game-based savings and investment application for the gen-z and young millennials of India to save play and earn returns more than a traditional savings bank account. We are merging the worlds of gaming and finance to make finance fun, easy and rewarding!\r\n\r\nUsers can save and invest in financial assets and for every rupee they save they get one gaming token using which they can play daily and weekly games and if they win in these games they get to win Rs.1 lakh every week!\r\n\r\nJust within a short span of 12 weeks of launch, we onboarded 250,000 users with 92% of them being referred users, 88% of them being first-time investors who are spending over 12 minutes on an average per day on the app saving and playing games together!"
+    },
+    {
+      "candidate_id": "financial-fintech-161",
+      "category": "Financial & Fintech",
+      "in_pilot": false,
+      "yc_id": 161,
+      "name": "Balanced",
+      "batch": "Winter 2011",
+      "website": "http://balancedpayments.com",
+      "industries": [
+        "Fintech",
+        "Consumer Finance"
+      ],
+      "tags": [
+        "Marketplace",
+        "Payments"
+      ],
+      "one_liner": "Payments for Marketplaces",
+      "long_description": "Payments for Marketplaces.\n\nWe're obsessed with all forms of infrastructure, including communications, transportation, energy, waste management, and payments. Robust infrastructure creates a happier, more productive, and more prosperous society. You know exactly what I mean if you've traveled somewhere where you struggled to find a reliable Internet connect or even usable roads. You also know what I mean when you sit in traffic or struggle with public transportation (or lack thereof) in the US.\n\nBalanced was created to increase the global economy (increase GDP) by enabling new commerce. Our mechanism or facility to do that is payments. Everything else we do depends on how it fits into the vision for Balanced."
+    },
+    {
+      "candidate_id": "hardware-601",
+      "category": "Hardware",
+      "in_pilot": false,
+      "yc_id": 601,
+      "name": "MadeSolid",
+      "batch": "Winter 2014",
+      "website": "http://madesolid.com",
+      "industries": [
+        "Industrials",
+        "Manufacturing and Robotics"
+      ],
+      "tags": [
+        "3D Printing",
+        "Advanced Materials"
+      ],
+      "one_liner": "Functional 3D printing materials.",
+      "long_description": "MadeSolid is a hardware company that develops high-quality materials with 3D printing applications. With a team of experienced chemists and engineers, the MadeSolid develops functional materials for 3D Manufacturing real products. MadeSolid is based in Emeryville, California."
+    },
+    {
+      "candidate_id": "hardware-1240",
+      "category": "Hardware",
+      "in_pilot": false,
+      "yc_id": 1240,
+      "name": "Robby Technologies",
+      "batch": "Summer 2016",
+      "website": "http://robby.io",
+      "industries": [
+        "Industrials",
+        "Manufacturing and Robotics"
+      ],
+      "tags": [
+        "Autonomous Delivery",
+        "Robotics"
+      ],
+      "one_liner": "We are building a fleet of autonomous mobile robots that travel on…",
+      "long_description": "Robby Technologies is building self-driving robots for last-mile delivery of food, groceries and packages. It was founded by two MIT PhDs in computer vision and robotics, selected into Y Combinator program in summer 2016, and featured by TechCrunch as one of the top startups. With the mission to make delivery affordable and convenient for everyone, Robby Technologies has partnered with major US delivery companies for pilot deliveries in the Bay Area since 2016."
+    },
+    {
+      "candidate_id": "hardware-513",
+      "category": "Hardware",
+      "in_pilot": false,
+      "yc_id": 513,
+      "name": "Airware",
+      "batch": "Winter 2013",
+      "website": "http://airware.com",
+      "industries": [
+        "Industrials",
+        "Drones"
+      ],
+      "tags": [
+        "Drones",
+        "Enterprise"
+      ],
+      "one_liner": "Airware provides end-to-end solutions that enable enterprises to…",
+      "long_description": "Airware offers commercial drone solutions, enabling enterprises to take full advantage of aerial data for any business application. Airware’s solutions combine hardware, software, and cloud services to enable companies to efficiently manage and safely and reliably operate commercial drones at scale."
+    },
+    {
+      "candidate_id": "cleantech-27823",
+      "category": "CleanTech",
+      "in_pilot": false,
+      "yc_id": 27823,
+      "name": "Overflux",
+      "batch": "Winter 2023",
+      "website": null,
+      "industries": [
+        "B2B"
+      ],
+      "tags": [
+        "Logistics",
+        "Proptech",
+        "Climate",
+        "Transportation",
+        "Electric Vehicles"
+      ],
+      "one_liner": "Streamline EV charger installations for real estate developers",
+      "long_description": "Overflux automates the EV charger purchase, installation, and government incentive application processes for commercial real estate properties."
+    },
+    {
+      "candidate_id": "cleantech-24024",
+      "category": "CleanTech",
+      "in_pilot": false,
+      "yc_id": 24024,
+      "name": "SolarMente",
+      "batch": "Summer 2021",
+      "website": "https://solarmente.es",
+      "industries": [
+        "Consumer"
+      ],
+      "tags": [
+        "Solar Power",
+        "Climate",
+        "Consumer Finance",
+        "ClimateTech"
+      ],
+      "one_liner": "Home electrification at $0 upfront cost",
+      "long_description": "SolarMente helps homeowners in Southern Europe install solar, storage, and heat pumps with zero upfront cost, allowing them to pay through predictable monthly savings. \r\nBased in Barcelona, we’ve raised $5M from YC, Climate Capital, Soma Capital, Plug & Play, Leonardo DiCaprio, and others. "
+    },
+    {
+      "candidate_id": "cleantech-24488",
+      "category": "CleanTech",
+      "in_pilot": false,
+      "yc_id": 24488,
+      "name": "Heimdal",
+      "batch": "Summer 2021",
+      "website": "https://www.heimdalccu.com",
+      "industries": [
+        "Industrials",
+        "Climate"
+      ],
+      "tags": [
+        "Carbon Capture and Removal",
+        "Climate"
+      ],
+      "one_liner": "Affordable and verified direct air carbon capture and storage",
+      "long_description": "Heimdal builds machines that permanently capture and store atmospheric CO2. We are building technology that profitably captures CO2 with this tax credit, right here in the United States. Our first deployment is Bantam, the largest DAC facility in the US with the lowest cost per ton anywhere in the world."
+    },
+    {
+      "candidate_id": "medical-24108",
+      "category": "Medical",
+      "in_pilot": false,
+      "yc_id": 24108,
+      "name": "V-Flow Medical",
+      "batch": "Summer 2021",
+      "website": "https://www.vflowmedicalinc.com/",
+      "industries": [
+        "Healthcare",
+        "Medical Devices"
+      ],
+      "tags": [
+        "Medical Devices"
+      ],
+      "one_liner": "Transforming the lives of millions of women suffering from chronic…",
+      "long_description": "Chronic pelvic pain is a debilitating condition, that impacts over 15 million US women and costs over $39 Billion each year to manage. V-Flow medical has developed a trio of products that target the root cause of chronic pelvic pain, allowing millions of women to avoid opioid use and restart living a normal, pain free life. \r\n\r\nThe V-Flow team has successfully scaled, multiple start-up medical device companies in various clinical disciplines with a combined exit value of over $4B. We have developed a broad IP portfolio covering both device design and method of application.  A recent landscaping identified no competing IP for our indication of use. We have tested our beta prototypes and are initiating animal models ahead of a planned first in human investigation in Q1 2023. Following discussion with the NIH program advisors, we have been encouraged to apply for a phase 1 grant, call to action for the Heal initiative to find new diagnostic and non-drug treatments for chronic pelvic pain. \r\n"
+    },
+    {
+      "candidate_id": "medical-674",
+      "category": "Medical",
+      "in_pilot": false,
+      "yc_id": 674,
+      "name": "TAXA Biotechnologies",
+      "batch": "Summer 2014",
+      "website": "http://www.taxa.com",
+      "industries": [
+        "Healthcare",
+        "Consumer Health and Wellness"
+      ],
+      "tags": [
+        "Agriculture",
+        "Genetic Engineering",
+        "Biotechnology"
+      ],
+      "one_liner": "We enable cheaper, faster, and better genetic engineering of plants.…",
+      "long_description": "The TAXA platform has been specifically designed to enable anyone to perform metabolic engineering of plants without stepping into a lab. We provide access to protein engineering, DNA assembly, transient experiments and stable transformation as a service. The best thing is that anything \"Powered by TAXA\" is designed to be free from expensive regulatory approval, meaning the products are available for sale or distribution to consumers in the United States immediately after they are developed. For a detailed list of the experiments which can be run on our platform please see the Services page.\r\n\r\nOur vision is a world where bio-engineering is as easy and commonplace as mobile application development is today. Game-changing technologies, like genetic engineering, should not be the exclusive preserve of large corporations and a wealthy elite. Democratizing the tools of creation enables anyone, anywhere, to genetically engineer plants and will unleash a wave of creativity to power an environment where ultimately what we create is limited only by our imagination.  The TAXA platform is our next step in the realization of that dream\r\n\r\nWe are also the team behind the first synthetic biology crowdfunding project, raising $484k on Kickstarter to make real glowing plants: www.glowingplant.com"
+    },
+    {
+      "candidate_id": "medical-502",
+      "category": "Medical",
+      "in_pilot": false,
+      "yc_id": 502,
+      "name": "CrowdMed",
+      "batch": "Winter 2013",
+      "website": "http://www.crowdmed.com",
+      "industries": [
+        "Healthcare",
+        "Healthcare Services"
+      ],
+      "tags": [
+        "Consumer Health Services"
+      ],
+      "one_liner": "CrowdMed harnesses the wisdom of crowds to solve difficult medical…",
+      "long_description": "CrowdMed is an innovative healthcare startup harnessing the wisdom of crowds to help solve complicated medical cases more quickly and efficiently. The company offers individuals, insurance providers, and self-insured corporate customers the ability to reduce their healthcare costs without compromising care. Based in San Francisco, CA, CrowdMed is backed by NEA, Andreessen Horowitz, Greylock Partners, SV Angel, Khosla Ventures and Y Combinator. The company's advisors have founded and run some the world’s most successful online healthcare companies including WebMD. CrowdMed graduated from Y Combinator's Winter 2013 class, and was officially launched during the TEDMED 2013 conference in Washington DC. Visit www.crowdmed.com for more information."
+    }
+  ]
+}

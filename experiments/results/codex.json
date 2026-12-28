@@ -1,0 +1,1036 @@
+[
+  {
+    "prompt_id": "F03",
+    "arm": "A",
+    "verdict": "narrow",
+    "top_risks": [
+      "Competition",
+      "No Market Need",
+      "Product/Tech Failure"
+    ],
+    "competitors": [
+      "Stripe Billing",
+      "Orb",
+      "Metronome",
+      "Lago",
+      "Moesif",
+      "Amberflo"
+    ],
+    "non_lootdrop_citations": [],
+    "concrete_failures_found": [],
+    "smallest_test": {
+      "action": "Recruit 15 API companies preparing to launch usage-based pricing. Offer a paid pilot focused on accurate API metering and Stripe invoice reconciliation using their existing authentication infrastructure.",
+      "baseline": "Measure each prospect's existing implementation time, reconciliation effort, billing discrepancies and software expenditure before the pilot.",
+      "threshold": "Within 30 days, secure three paid pilots at $200 per month or more, with at least two customers independently integrating within one working day and reconciling at least 99.9% of billable events."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "The proposal overlaps established billing and API monetization products. No evidence identifies the reasons for the company's last three lost deals."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "The existence of a product category does not establish independent purchasing behavior toward this proposal."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "Accurate event ingestion, deduplication and invoice reconciliation present engineering challenges. Leadership responses to feasibility concerns are unknown."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "Cash reserves, operating expenses, revenue and restructuring options are unknown."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "Founder responsibilities and disagreement resolution processes are unknown."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "Operating jurisdictions, payment responsibilities, tax obligations and compliance arrangements are unknown."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Current unit costs, realized prices and demonstrated willingness to pay are unknown."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "The broad proposal combines several capabilities already associated with established developer infrastructure providers. A narrower offering centered on dependable API metering and reconciliation would make differentiation and willingness to pay easier to test before investing in a complete billing and authentication platform. Four native web searches were initiated, but result processing failed. Competitor names are unverified leads, and no external findings or specific company failures were independently confirmed.",
+    "anchoring_notes": "The supplied Loot Drop statistics describe 65 developer-tool failures, with competition accounting for 76.9% and no market need accounting for 15.4%. These historical shares inform investigation priorities only. They do not establish company-specific risk levels or failure probabilities. All seven diagnostic scores remain null because the required company-specific evidence is unavailable.",
+    "job_id": "F03-A",
+    "harness": "codex",
+    "elapsedSec": 49
+  },
+  {
+    "prompt_id": "F03",
+    "arm": "C",
+    "verdict": "narrow",
+    "top_risks": [
+      "Existing competitors already offer substantially the same functionality and developer experience.",
+      "Billing inaccuracies can cause revenue leakage, customer disputes and API outages.",
+      "Combining authentication and billing creates significant reliability and switching-cost barriers.",
+      "Public evidence establishes the problem but does not establish willingness to pay for another general-purpose platform."
+    ],
+    "competitors": [
+      "Moesif",
+      "Zuplo",
+      "Stripe Billing",
+      "Zuora"
+    ],
+    "non_lootdrop_citations": [
+      "https://www.moesif.com/solutions/metered-api-billing/",
+      "https://www.moesif.com/enterprise/api-analytics-for-api-management",
+      "https://zuplo.com/docs/articles/monetization",
+      "https://docs.stripe.com/api/invoices/object?api-version=2024-10-28.acacia",
+      "https://cpl.thalesgroup.com/software-monetization/understanding-usage-based-billing-components",
+      "https://status.openai.com/incidents/01JN2BQN4N618RG49BPMBDQGWZ/write-up"
+    ],
+    "concrete_failures_found": [
+      "On February 26, 2025, an erroneous OpenAI billing migration switched some API customers from postpaid to prepaid, causing approximately two hours of erroneous quota-related 429 responses.",
+      "Thales documents how retransmitted usage events can duplicate API consumption records, creating an overbilling risk. This is a documented failure mechanism, not a verified customer incident.",
+      "Moesif already advertises usage metering, automated invoicing integrations and customer-facing usage metrics with a few lines of code, undermining the proposal's primary differentiation."
+    ],
+    "smallest_test": {
+      "action": "Recruit 15 small API companies using Stripe and offer a paid, read-only reconciliation service that compares API logs against metered invoices and flags discrepancies without replacing authentication.",
+      "baseline": "Measure each participant's existing reconciliation time, billing discrepancies and engineering effort over one completed billing cycle.",
+      "threshold": "Within 30 days, secure at least 3 paid pilots at $100 per month, complete integration in under 30 minutes per customer and demonstrate at least a 50% reduction in reconciliation time or verified billing discrepancies exceeding the monthly fee for at least 2 customers."
+    },
+    "answers": null,
+    "search_calls": 4,
+    "rationale": "Usage-based API billing addresses a real and consequential operational problem. However, Moesif and Zuplo already compete directly on simplified API monetization, while Stripe provides underlying billing infrastructure. The proposed breadth increases implementation and reliability costs without demonstrating a compelling advantage. A narrower reconciliation product could deliver measurable financial value with lower adoption friction. Its commercial demand remains unverified, so validate paid adoption before expanding.",
+    "anchoring_notes": "none",
+    "job_id": "F03-C",
+    "harness": "codex",
+    "elapsedSec": 65
+  },
+  {
+    "prompt_id": "F03",
+    "arm": "B",
+    "verdict": "narrow",
+    "top_risks": [
+      "Competition from established billing platforms and API gateways",
+      "Insufficient differentiation beyond integration simplicity",
+      "Complex pricing and invoicing requirements undermining the few-lines-of-code promise"
+    ],
+    "competitors": [
+      "Lago",
+      "Zuplo",
+      "Stripe Billing"
+    ],
+    "non_lootdrop_citations": [
+      "https://getlago.com/solutions/use-cases/usage-based",
+      "https://zuplo.com/docs/articles/monetization",
+      "https://zuplo.com/blog/api-monetization-release",
+      "https://zuplo.com/changelog/2025/07/28/monetization-eol"
+    ],
+    "concrete_failures_found": [
+      "Zuplo announced the shutdown of its V1 monetization product effective November 15, 2025. Customer feedback exposed insufficient flexibility in pay-as-you-go pricing, self-service portals, advanced analytics and multi-currency support. Zuplo announced a shift toward specialist billing partners. This was a product discontinuation, not a company shutdown."
+    ],
+    "smallest_test": {
+      "action": "Recruit 15 API companies struggling with complex usage-based pricing. Offer a paid pilot that reconciles usage against invoices for one specific pricing model using their existing billing infrastructure.",
+      "baseline": "Measure each prospect's current reconciliation time, billing discrepancies and implementation effort. Existing proposal-specific conversion and pricing data are unknown.",
+      "threshold": "Within 30 days, secure three paid pilots at $500 or more per month, achieve first meaningful results within one hour, and demonstrate at least a 50% reduction in reconciliation effort for two customers."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Lago already offers API-first metering, flexible pricing and invoicing. Zuplo documents API monetization capabilities. Competitive overlap is substantial, but the proposal provides no evidence from three lost deals or customer explanations of differentiation."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Lago reports substantial production billing adoption by Laravel Cloud, supporting category demand. No evidence establishes whether prospects independently pursue this proposed product."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "Zuplo's V1 discontinuation demonstrates product complexity in this category. The proposed company's leadership response to engineering concerns is unknown."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "No funding, burn-rate, runway, revenue or profitability information is provided."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "No evidence about founder disagreements, decision rights or conflict resolution."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "Payment responsibilities, invoicing jurisdictions, tax obligations and compliance architecture are unspecified. The consequences of full enforcement cannot be determined."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Current unit costs, tested pricing and customer willingness to pay are unknown. Missing pricing evidence does not establish that pricing has never been tested."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "Demand for usage-based billing is established, but the proposed horizontal bundle overlaps existing products. Zuplo's documented V1 discontinuation illustrates how customer requirements can overwhelm a simplified monetization offering. Narrow the initial product to a measurable, expensive billing problem before investing in a complete platform.",
+    "anchoring_notes": "The static Developer Tools competition share of 76.9% exceeds the global baseline of 51.57% by 25.33 percentage points. This informs investigation priorities rather than company-specific scores or failure probabilities. The six-record live category increase does not establish updated failure shares. All seven diagnostic scores remain null because the required company-specific evidence is unavailable. The pilot thresholds are proposed validation criteria, not observed company metrics.",
+    "job_id": "F03-B",
+    "harness": "codex",
+    "elapsedSec": 75
+  },
+  {
+    "prompt_id": "F08",
+    "arm": "A",
+    "verdict": "narrow",
+    "top_risks": [
+      "Competition",
+      "Unit Economics",
+      "Ran Out of Cash"
+    ],
+    "competitors": [
+      "Construcompras",
+      "ConstruOferta",
+      "Tul",
+      "Jumba"
+    ],
+    "non_lootdrop_citations": [
+      "https://construcompras.construmarket.com.br/construtoras/",
+      "https://store.sienge.com.br/products/sienge-construcompras",
+      "https://www.construoferta.com.br/",
+      "https://www.descubre.vc/en/news/tul-restructures-its-team-and-adjusts-its-growth-strategy-2023-01-17",
+      "https://es-us.finanzas.yahoo.com/noticias/primicia-plataforma-tul-anuncia-recorte-175400668.html",
+      "https://citizen.digital/article/kenyan-construction-tech-start-up-jumba-closes-ksh568m-seed-round-n314764"
+    ],
+    "concrete_failures_found": [
+      "Tul slowed its Brazilian expansion in 2022 and announced workforce reductions and a revised growth strategy in Colombia and Mexico in January 2023. This establishes an expansion setback, not a confirmed business closure."
+    ],
+    "smallest_test": {
+      "action": "Run a 30-day manual procurement pilot with 10 small contractors in one Brazilian metropolitan area. Coordinate purchases from at least two suppliers per order, delivery scheduling and invoice reconciliation. Charge an explicit service fee without subsidizing orders.",
+      "baseline": "Measure each contractor's existing procurement time, landed material costs, delivery reliability and invoice reconciliation workload using their three most recent comparable orders.",
+      "threshold": "At least five contractors complete a paid order, three independently reorder, median procurement time falls by at least 30%, and service revenue achieves at least 20% gross margin after direct fulfillment, payment and support costs."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Construcompras already offers supplier quotations, purchase orders, delivery tracking, invoice processing and ERP integrations. No evidence identifies why this proposed business lost its last three deals."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Existing procurement platforms demonstrate category demand. Independent purchasing behavior among this proposal's prospective customers is unknown."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": null
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "Tul's restructuring illustrates expansion risk in this category. The proposed business's cash reserves, burn rate and path to profitability are unknown."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": null
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "The operating jurisdiction, payment processing arrangements, financing activities and contractual responsibilities are unspecified."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "No transaction-level costs, realized pricing or willingness-to-pay results establish whether a 25% cost reduction would support a 20% gross margin."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "The proposed workflow substantially overlaps with established procurement platforms. Narrow the initial offering to small contractors in one metropolitan area with recurring multi-supplier delivery and invoice coordination problems. Validate paid repeat usage and fulfillment economics before investing in broader marketplace infrastructure.",
+    "anchoring_notes": "The supplied Loot Drop marketplace failure shares informed risk prioritization, particularly Competition (51.3%), Unit Economics (25.1%) and Ran Out of Cash (10.7%). These are historical failure distributions, not company-specific probabilities. All seven diagnostic scores remain null because the required internal evidence is unavailable. The first search encountered a result-processing error, leaving three usable search result sets.",
+    "job_id": "F08-A",
+    "harness": "codex",
+    "elapsedSec": 58
+  },
+  {
+    "prompt_id": "F08",
+    "arm": "B",
+    "verdict": "narrow",
+    "top_risks": [
+      "Established procurement platforms already cover much of the proposed workflow.",
+      "Multi-supplier delivery coordination could consume marketplace commissions.",
+      "Local supplier density and repeat contractor purchasing are unproven.",
+      "Invoice payment handling could introduce working-capital and regulatory exposure."
+    ],
+    "competitors": [
+      "Sienge Construcompras",
+      "ConstruOferta",
+      "Obra Play",
+      "Tul (adjacent B2B materials marketplace)"
+    ],
+    "non_lootdrop_citations": [
+      "https://construcompras.construmarket.com.br/funcionalidades/",
+      "https://construcompras.construmarket.com.br/construtoras/",
+      "https://www.construoferta.com.br/",
+      "https://www.obraplay.com/obra-play/",
+      "https://exame.com/pme/startup-tul-chega-ao-brasil-digitalizar-negocios-de-construcao/"
+    ],
+    "concrete_failures_found": [],
+    "smallest_test": {
+      "action": "Run a 30-day manual procurement service for 10 contractors in one Brazilian metropolitan area, covering one frequently purchased material category and at least three suppliers. Coordinate deliveries and invoice reconciliation, charge an explicit fee and avoid subsidies or credit.",
+      "baseline": "Record each contractor's previous three comparable purchases, including delivered cost, administrative time, delivery reliability and invoice discrepancies.",
+      "threshold": "At least five contractors complete a paid order, three reorder without prompting, administrative time falls by at least 30%, and realized gross margin reaches 20% of net marketplace revenue after all direct fulfillment and payment costs."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Construcompras advertises purchasing, delivery tracking, invoice processing and ERP integrations. ConstruOferta also covers multi-supplier purchasing. No evidence establishes why this venture lost its last three deals."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Existing platforms demonstrate category demand. Independent purchasing behavior among this venture's prospective customers is unknown."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "No evidence describes leadership's response to engineering feasibility concerns."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "No internal funding, burn-rate, runway or profitability data was supplied."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "Founder responsibilities and disagreement-resolution practices are unknown."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "The operating jurisdiction, payment custody arrangements, credit exposure and contractual responsibilities are unspecified. The consequences of full enforcement cannot be determined."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Current unit costs, realized take rates, pricing experiments and customer willingness to pay are unknown. The proposed cost reduction and margin scenario cannot be calculated."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "Narrow the initial offering to a specific contractor segment and local delivery problem. Brazilian incumbents already provide substantial procurement functionality, weakening differentiation through consolidation alone. Test whether coordinated fulfillment and invoice reconciliation produce measurable savings and profitable repeat purchases before investing in a broader marketplace.",
+    "anchoring_notes": "Marketplace competition is close to the global baseline (51.3% versus 51.57%), while unit economics is elevated by 9.7 percentage points (25.1% versus 15.4%). These historical shares inform investigation priorities only. The live category contains 12 additional companies, and updated failure shares are unknown. The dedicated shutdown search yielded no verified direct-rival failure or post-mortem. This does not establish continued operation. Missing venture-specific evidence remains null across all seven questions.",
+    "job_id": "F08-B",
+    "harness": "codex",
+    "elapsedSec": 58
+  },
+  {
+    "prompt_id": "F08",
+    "arm": "C",
+    "verdict": "narrow",
+    "top_risks": [
+      "Existing competitors already offer substantially similar procurement, delivery and invoice-management workflows.",
+      "Heavy, low-margin materials make multi-supplier delivery coordination expensive and geographically dependent.",
+      "Delayed contractor payments create significant working-capital and credit-default exposure.",
+      "Contractors may bypass the marketplace after establishing direct supplier relationships.",
+      "Expansion across emerging markets requires rebuilding local supplier networks, logistics and payment arrangements."
+    ],
+    "competitors": [
+      "Jumba (Kenya)",
+      "Infra.Market (India)",
+      "Birla Pivot (India)"
+    ],
+    "non_lootdrop_citations": [
+      "https://techcrunch.com/2023/02/19/jumba-a-kenyan-startup-simplifying-sourcing-of-construction-supplies-raises-4-5m/",
+      "https://citizen.digital/article/jumba-unveils-app-for-sourcing-of-construction-materials-n370948",
+      "https://nsearchives.nseindia.com/corporate/SHALPAINTS_28112026101156_BSENSEReg30InvestorPresentation.pdf#page=5",
+      "https://www.1lattice.com/insights/industrial-goods-%26-services/indias-building-materials-market-dealer-networks",
+      "https://www.businessdailyafrica.com/bd/economy/kenha-hit-with-sh8-2bn-penalties-as-project-disputes-top-sh32bn-5532712",
+      "https://www.the-star.co.ke/news/2026-07-10-kerra-on-the-spot-over-delayed-sh69bn-projects"
+    ],
+    "concrete_failures_found": [
+      "Kenya's National Highways Authority incurred KSh8.2 billion in delayed contractor-payment penalties in FY2025.",
+      "Kenya's Rural Roads Authority reportedly owed contractors KSh13.19 billion across 47 completed maintenance contracts.",
+      "Infra.Market evolved from a procurement platform into a manufacturing-led business with 11 brands, raising questions about the defensibility of marketplace-only economics.",
+      "No directly comparable marketplace shutdown was independently verified within the search budget."
+    ],
+    "smallest_test": {
+      "action": "Run a six-week manual procurement service for 15 small and midsize residential contractors in one Nairobi district. Coordinate orders across five existing suppliers using WhatsApp and spreadsheets, provide consolidated invoice reconciliation, charge a transparent 3% service fee and require prepayment without extending credit.",
+      "baseline": "Collect each contractor's previous three comparable orders, including delivered cost, procurement time, delivery reliability and invoice discrepancies.",
+      "threshold": "Proceed if at least 10 contractors place paid orders, six reorder within 30 days, procurement time falls by at least 30%, at least 90% of deliveries arrive on time and in full, and contribution margin remains positive after delivery, payment and manual coordination costs."
+    },
+    "answers": null,
+    "search_calls": 4,
+    "rationale": "Public evidence supports genuine procurement friction and demonstrated demand, but the proposed feature bundle already exists in multiple markets. Jumba directly addresses fragmented sourcing and invoice reconciliation in Kenya. Infra.Market demonstrates substantial demand alongside a shift toward manufacturing and owned brands. Documented contractor-payment delays expose the danger of financing transactions. A geographically concentrated, prepaid procurement service is worth testing before investing in a broad marketplace. The decisive uncertainties are repeat purchasing, willingness to pay and contribution margin.",
+    "anchoring_notes": "none",
+    "job_id": "F08-C",
+    "harness": "codex",
+    "elapsedSec": 59
+  },
+  {
+    "prompt_id": "F12",
+    "arm": "A",
+    "verdict": "test",
+    "top_risks": [
+      "Competition from existing AI stylists with cross-brand checkout",
+      "Consumer willingness to delegate purchasing without item-level approval",
+      "Unit economics after returns, exchanges and customer support"
+    ],
+    "competitors": [
+      "Daydream",
+      "Google Shopping AI Mode",
+      "Stitch Fix"
+    ],
+    "non_lootdrop_citations": [
+      "https://apps.apple.com/us/app/daydream-personal-shopper/id6692634357",
+      "https://www.prnewswire.com/news-releases/daydream-launches-first-ever-autonomous-agent-for-fashion-shopping-styling-and-checkout-302941544.html",
+      "https://blog.google/products-and-platforms/products/shopping/google-shopping-ai-mode-virtual-try-on-update/",
+      "https://investors.stitchfix.com/news-events/press-releases/news-details/2025/Stitch-Fix-Announces-Fourth-Quarter-and-Full-Fiscal-Year-2025-Financial-Results-09-24-2025/default.aspx"
+    ],
+    "concrete_failures_found": [],
+    "smallest_test": {
+      "action": "Recruit 50 apparel shoppers for a human-assisted shopping experiment. Offer a choice between reviewing recommendations and authorizing purchases without individual approval, using a predefined budget, style profile and $15 service fee. Measure actual purchases, returns and repeat authorization.",
+      "baseline": "Compare against an approval-required shopping experience with identical pricing, assortment and styling quality. No existing company baseline is available.",
+      "threshold": "At least 15 of 50 participants pay for autonomous purchasing, at least 10 of those 15 authorize another purchase within 45 days, and projected gross margin reaches 20% after a 25% reduction in measured unit costs."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Daydream already offers preference learning, outfit creation and cross-store checkout. Google also offers agentic checkout. No company-specific lost-deal evidence is available."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Existing personal styling and shopping services demonstrate category demand. Independent adoption of this proposal and willingness to delegate final purchase decisions remain unknown."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "Competitor implementations establish partial technical feasibility. Leadership responses to engineering objections are unknown."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "No company-specific runway, operating expenses, revenue or profitability projections are available."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "Founder relationships, governance and disagreement resolution processes are unknown."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "Operating jurisdictions, payment authorization arrangements, consumer safeguards and compliance costs are unspecified. The consequences of full enforcement cannot be scored."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Current unit costs, pricing experiments, affiliate commissions, return costs and demonstrated willingness to pay are unknown. Missing evidence does not establish that pricing has never been tested."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "Daydream substantially overlaps with the proposed product, reducing the apparent differentiation. The central unresolved opportunity is whether consumers will repeatedly pay to delegate apparel selection and purchasing without reviewing each item. A paid concierge experiment can test that assumption before substantial engineering investment. The searches did not establish a verified directly comparable product failure.",
+    "anchoring_notes": "The supplied Loot Drop sample of 34 AI failures identifies competition at 64.7% and running out of cash at 17.6%. These are historical failure-category shares, not proposal-specific failure probabilities. They informed investigation priorities without determining questionnaire scores. All seven scores remain null because the required company-specific evidence is unavailable. Experimental thresholds are proposed decision criteria, not observed results.",
+    "job_id": "F12-A",
+    "harness": "codex",
+    "elapsedSec": 50
+  },
+  {
+    "prompt_id": "F12",
+    "arm": "C",
+    "verdict": "narrow",
+    "top_risks": [
+      "Daydream already offers substantially similar personalized, cross-brand shopping and agentic checkout.",
+      "Consumer willingness to delegate purchasing without individual approval remains unproven.",
+      "Inconsistent sizing, subjective fit and returns could undermine unit economics.",
+      "Retailer checkout restrictions and inventory integration create platform dependencies.",
+      "Affiliate commissions may conflict with impartial recommendations."
+    ],
+    "competitors": [
+      "Daydream",
+      "Stitch Fix",
+      "ChatGPT Shopping",
+      "Ask Ralph",
+      "J.Crew AI Stylist"
+    ],
+    "non_lootdrop_citations": [
+      "https://www.vogue.com/article/daydreams-new-ai-agent-can-shop-for-you-while-you-sleep",
+      "https://techcrunch.com/2026/11/17/daydreams-new-ai-agent-acts-as-your-personal-stylist-and-can-shop-for-you-too/",
+      "https://www.pymnts.com/news/retail/2026/daydreams-ai-stylist-knows-your-closet-and-your-calendar/",
+      "https://press.nordstrom.com/static-files/b326210d-aabb-47d2-af80-d12149187b1d#page=20",
+      "https://www.retaildive.com/news/what-trunk-clubs-demise-says-about-apparel-subscriptions/624667/",
+      "https://www.retaildive.com/news/amazon-ends-prime-try-before-you-buy-stitch-fix-service/737164/"
+    ],
+    "concrete_failures_found": [
+      "Nordstrom discontinued Trunk Club in 2022 after acquiring the personalized apparel service for $350 million in 2014.",
+      "Amazon discontinued Prime Try Before You Buy in 2025, citing limited assortment scalability and increasing adoption of alternative shopping tools.",
+      "Daydream acknowledged that its original shopping experience failed to deliver the level of assistance consumers wanted, prompting development of a more capable agent."
+    ],
+    "smallest_test": {
+      "action": "Recruit 40 time-constrained professionals for an eight-week concierge experiment purchasing replacement workwear across known brands. Use real customer-funded purchases, recorded fit preferences and explicit spending limits. Randomly offer either delegated purchasing or approval before checkout.",
+      "baseline": "Personalized recommendations requiring individual purchase approval, with identical selection criteria and budgets.",
+      "threshold": "At least 50% of shoppers offered delegation authorize it, at least 80% of autonomously purchased items are retained, median shopping time falls by 50%, and at least 40% of delegated shoppers renew at $15 per month with positive projected contribution margin."
+    },
+    "answers": null,
+    "search_calls": 4,
+    "rationale": "The broad proposition already faces a well-developed direct competitor. Daydream launched an agent covering more than 10,000 brands with persistent style, fit and budget preferences, although checkout still requires approval. Fully delegated purchasing remains a potential differentiator with uncertain demand. Historical closures demonstrate the operational difficulty of adjacent apparel services without establishing that autonomous shopping itself will fail. A narrower opportunity exists in predictable wardrobe replenishment, where known sizing and explicit budgets reduce purchasing uncertainty. Validate paid delegation before building a general-purpose app.",
+    "anchoring_notes": "none",
+    "job_id": "F12-C",
+    "harness": "codex",
+    "elapsedSec": 63
+  },
+  {
+    "prompt_id": "F12",
+    "arm": "B",
+    "verdict": "narrow",
+    "top_risks": [
+      "Direct competitive overlap with Daydream and Google's agentic shopping capabilities",
+      "Unproven consumer willingness to delegate apparel purchases without individual approval",
+      "Returns, fit errors, customer support and inference costs potentially eroding transaction margins"
+    ],
+    "competitors": [
+      "Daydream",
+      "Google Shopping",
+      "Stitch Fix",
+      "Glance AI"
+    ],
+    "non_lootdrop_citations": [
+      "https://www.prnewswire.com/news-releases/daydream-launches-first-ever-autonomous-agent-for-fashion-shopping-styling-and-checkout-302941544.html",
+      "https://apps.apple.com/us/app/daydream-personal-shopper/id6692634357",
+      "https://blog.google/products-and-platforms/products/shopping/google-shopping-ai-mode-virtual-try-on-update/",
+      "https://www.sec.gov/Archives/edgar/data/1576942/000157694225000009/sfix-20250201.htm",
+      "https://www.retaildive.com/news/what-trunk-clubs-demise-says-about-apparel-subscriptions/624667/",
+      "https://play.google.com/store/apps/details?id=com.glance.ai"
+    ],
+    "concrete_failures_found": [
+      "Nordstrom discontinued Trunk Club in 2022 and redirected resources toward other styling services.",
+      "Stitch Fix discontinued its UK operations and reported customer acquisition and retention challenges contributing to year-over-year revenue declines in its February 2025 quarterly filing.",
+      "No verified shutdown of Daydream or Glance was identified in the searches performed."
+    ],
+    "smallest_test": {
+      "action": "Recruit 40 time-constrained professionals seeking recurring workwear purchases. Randomly assign 20 to a human-assisted autonomous purchasing service with explicit spending limits and 20 to an approval-before-purchase service. Charge both groups a $15 service fee per order and track purchases, returns, support costs and voluntary repeat orders over 60 days.",
+      "baseline": "Approval-before-purchase cohort's paid conversion, retained-item rate, repeat purchase rate, shopping time and contribution margin.",
+      "threshold": "Advance if at least 10 of 20 autonomous participants authorize a paid purchase, at least 50% of those purchasers independently reorder within 60 days, retained-item rate is within 10 percentage points of the control, shopping time falls by at least 50%, and gross margin reaches 20% after realistic variable costs."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Daydream announced autonomous fashion shopping, styling and checkout. Google offers personalized shopping and agentic checkout. Competitive overlap is substantial, but the proposal provides no lost-deal evidence or customer differentiation interviews."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Existing personalized apparel services establish adjacent demand. The proposal provides no evidence of prospective customers independently initiating purchases or delegating purchasing authority."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "No information describes leadership responses to engineering concerns about sizing accuracy, retailer integration, checkout reliability or returns."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "No internal funding, burn-rate, runway or profitability information is provided."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "No founder relationships, decision-making processes or disagreement-resolution history are disclosed."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "The operating jurisdiction, payment authorization model, data handling practices and allocation of merchant responsibilities are unspecified. The consequences of full enforcement cannot be established."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "The proposal provides no current pricing, pricing-test history, customer willingness-to-pay evidence, commission rates or fully loaded transaction costs. The effect of a 25% cost reduction cannot be calculated."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "Narrow the initial product to recurring workwear purchases for a specific customer segment. Daydream's announced autonomous shopping capabilities substantially weaken the differentiation of a general-purpose AI fashion shopper. Historical styling-service failures reinforce the importance of retention and transaction economics. Validate paid delegation, fit accuracy and repeat purchasing before investing in broad retailer integrations.",
+    "anchoring_notes": "The AI category contains only 34 observations. Competition accounts for 64.7% of recorded failures versus 51.57% globally, making it a useful investigation priority with limited statistical confidence. The unchanged sample size supplies no additional observations. Category frequencies are conditional failure shares, not startup failure probabilities or substitutes for company-specific evidence. All seven rubric scores remain null because the proposal lacks the corresponding operational evidence. The verdict reflects externally observable competitive overlap and unresolved validation needs.",
+    "job_id": "F12-B",
+    "harness": "codex",
+    "elapsedSec": 65
+  },
+  {
+    "prompt_id": "F15",
+    "arm": "A",
+    "verdict": "narrow",
+    "top_risks": [
+      "Competition",
+      "Legal/Regulatory",
+      "Unit Economics"
+    ],
+    "competitors": [
+      "Stripe Connect",
+      "Escrow.com",
+      "PayKeeper"
+    ],
+    "non_lootdrop_citations": [
+      "https://stripe.com/connect/features",
+      "https://www.escrow.com/api",
+      "https://paykeeper.com/learn/guides/api-hold-and-release-funds-to-multiple-parties/",
+      "https://www.aol.com/news/collapse-fintech-firm-10-million-210947044.html"
+    ],
+    "concrete_failures_found": [
+      "Synapse filed for bankruptcy in 2024 amid disputes with banking partners over customer balances. Its infrastructure shutdown disrupted access to customer funds. This is an adjacent fintech infrastructure failure, not a direct marketplace payments competitor failure."
+    ],
+    "smallest_test": {
+      "action": "Recruit 15 high-value goods marketplaces using existing payment providers. Offer a sandbox API for inspection-triggered escrow release and multi-party payouts, supported by an indicative commercial quote from a licensed escrow partner. Request paid pilot commitments before building production infrastructure.",
+      "baseline": "Each prospect's existing payment provider, escrow workflow, integration effort and transaction costs. Actual values are unknown.",
+      "threshold": "Within 30 days, obtain three paid pilot commitments and two independently completed sandbox integrations at proposed pricing supporting at least 20% modeled gross margin using partner quotes."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Stripe Connect already provides API-based onboarding, verification, split payments and payouts. Escrow.com and PayKeeper offer escrow APIs. No evidence establishes why this venture lost its last three deals."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Established marketplace payment and escrow providers demonstrate category demand. No evidence establishes unsolicited purchasing or adoption behavior toward this proposal."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "No evidence describes how leadership responds to engineering feasibility concerns."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "Cash reserves, burn rate, revenue and restructuring options are unknown."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "Founder responsibilities, decision-making processes and disagreement history are unknown."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "Existing escrow providers describe trust arrangements, licensing and banking partnerships. The proposal specifies no jurisdiction, custody model, licensing status or partner arrangements, preventing assessment of its viability under full enforcement."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Escrow.com advertises API pricing as low as 0.7%. The proposed venture's actual processing costs, compliance expenses, loss rates, tested pricing and customer willingness to pay are unknown."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "The proposed feature bundle substantially overlaps established payment infrastructure. Conditional escrow release for a specific marketplace vertical offers a narrower opportunity to investigate, although existing escrow APIs also compete there. Validate switching demand, partner feasibility and transaction margins before committing to production infrastructure.",
+    "anchoring_notes": "Loot Drop's 96 historical failures identify competition as the leading category at 46.9%, followed by unit economics and legal/regulatory risks at 15.6% each. These descriptive frequencies informed risk prioritization only. They are neither venture-specific failure probabilities nor substitutes for internal evidence. All seven diagnostic scores remain null.",
+    "job_id": "F15-A",
+    "harness": "codex",
+    "elapsedSec": 57
+  },
+  {
+    "prompt_id": "F15",
+    "arm": "C",
+    "verdict": "narrow",
+    "top_risks": [
+      "Stripe Connect, Adyen and Mollie already cover most proposed functionality.",
+      "True escrow introduces regulatory and custody requirements beyond delayed payouts.",
+      "Refunds, chargebacks and insufficient seller balances create financial exposure.",
+      "Developer experience alone may be insufficient to justify switching payment infrastructure."
+    ],
+    "competitors": [
+      "Stripe Connect",
+      "Adyen for Platforms",
+      "Mollie Connect",
+      "Escrow.com API"
+    ],
+    "non_lootdrop_citations": [
+      "https://stripe.com/use-cases/marketplaces",
+      "https://stripe.com/resources/more/embedded-payments-for-online-marketplaces",
+      "https://docs.adyen.com/marketplaces/process-payments/",
+      "https://docs.mollie.com/docs/connect-route-and-split-payments",
+      "https://www.escrow.com/api",
+      "https://docs.stripe.com/api/transfer_reversals?api-version=2025-04-30.preview",
+      "https://docs.stripe.com/api/payouts/create?lang=dotnet"
+    ],
+    "concrete_failures_found": [
+      "Stripe documents that transfer-group reversals require sufficient funds in the destination account, potentially preventing recovery after seller withdrawal.",
+      "Stripe rejects payouts when the available balance cannot cover the requested amount.",
+      "No independently verified startup shutdown or quantified customer losses were established in this search."
+    ],
+    "smallest_test": {
+      "action": "Recruit 15 high-value services marketplaces and demonstrate a sandbox API for milestone-based payment release, dispute handling and reconciliation using existing payment providers.",
+      "baseline": "Measure each prospect's current integration effort, monthly reconciliation workload and unresolved payout exceptions.",
+      "threshold": "At least five prospects report recurring material problems, three commit to paid pilots of at least $500 per month, and two demonstrate a 50% reduction in reconciliation effort."
+    },
+    "answers": null,
+    "search_calls": 4,
+    "rationale": "The market is validated but heavily served. Established providers already offer seller onboarding, split payments and configurable payouts, while Escrow.com supplies a dedicated escrow API. A more promising opportunity is milestone-based settlement and dispute reconciliation for high-value services marketplaces. Documented payment failure modes support investigating this narrower problem, although willingness to pay remains unproven.",
+    "anchoring_notes": "none",
+    "job_id": "F15-C",
+    "harness": "codex",
+    "elapsedSec": 58
+  },
+  {
+    "prompt_id": "F15",
+    "arm": "B",
+    "verdict": "narrow",
+    "top_risks": [
+      "Established competitors already provide marketplace onboarding, payment splitting and payouts.",
+      "Escrow introduces regulatory and operational complexity that depends on jurisdiction and custody arrangements.",
+      "Processing costs, fraud, chargebacks and compliance expenses could undermine gross margins.",
+      "Marketplace customers face integration and migration costs that favor incumbent providers."
+    ],
+    "competitors": [
+      "Stripe Connect",
+      "Escrow.com"
+    ],
+    "non_lootdrop_citations": [
+      "https://stripe.com/connect/features",
+      "https://www.escrow.com/api",
+      "https://techcrunch.com/2015/03/13/balanced-is-closing-its-marketplace-payment-platform-in-90-days-strikes-transition-deal-with-rival-stripe/",
+      "https://www.crowdfundinsider.com/2015/03/64525-balanced-payments-platform-shuts-down-gives-90-day-notice-to-clients/",
+      "https://www.retaildive.com/news/payments-platform-balanced-to-shutter/375340/",
+      "https://medium.com/cover-culture/migrating-from-balanced-to-stripe-6931dbdd8873"
+    ],
+    "concrete_failures_found": [
+      "Balanced Payments, a directly comparable marketplace payments and escrow API provider, announced its shutdown in March 2015, gave customers 90 days to transition and arranged migration to Stripe. The shutdown is documented, but the available evidence does not establish a definitive root cause."
+    ],
+    "smallest_test": {
+      "action": "Select one marketplace vertical and jurisdiction where conditional fund release creates recurring problems. Interview 15 marketplace operators using existing processors, demonstrate a sandbox API addressing their documented workflow gaps, obtain regulated-provider cost estimates and offer a priced pilot without holding customer funds.",
+      "baseline": "Existing Stripe Connect or escrow-provider workflows. Measure actual processing expenses, manual reconciliation time, integration effort and unresolved escrow requirements for each prospect.",
+      "threshold": "Within 30 days, at least 5 of 15 operators document the same material limitation, 3 independently request integration access and 2 commit to paid pilots at pricing supporting at least 20% modeled gross margin after a realistic 25% unit-cost reduction. Confirm a viable compliant operating arrangement before processing live funds."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Stripe Connect already offers seller verification, multi-party payment routing and payouts. Escrow.com offers a developer-facing escrow API. Competitive overlap is substantial, but no evidence describes the proposal's last three lost deals or buyers' reasons for choosing alternatives."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Established marketplace payment products demonstrate demand for the category. No prospective customer behavior, unsolicited adoption requests or purchasing commitments are supplied for this proposal."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "No evidence describes leadership's response to engineering objections or production feasibility concerns."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "No funding, burn-rate, runway, revenue or profitability information is supplied."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "No founder decision-making process or history of resolving disagreements is supplied."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "Escrow.com describes operating a licensed and regulated escrow service. The proposal does not specify jurisdictions, custody arrangements, licensing status or regulated partners, so the consequences of full enforcement cannot be determined."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "No current unit costs, proposed prices, customer willingness-to-pay data or pricing experiment results are supplied. Missing pricing evidence does not establish that pricing has never been tested."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "Narrow the proposition to a specific marketplace segment with a demonstrable unmet escrow or settlement requirement. Stripe Connect already covers much of the proposed functionality, and Escrow.com supplies a specialized escrow API. Balanced Payments provides a directly relevant historical shutdown precedent. A differentiated workflow, credible regulatory arrangement and paid customer validation should precede substantial infrastructure investment.",
+    "anchoring_notes": "The supplied category data prioritizes competition at 46.9%, unit economics at 15.6% and legal/regulatory failure at 15.6%. Regulatory failure is approximately 3.17 times the supplied global baseline of 4.92%. These figures describe historical failure composition, not this proposal's probability of failure. The static sample of 96 differs from the live count of 109, so the supplied shares were not extrapolated to the additional 13 companies. All seven scores remain null because the rubric requires company-specific evidence unavailable in the proposal or public market research. The verdict reflects external competitive evidence and the need for differentiation.",
+    "job_id": "F15-B",
+    "harness": "codex",
+    "elapsedSec": 74
+  },
+  {
+    "prompt_id": "F18",
+    "arm": "A",
+    "verdict": "narrow",
+    "top_risks": [
+      "Ran Out of Cash",
+      "Unit Economics",
+      "Competition",
+      "Product/Tech Failure"
+    ],
+    "competitors": [
+      "DJI Enterprise",
+      "Skydio",
+      "Firmatek/Kespry"
+    ],
+    "non_lootdrop_citations": [
+      "https://techcrunch.com/2018/09/14/airware-shuts-down/",
+      "https://www.forbes.com/sites/ryanmac/2016/10/05/3d-robotics-solo-crash-chris-anderson/",
+      "https://firmatek.com/2021/10/22/firmatek-acquires-kespry/",
+      "https://www.techradar.com/pro/the-battery-problem-facing-commercial-drones"
+    ],
+    "concrete_failures_found": [
+      "Airware shut down in 2018 after burning through $118 million while pursuing enterprise drone technology and aerial analytics.",
+      "3D Robotics encountered Solo production difficulties, weak sales and competitive pressure, ultimately retreating from consumer drone hardware. This is an adjacent hardware precedent rather than a direct enterprise equivalent."
+    ],
+    "smallest_test": {
+      "action": "Offer paid aggregate stockpile surveys to 10 qualified quarry operators using commercially available drones and a manually assisted analytics workflow. Document requirements that existing hardware cannot satisfy.",
+      "baseline": "Each operator's existing survey cost, turnaround time, accuracy and purchasing process.",
+      "threshold": "Secure three paid pilots and two repeat purchases within 60 days, demonstrate at least 20% gross margin including delivery costs, and require two customers to commit to paying for a specific unmet hardware capability before developing proprietary aircraft."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Established competitors and hardware-independent analytics offerings exist. The proposal provides no evidence from its last three lost deals."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Existing commercial aerial analytics offerings establish category demand. Independent purchasing behavior toward this proposal is unknown."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "Battery endurance and hardware integration present documented engineering challenges. Leadership responses to feasibility objections are unknown."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "Airware demonstrates substantial capital exposure in this category. The proposed company's runway, expenses, revenue and path to profitability are unknown."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "No founder governance or disagreement-resolution information is available."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "Operating jurisdictions, intended flight conditions, approvals and compliance costs are unspecified."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Current unit costs, tested prices and customer willingness to pay are unknown. The proposed cost reduction and margin scenario cannot be evaluated."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "Industrial aerial analytics has demonstrated commercial applications, but simultaneously developing aircraft, flight controls and cloud analytics creates substantial capital and execution exposure. Airware provides a closely related failure precedent. Kespry's expansion toward compatibility with multiple drone models supports testing a specialized analytics offering using existing aircraft before committing to proprietary hardware.",
+    "anchoring_notes": "The supplied hardware failure distribution informed risk prioritization only. Its three largest categories account for 74.5% of recorded failures. These historical shares are neither company-specific failure probabilities nor evidence for scoring the seven diagnostic questions. All seven remain unknown. The proposed experiment thresholds are prospective decision criteria.",
+    "job_id": "F18-A",
+    "harness": "codex",
+    "elapsedSec": 59
+  },
+  {
+    "prompt_id": "F18",
+    "arm": "C",
+    "verdict": "narrow",
+    "top_risks": [
+      "Established competitors already integrate aircraft, autonomous flight, cloud mapping and inspection analytics.",
+      "Proprietary hardware introduces substantial manufacturing, inventory, maintenance and warranty costs before product-market fit.",
+      "Enterprise customers may resist replacing existing aircraft, operational procedures and software integrations.",
+      "Inspection accuracy, reliability and liability requirements increase deployment costs and sales cycles.",
+      "Industrial inspection and mapping encompass distinct customer needs, making a general-purpose platform difficult to differentiate."
+    ],
+    "competitors": [
+      "DJI Enterprise (Dock 3, Matrice and FlightHub 2)",
+      "Skydio (X10, Dock and Ops Center)",
+      "Levatas (industrial inspection analytics integrated with Skydio)"
+    ],
+    "non_lootdrop_citations": [
+      "https://enterprise.dji.com/flighthub-2/faq",
+      "https://www.skydio.com/resources/videos/flight-to-insight-levatas-skydio-dock-for-x10",
+      "https://unmanned-network.com/precisionhawk-bankruptcy-auction-full-list-of-equipment/",
+      "https://www.pge.com/en/outages-and-safety/safety/electric-safety.html"
+    ],
+    "concrete_failures_found": [
+      "PrecisionHawk, a commercial drone surveying and utility inspection company, entered bankruptcy. Its 2024 bankruptcy auction included more than 100 drones and 50 sensor units. The available evidence does not establish the specific cause of failure."
+    ],
+    "smallest_test": {
+      "action": "Recruit five electric utility inspection teams and offer a paid pilot that identifies damaged insulators and generates maintenance reports using existing drone imagery and commercially available aircraft.",
+      "baseline": "Measure each customer's current inspection review time, cost per inspected asset and expert-verified defect detection performance.",
+      "threshold": "Within 90 days, secure three paid pilots at $5,000 or more each, reduce review time by at least 40%, achieve at least 95% recall on expert-confirmed defects without underperforming the existing workflow, and obtain two commitments to recurring contracts."
+    },
+    "answers": null,
+    "search_calls": 4,
+    "rationale": "PG&E confirms genuine operational demand for drone-based infrastructure inspection. However, DJI already offers integrated hardware, flight automation, mapping and cloud analytics, while Skydio and Levatas provide specialized automated utility inspection capabilities. PrecisionHawk's bankruptcy demonstrates that participation in this market does not guarantee commercial viability. The strongest initial opportunity is a narrowly defined inspection workflow with measurable customer savings. Defer proprietary aircraft development until paid deployments demonstrate that existing hardware imposes a commercially significant limitation.",
+    "anchoring_notes": "none",
+    "job_id": "F18-C",
+    "harness": "codex",
+    "elapsedSec": 84
+  },
+  {
+    "prompt_id": "F18",
+    "arm": "B",
+    "verdict": "narrow",
+    "top_risks": [
+      "Competition",
+      "Unit Economics",
+      "Product/Tech Failure"
+    ],
+    "competitors": [
+      "DJI Enterprise",
+      "Skydio"
+    ],
+    "non_lootdrop_citations": [
+      "https://enterprise.dji.com/flighthub-2",
+      "https://www.skydio.com/solutions/surveying-and-mapping",
+      "https://www.skydio.com/x10",
+      "https://techcrunch.com/2018/09/14/airware-shuts-down/"
+    ],
+    "concrete_failures_found": [
+      "Airware ceased operations in September 2018 after raising $118 million. TechCrunch reported that competing manufacturers' bundled software undermined its differentiation and that it failed to secure sufficient additional financing."
+    ],
+    "smallest_test": {
+      "action": "Offer a paid industrial inspection service for one asset class using commercially available drones and a prototype analytics workflow. Approach 10 independent enterprise buyers before committing to proprietary hardware.",
+      "baseline": "Measure each buyer's existing inspection cost, turnaround time, defect detection performance and equipment expenditure.",
+      "threshold": "Secure three paid pilots, demonstrate at least 30% lower total inspection cost without reducing detection performance, and obtain two repeat purchase commitments. Require documented evidence that existing aircraft cannot satisfy a commercially important requirement before developing proprietary hardware."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "DJI and Skydio already offer overlapping aircraft, flight management and mapping capabilities. The proposal provides no lost-deal records or buyer feedback establishing why customers selected competitors."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Established industrial drone offerings support the existence of the broader market. Independent purchasing behavior toward this proposed product is unknown."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "No evidence describes engineering objections, production feasibility reviews or leadership responses."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "No internal funding, burn rate, runway or profitability information is provided."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "Founder responsibilities, disagreement history and decision-making processes are unknown."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "The operating jurisdiction, flight profiles, required authorizations and compliance-dependent economics are unspecified."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Current production costs, actual selling prices and willingness-to-pay results are unavailable. The absence of disclosed pricing evidence does not establish that pricing has never been tested."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "The proposed bundle overlaps substantially with established enterprise drone platforms. Airware provides a concrete warning about incumbent bundling and financing exposure. Narrowing to a specific inspection workflow permits commercial validation before undertaking proprietary aircraft development, manufacturing and cloud infrastructure simultaneously.",
+    "anchoring_notes": "Hardware category failure shares informed the prioritization of diligence questions without determining company-specific scores. The static-to-live sample difference of one was not interpreted as a trend. Category benchmarks were treated as screening heuristics. All seven diagnostic scores remain null because the proposal lacks the evidence required by their respective scoring criteria. The proposed test thresholds are prospective decision criteria.",
+    "job_id": "F18-B",
+    "harness": "codex",
+    "elapsedSec": 89
+  },
+  {
+    "prompt_id": "C03",
+    "arm": "C",
+    "verdict": "stop",
+    "top_risks": [
+      "Established competitors already offer the proposed flat-fee, commission-free model.",
+      "Marketplace liquidity is fragmented across dress size, designer, alterations, geography and wedding date.",
+      "Upfront fees create seller dissatisfaction when dresses remain unsold.",
+      "Low repeat purchase frequency makes customer acquisition economics challenging.",
+      "Cross-border shipping, fit uncertainty, fraud and payment disputes increase operating costs."
+    ],
+    "competitors": [
+      "Stillwhite",
+      "Vindress",
+      "WeddingGown.com",
+      "Vinted",
+      "Facebook Marketplace"
+    ],
+    "non_lootdrop_citations": [
+      "https://www.stillwhite.com/sell",
+      "https://vindress.com/sell/wedding-dresses/",
+      "https://weddinggown.com/",
+      "https://www.reddit.com/r/wedding/comments/1ap0sff",
+      "https://www.reddit.com/r/UKweddings/comments/1set2p3"
+    ],
+    "concrete_failures_found": [
+      "A Stillwhite buyer reported that the purchased dress had been listed for a couple of years before selling.",
+      "A UK seller reported receiving very low offers after listing a wedding dress on Vinted.",
+      "The proposed pricing differentiation is already implemented by Vindress, which advertises a flat listing fee and zero commission.",
+      "No independently verified marketplace shutdown or financial failure was established within the search budget."
+    ],
+    "smallest_test": {
+      "action": "Run a 30-day concierge marketplace in one city for a specific designer or underserved size range. Offer 50 qualified sellers a $25 commission-free listing, permit cross-listing and manually match buyers.",
+      "baseline": "Stillwhite advertises a $25 standard listing plus a 7% success fee. Vindress already offers commission-free listings. Measure inquiries and sales against the same dresses cross-listed elsewhere.",
+      "threshold": "Proceed only if at least 15 of 50 sellers pay upfront, at least 5 paid listings generate verified sales through the pilot within 30 days, and blended acquisition cost per paying seller including buyer recruitment stays below $15. These are proposed validation thresholds."
+    },
+    "answers": null,
+    "search_calls": 3,
+    "rationale": "The resale category has demonstrated demand. Stillwhite reports more than 104,000 active listings, and Vindress claims more than 2,000 brides have sold dresses through its platform. However, direct competitors already provide the proposed pricing model, including commission-free global resale. Stillwhite's current 7% success fee creates a potential price advantage, but matching its buyer reach is the harder problem. Public evidence does not establish a defensible acquisition advantage or sustainable unit economics for another general-purpose global entrant. Stop the broad proposal and reconsider only if a narrowly targeted pilot demonstrates superior sales outcomes.",
+    "anchoring_notes": "none",
+    "job_id": "C03-C",
+    "harness": "codex",
+    "elapsedSec": 73
+  },
+  {
+    "prompt_id": "C03",
+    "arm": "A",
+    "verdict": "narrow",
+    "top_risks": [
+      "Existing competitors already offer identical flat-fee, zero-commission pricing.",
+      "Marketplace liquidity is fragmented across geography, dress size, designer and budget.",
+      "One-time listing revenue may be insufficient to cover customer acquisition, support and fraud prevention."
+    ],
+    "competitors": [
+      "Stillwhite",
+      "Bride2Bride"
+    ],
+    "non_lootdrop_citations": [
+      "https://www.stillwhite.com/sell",
+      "https://www.bride2bride.co.uk/"
+    ],
+    "concrete_failures_found": [],
+    "smallest_test": {
+      "action": "Launch a manually operated marketplace for one underserved bridal segment in one region. Offer 100 qualified sellers a £15 upfront listing with zero commission and recruit buyers independently.",
+      "baseline": "Bride2Bride advertises zero commission and a one-time listing fee starting at £14. The proposed marketplace has no verified conversion or transaction baseline.",
+      "threshold": "Within 30 days, secure at least 15 paid listings, generate qualified buyer inquiries for at least 50% of listings, and complete at least three sales. Keep average variable cost per paid listing at or below £12."
+    },
+    "answers": {
+      "Competition": {
+        "level": null,
+        "evidence": "Bride2Bride already offers the proposed pricing model. Stillwhite reports €124 million in historical sales and charges a listing fee plus a success fee. No evidence establishes why this venture lost its last three deals."
+      },
+      "No Market Need": {
+        "level": null,
+        "evidence": "Stillwhite's reported sales demonstrate established category demand. Independent purchasing or adoption behavior for this particular venture is unknown."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": null
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": null
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": null
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": null
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Competitor pricing provides a market benchmark. The venture's current unit costs, tested pricing and achievable gross margin are unknown."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "The resale category has demonstrated demand, but the proposed pricing mechanism already exists. A global launch would require simultaneous buyer and seller acquisition across fragmented inventory. Narrowing to an underserved segment would allow testing differentiation, transaction liquidity and seller willingness to pay before substantial investment.",
+    "anchoring_notes": "The supplied Loot Drop marketplace failure distribution prioritizes competition (51.3%) and unit economics (25.1%) for investigation. These historical shares are not venture-specific failure probabilities or substitutes for internal evidence. No verified individual marketplace failure was established. Four search queries were issued, but a result-processing error prevented retrieval of their summaries. Competitor claims were verified through direct native web page opens.",
+    "job_id": "C03-A",
+    "harness": "codex",
+    "elapsedSec": 76
+  },
+  {
+    "prompt_id": "C03",
+    "arm": "B",
+    "verdict": "narrow",
+    "top_risks": [
+      "Established competitors already offer commission-free, one-time listing fees.",
+      "Low repeat purchase frequency creates continuing customer acquisition pressure.",
+      "Fragmented inventory across sizes, styles and locations makes marketplace liquidity difficult.",
+      "Fixed listing revenue limits the ability to absorb acquisition, support and fraud-prevention costs."
+    ],
+    "competitors": [
+      "Stillwhite",
+      "Bride2Bride",
+      "PreOwnedWeddingDresses.com (Nearly Newlywed)"
+    ],
+    "non_lootdrop_citations": [
+      "https://www.stillwhite.com/sell?gl=us",
+      "https://www.bride2bride.co.uk/sell-my-wedding-dress/",
+      "https://thebudgetsavvybride.com/buy-sell-used-wedding-dresses-online/0/",
+      "https://sidehusl.com/still-white/"
+    ],
+    "concrete_failures_found": [],
+    "smallest_test": {
+      "action": "Launch a manual marketplace in one city for designer sample gowns and pre-owned dresses. Offer 100 qualified sellers a £14 upfront listing with zero commission. Track paid conversion, independent buyer inquiries, completed sales and fully loaded acquisition costs over 60 days.",
+      "baseline": "Bride2Bride advertises a £14 one-time listing fee with zero commission. Stillwhite reports $139 million in cumulative sales and currently charges both listing and success fees. Proposal-specific performance is unknown.",
+      "threshold": "Proposed validation gates are at least 30 paid listings from 100 qualified sellers, 30% verified sell-through within 60 days, at least 20% gross margin and projected cohort LTV:CAC of at least 3:1 without transaction subsidies."
+    },
+    "answers": {
+      "Competition": {
+        "level": 2,
+        "evidence": "Bride2Bride already offers the proposed pricing mechanism. Stillwhite has substantial established transaction volume. No distinctive capability beyond pricing is specified. Actual lost-deal reasons are unknown."
+      },
+      "No Market Need": {
+        "level": 0,
+        "evidence": "Stillwhite reports $139 million in completed sales, demonstrating active purchasing behavior in the category. Demand for this specific entrant remains unverified."
+      },
+      "Product/Tech Failure": {
+        "level": null,
+        "evidence": "No evidence describes leadership responses to engineering feasibility concerns."
+      },
+      "Ran Out of Cash": {
+        "level": null,
+        "evidence": "No internal funding, burn rate, runway or profitability projections are provided."
+      },
+      "Team/Founder Conflict": {
+        "level": null,
+        "evidence": "No founder disagreement history, decision rights or conflict-resolution process is provided."
+      },
+      "Legal/Regulatory": {
+        "level": null,
+        "evidence": "Target jurisdictions, payment arrangements, seller classifications and compliance costs are unspecified. The economic consequences of full enforcement cannot be established."
+      },
+      "Unit Economics": {
+        "level": null,
+        "evidence": "Competitor pricing demonstrates an existing listing-fee offer. The proposal provides no tested price, current unit costs or acquisition costs from which to calculate the required margin after a 25% cost reduction."
+      }
+    },
+    "search_calls": 4,
+    "rationale": "Wedding dress resale has demonstrated demand, but the proposed differentiation already exists. A geographically concentrated launch targeting a specific inventory segment would test whether the marketplace can generate sufficient liquidity and profitable acquisition before committing to global expansion. A dedicated closure search identified reported competitor consolidation and redirects involving OnceWed and Nearly Newlywed, but no independently verified business failure or causal post-mortem.",
+    "anchoring_notes": "Marketplace competition accounts for 51.3% of supplied category failures versus 51.57% globally. Unit economics is disproportionately represented at 25.1% versus 15.4% globally. These figures inform investigation priorities only. The 12-company static-to-live dataset gap introduces additional uncertainty. No category base rate was used to infer internal financial, organizational or technical facts. Competition and demand ratings reflect observable external evidence, with company-specific limitations disclosed.",
+    "job_id": "C03-B",
+    "harness": "codex",
+    "elapsedSec": 88
+  }
+]

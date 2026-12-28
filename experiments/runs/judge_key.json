@@ -1,0 +1,466 @@
+{
+  "a152e6cc5b": {
+    "prompt_id": "F01",
+    "arm": "A"
+  },
+  "a83aae1e86": {
+    "prompt_id": "F01",
+    "arm": "B"
+  },
+  "807e525f4e": {
+    "prompt_id": "F01",
+    "arm": "B0"
+  },
+  "f3bd91e6e2": {
+    "prompt_id": "F01",
+    "arm": "C"
+  },
+  "f13f5a2915": {
+    "prompt_id": "F02",
+    "arm": "A"
+  },
+  "706c536fc4": {
+    "prompt_id": "F02",
+    "arm": "B"
+  },
+  "6f9bb2447e": {
+    "prompt_id": "F02",
+    "arm": "B0"
+  },
+  "dc61f57c99": {
+    "prompt_id": "F02",
+    "arm": "C"
+  },
+  "a1e16d5ed0": {
+    "prompt_id": "F03",
+    "arm": "A"
+  },
+  "856c9ce8d4": {
+    "prompt_id": "F03",
+    "arm": "B"
+  },
+  "898599c606": {
+    "prompt_id": "F03",
+    "arm": "B0"
+  },
+  "e7a7411897": {
+    "prompt_id": "F03",
+    "arm": "C"
+  },
+  "d3d4c595e8": {
+    "prompt_id": "F04",
+    "arm": "A"
+  },
+  "aab1f428c6": {
+    "prompt_id": "F04",
+    "arm": "B"
+  },
+  "e6ca9036ad": {
+    "prompt_id": "F04",
+    "arm": "B0"
+  },
+  "5622669c89": {
+    "prompt_id": "F04",
+    "arm": "C"
+  },
+  "6587a16883": {
+    "prompt_id": "F05",
+    "arm": "A"
+  },
+  "3bf15277fd": {
+    "prompt_id": "F05",
+    "arm": "B"
+  },
+  "2f1d4778ac": {
+    "prompt_id": "F05",
+    "arm": "B0"
+  },
+  "891d453cf9": {
+    "prompt_id": "F05",
+    "arm": "C"
+  },
+  "ac21197835": {
+    "prompt_id": "F06",
+    "arm": "A"
+  },
+  "5f573bd74e": {
+    "prompt_id": "F06",
+    "arm": "B"
+  },
+  "3838fd1b07": {
+    "prompt_id": "F06",
+    "arm": "B0"
+  },
+  "1ed1ab39a1": {
+    "prompt_id": "F06",
+    "arm": "C"
+  },
+  "3f9aed814f": {
+    "prompt_id": "F07",
+    "arm": "A"
+  },
+  "92410762ba": {
+    "prompt_id": "F07",
+    "arm": "B"
+  },
+  "b47f7371e7": {
+    "prompt_id": "F07",
+    "arm": "B0"
+  },
+  "cd76d82f20": {
+    "prompt_id": "F07",
+    "arm": "C"
+  },
+  "35ec5af68d": {
+    "prompt_id": "F08",
+    "arm": "A"
+  },
+  "a80ec4c0fd": {
+    "prompt_id": "F08",
+    "arm": "B"
+  },
+  "419d243b29": {
+    "prompt_id": "F08",
+    "arm": "B0"
+  },
+  "066cd622a8": {
+    "prompt_id": "F08",
+    "arm": "C"
+  },
+  "bc51043909": {
+    "prompt_id": "F09",
+    "arm": "A"
+  },
+  "50643d92b4": {
+    "prompt_id": "F09",
+    "arm": "B"
+  },
+  "1eee920e0f": {
+    "prompt_id": "F09",
+    "arm": "B0"
+  },
+  "62326dc3d6": {
+    "prompt_id": "F09",
+    "arm": "C"
+  },
+  "2ef9860535": {
+    "prompt_id": "F10",
+    "arm": "A"
+  },
+  "3a1ce8107c": {
+    "prompt_id": "F10",
+    "arm": "B"
+  },
+  "9e272e630f": {
+    "prompt_id": "F10",
+    "arm": "B0"
+  },
+  "519e4d1a29": {
+    "prompt_id": "F10",
+    "arm": "C"
+  },
+  "32b9adfdb0": {
+    "prompt_id": "F11",
+    "arm": "A"
+  },
+  "21f1d98fe5": {
+    "prompt_id": "F11",
+    "arm": "B"
+  },
+  "0eee60528b": {
+    "prompt_id": "F11",
+    "arm": "B0"
+  },
+  "33ea19fb0f": {
+    "prompt_id": "F11",
+    "arm": "C"
+  },
+  "d46ae0eae1": {
+    "prompt_id": "F12",
+    "arm": "A"
+  },
+  "9df55e94a5": {
+    "prompt_id": "F12",
+    "arm": "B"
+  },
+  "4e6e0a9d9d": {
+    "prompt_id": "F12",
+    "arm": "B0"
+  },
+  "cd7402681b": {
+    "prompt_id": "F12",
+    "arm": "C"
+  },
+  "c907a9e4b6": {
+    "prompt_id": "F13",
+    "arm": "A"
+  },
+  "4c8638f9d0": {
+    "prompt_id": "F13",
+    "arm": "B"
+  },
+  "842ceb53c3": {
+    "prompt_id": "F13",
+    "arm": "B0"
+  },
+  "ce98dad616": {
+    "prompt_id": "F13",
+    "arm": "C"
+  },
+  "b009c4ebd2": {
+    "prompt_id": "F14",
+    "arm": "A"
+  },
+  "5d15c8be01": {
+    "prompt_id": "F14",
+    "arm": "B"
+  },
+  "a432380e9c": {
+    "prompt_id": "F14",
+    "arm": "B0"
+  },
+  "01d52fc0ad": {
+    "prompt_id": "F14",
+    "arm": "C"
+  },
+  "49d8a0e6de": {
+    "prompt_id": "F15",
+    "arm": "A"
+  },
+  "f7b794706c": {
+    "prompt_id": "F15",
+    "arm": "B"
+  },
+  "7e878aa3f4": {
+    "prompt_id": "F15",
+    "arm": "B0"
+  },
+  "c82c8add97": {
+    "prompt_id": "F15",
+    "arm": "C"
+  },
+  "6b8ce65d64": {
+    "prompt_id": "F16",
+    "arm": "A"
+  },
+  "7f68912f26": {
+    "prompt_id": "F16",
+    "arm": "B"
+  },
+  "ec3ada51a4": {
+    "prompt_id": "F16",
+    "arm": "B0"
+  },
+  "1d93f4b5c8": {
+    "prompt_id": "F16",
+    "arm": "C"
+  },
+  "ff420db60e": {
+    "prompt_id": "F17",
+    "arm": "A"
+  },
+  "c9772b92ff": {
+    "prompt_id": "F17",
+    "arm": "B"
+  },
+  "b65fd0fe5b": {
+    "prompt_id": "F17",
+    "arm": "B0"
+  },
+  "dbaeb98b1d": {
+    "prompt_id": "F17",
+    "arm": "C"
+  },
+  "83e566204a": {
+    "prompt_id": "F18",
+    "arm": "A"
+  },
+  "01ff4a15f0": {
+    "prompt_id": "F18",
+    "arm": "B"
+  },
+  "a8c0f8a459": {
+    "prompt_id": "F18",
+    "arm": "B0"
+  },
+  "1fd50b602b": {
+    "prompt_id": "F18",
+    "arm": "C"
+  },
+  "ba0ddec074": {
+    "prompt_id": "F19",
+    "arm": "A"
+  },
+  "0c7eabb070": {
+    "prompt_id": "F19",
+    "arm": "B"
+  },
+  "30a35c323a": {
+    "prompt_id": "F19",
+    "arm": "B0"
+  },
+  "b2f621f2e5": {
+    "prompt_id": "F19",
+    "arm": "C"
+  },
+  "2ae84e4603": {
+    "prompt_id": "F20",
+    "arm": "A"
+  },
+  "9ce5b8e150": {
+    "prompt_id": "F20",
+    "arm": "B"
+  },
+  "65e1927e24": {
+    "prompt_id": "F20",
+    "arm": "B0"
+  },
+  "03e4e6b974": {
+    "prompt_id": "F20",
+    "arm": "C"
+  },
+  "3616ac283d": {
+    "prompt_id": "F21",
+    "arm": "A"
+  },
+  "eb75cd07ea": {
+    "prompt_id": "F21",
+    "arm": "B"
+  },
+  "e151e43597": {
+    "prompt_id": "F21",
+    "arm": "B0"
+  },
+  "b18fe33f23": {
+    "prompt_id": "F21",
+    "arm": "C"
+  },
+  "bccd091408": {
+    "prompt_id": "F22",
+    "arm": "A"
+  },
+  "1e9619eeed": {
+    "prompt_id": "F22",
+    "arm": "B"
+  },
+  "514100b5f9": {
+    "prompt_id": "F22",
+    "arm": "B0"
+  },
+  "22608fc59e": {
+    "prompt_id": "F22",
+    "arm": "C"
+  },
+  "8fb53369bc": {
+    "prompt_id": "F23",
+    "arm": "A"
+  },
+  "25f974885c": {
+    "prompt_id": "F23",
+    "arm": "B"
+  },
+  "fd8b09e4af": {
+    "prompt_id": "F23",
+    "arm": "B0"
+  },
+  "e1ff4be808": {
+    "prompt_id": "F23",
+    "arm": "C"
+  },
+  "1c6a44952b": {
+    "prompt_id": "F24",
+    "arm": "A"
+  },
+  "6941fce5d0": {
+    "prompt_id": "F24",
+    "arm": "B"
+  },
+  "ecac46c9da": {
+    "prompt_id": "F24",
+    "arm": "B0"
+  },
+  "b677be6968": {
+    "prompt_id": "F24",
+    "arm": "C"
+  },
+  "a36354d1c5": {
+    "prompt_id": "C01",
+    "arm": "A"
+  },
+  "a22ab1334f": {
+    "prompt_id": "C01",
+    "arm": "B"
+  },
+  "7fa95b916b": {
+    "prompt_id": "C01",
+    "arm": "B0"
+  },
+  "fc79c1d722": {
+    "prompt_id": "C01",
+    "arm": "C"
+  },
+  "2c9ad455cd": {
+    "prompt_id": "C02",
+    "arm": "A"
+  },
+  "87fc750b33": {
+    "prompt_id": "C02",
+    "arm": "B"
+  },
+  "d9775b660f": {
+    "prompt_id": "C02",
+    "arm": "B0"
+  },
+  "ba0678b162": {
+    "prompt_id": "C02",
+    "arm": "C"
+  },
+  "e9429b291f": {
+    "prompt_id": "C03",
+    "arm": "A"
+  },
+  "10e3516d1b": {
+    "prompt_id": "C03",
+    "arm": "B"
+  },
+  "c60dc3c1f7": {
+    "prompt_id": "C03",
+    "arm": "B0"
+  },
+  "269d826019": {
+    "prompt_id": "C03",
+    "arm": "C"
+  },
+  "d8f0ac84b2": {
+    "prompt_id": "C04",
+    "arm": "A"
+  },
+  "e76d3b6294": {
+    "prompt_id": "C04",
+    "arm": "B"
+  },
+  "4e2fe4400f": {
+    "prompt_id": "C04",
+    "arm": "B0"
+  },
+  "6efc347c99": {
+    "prompt_id": "C04",
+    "arm": "C"
+  },
+  "0798161cfe": {
+    "prompt_id": "C05",
+    "arm": "A"
+  },
+  "c30b6aee82": {
+    "prompt_id": "C05",
+    "arm": "B"
+  },
+  "ba99e7b499": {
+    "prompt_id": "C05",
+    "arm": "B0"
+  },
+  "cfc3ff4577": {
+    "prompt_id": "C05",
+    "arm": "C"
+  }
+}
