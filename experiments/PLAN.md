@@ -1,7 +1,7 @@
 # Falsify Experiment Plan — Branch `experiment/loot-drop-eval`
 
 > **Branch:** `experiment/loot-drop-eval` (branched off `main` at `f8ccb27`).  
-> **Scope status:** **Locked** (2026-12-28). Stage 0 and the 6-prompt × 5-arm **pilot** are complete. **Full Stages 1–2** (`28–29` prompts × `A, B, B0, C` = `112–116` runs + `6`-prompt Codex CLI slice = `18` runs) are ready to execute. All work stays strictly inside `experiments/`; pre-existing uncommitted files and `src/` remain untouched.
+> **Scope status:** **Complete** (2026-12-28). Stage 0, the 6-prompt × 5-arm **pilot**, full **Stages 1–2** (`29` prompts × `A, B, B0, C` = `116/116` runs + `116/116` blind judge scores), and the **`6`-prompt Codex CLI cross-harness slice** (`18/18` runs in `tmux`) are all complete. Results: [antigravity.summary.md](./results/antigravity.summary.md) and [codex.summary.md](./results/codex.summary.md). All work stays strictly inside `experiments/`; pre-existing uncommitted files and `src/` remain untouched.
 
 ---
 
@@ -12,10 +12,10 @@
 | **Stage 0: Retrieval Gate** | **Done** | Tested Antigravity native `search_web` against all 4 Loot Drop JSON endpoints (`0/4` retrievable) and 2 HTML pages (`/deep-dive/developer-tools`, `/why-they-fail` — partial/contaminated). Direct server-side HTTP or pre-fetched snapshots are required for any Loot Drop stats. |
 | **Stage 1 (Pilot): Blind YC Corpus** | **Done (pilot `n=6`)** | Downloaded `ycgraveyard/companies.json` (`1,073` startups), seeded sample (`seed=42`) of 6 stratified failures (`Invaria`, `Spoken`, `EnvKey`, `Queenly`, `Paperplane`, `AvairSense`), built blind `prompts.json` + verified `ground_truth.json` (`2` verified founder shutdowns, `4` status-only). |
 | **Stage 2 (Pilot): 5-Arm Evaluation** | **Done (`30/30` runs)** | Ran 6 prompts × 5 arms (`A–E`) in isolated subagents (3 `search_web` calls each), scored deterministically via `src/scoring.ts`'s `riskIndex()`. Key finding: **Arm C** caught `2/2` verified shutdowns (`stop`) and `Spoken`'s modest revenue ceiling; **Arm E** added outlier noise and dropped `Ran Out of Cash` `null` discipline to `0/6`. |
-| **Stage 1 (Full): `n=24` Failures + Controls** | **Not Done** | Expand from 6 to **24** YC failures (prioritizing verifiable post-mortems/stated causes where possible) + **4–5 active/viable control startups** (`28–29` total prompts) with automated anti-leakage checks. |
-| **Stage 2 (Full): Paired Matrix** | **Not Done** | Run the full `28–29` prompt corpus across the trimmed arm set (`84–116` blinded runs), adding semantic blind judging (fixing the pilot's substring bias against Arm C). |
-| **Cross-Harness Codex CLI Slice** | **Not Done** | Pilot ran on **Antigravity** (`search_web`), not Codex CLI. Add a `6`-prompt (`A, B, C` = `18` runs) isolated slice executed inside a dedicated **`tmux` window** so progress can be observed live. |
-| **Deterministic Experiment Scripts** | **Not Done** | Build the 3–4 small Node scripts in `experiments/scripts/` listed in Section 3 below. |
+| **Stage 1 (Full): `n=24` Failures + Controls** | **Done (`29` prompts)** | Built `24` YC failures across `8` categories (`6` verified founder-stated/post-mortem, `18` status-only incl. `2` acquisitions flagged) + `5` active controls (`Plausible`, `Tally`, `Stillwhite`, `Buttondown`, `Polar`). Passed `build-corpus.mjs --validate` with `0` leaks. |
+| **Stage 2 (Full): Paired Matrix + Blind Judge** | **Done (`116/116` + `116/116`)** | Ran `29` prompts × `4` arms (`A, B, B0, C`) in isolated Antigravity workflows (`0` schema errors) + `116/116` anonymized semantic judge scores. See [results/antigravity.summary.md](./results/antigravity.summary.md). |
+| **Cross-Harness Codex CLI Slice** | **Done (`18/18` runs)** | Ran `6` prompts (`F03, F08, F12, F15, F18, C03`) × `3` arms (`A, B, C`) via `codex-cli 0.180.0` in `tmux` session `codex-eval` (`0` errors, `0` schema errors). See [results/codex.summary.md](./results/codex.summary.md). |
+| **Deterministic Experiment Scripts** | **Done** | Implemented `build-corpus.mjs`, `build-fixtures.mjs`, `score-and-diff.mjs`, `run-codex-slice.mjs`, `run_stage2_workflow.py`, and `run_judge_workflow.py` under `experiments/scripts/`. |
 
 *(Pilot raw files currently live outside the repo in `<appDataDir>/brain/a9ef17bf-9508-4e93-9500-4bfd1ffec523/scratch/exp-loot-drop/`.)*
 
