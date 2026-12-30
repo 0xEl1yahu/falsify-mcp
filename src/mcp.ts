@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { readFileSync } from 'node:fs'
-import { CAUSES } from './types.ts'
-import type { Cause, CategoryReader } from './types.ts'
+import { PREBUILD_DIMENSIONS } from './types.ts'
+import type { CategoryBundleReader, CategoryReader, PrebuildDimension } from './types.ts'
 import { research, assess } from './research.ts'
 
 const method = readFileSync(new URL('../prompt.md', import.meta.url), 'utf8')
@@ -37,8 +37,8 @@ const risk = z
 
 const responses = z
   .object(
-    Object.fromEntries(CAUSES.map((c) => [c, risk.optional()])) as Record<
-      Cause,
+    Object.fromEntries(PREBUILD_DIMENSIONS.map((d) => [d, risk.optional()])) as Record<
+      PrebuildDimension,
       ReturnType<typeof risk.optional>
     >,
   )
@@ -79,8 +79,10 @@ const annotations = {
   openWorldHint: true,
 }
 
-export function createFalsifyServer(deps: { category?: CategoryReader } = {}) {
-  const server = new McpServer({ name: 'falsify', version: '0.7.0' }, { instructions: method })
+export function createFalsifyServer(
+  deps: { category?: CategoryBundleReader | CategoryReader } = {},
+) {
+  const server = new McpServer({ name: 'falsify', version: '0.8.0' }, { instructions: method })
   server.registerPrompt(
     'falsify_assessment',
     {
@@ -98,7 +100,7 @@ export function createFalsifyServer(deps: { category?: CategoryReader } = {}) {
     'research_idea',
     {
       description:
-        'Start a product or feature investigation. Returns questions and advisory Loot Drop weights for the host to guide web searches. Continue research if weights are unavailable. Supply public terms separately.',
+        'Start a product or feature investigation. Returns the 5 externally verifiable pre-build dimensions, category playbook context, and advisory Loot Drop weights to guide host web searches. Continue research if weights are unavailable. Supply public terms separately.',
       annotations,
       inputSchema: z
         .object({
@@ -119,7 +121,7 @@ export function createFalsifyServer(deps: { category?: CategoryReader } = {}) {
     'score_assessment',
     {
       description:
-        'Score the investigation after host web search using evidence-backed levels (or null for unknowns). Historical shares guide inquiry and cannot estimate success or failure probability.',
+        'Score the investigation after host web search using evidence-backed levels across the 5 externally verifiable pre-build dimensions (or null for unknowns). Internal-only causes remain unassessed. Historical shares guide inquiry and cannot estimate success or failure probability.',
       annotations,
       inputSchema: z
         .object({

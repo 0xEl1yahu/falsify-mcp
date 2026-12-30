@@ -3,17 +3,18 @@ import assert from 'node:assert/strict'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { createFalsifyServer } from '../src/mcp.ts'
+import { INTERNAL_ONLY_CAUSES, PREBUILD_DIMENSIONS } from '../src/types.ts'
 import type { CategoryStats } from '../src/types.ts'
 
 const stats: CategoryStats = {
   url: 'https://www.loot-drop.io/deep-dive/energy',
   failures: 20,
-  sharesPercent: { Competition: 100 },
+  sharesPercent: { Competition: 80, 'Ran Out of Cash': 20 },
   capital: null,
   averageYears: null,
 }
 
-test('SDK single-workflow: research_idea -> score_assessment and validation', async () => {
+test('SDK v0.8 workflow: research_idea -> score_assessment and strict 5-dim validation', async () => {
   const server = createFalsifyServer({
     category: async (category) => {
       if (category === 'Energy') return stats
@@ -25,6 +26,7 @@ test('SDK single-workflow: research_idea -> score_assessment and validation', as
   try {
     await server.connect(st)
     await client.connect(ct)
+    assert.equal(client.getServerVersion()?.version, '0.8.0')
     assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), [
       'research_idea',
       'score_assessment',
@@ -40,7 +42,11 @@ test('SDK single-workflow: research_idea -> score_assessment and validation', as
     assert.match(payload.method, /host.s web search/i)
     assert.match(payload.method, /Always call score_assessment/i)
     assert.match(payload.nextStep, /call score_assessment/i)
-    assert.equal(payload.priorities[0].sharePercent, 100)
+    assert.deepEqual(Object.keys(payload.prebuildFramework), [...PREBUILD_DIMENSIONS])
+    assert.equal(payload.riskFramework, undefined)
+    assert.equal(payload.priorities[0].dimension, 'Market Crowding & Differentiation')
+    assert.equal(payload.priorities[0].mappedCause, 'Competition')
+    assert.equal(payload.priorities[0].sharePercent, 80)
 
     const partial = await client.callTool({
       name: 'research_idea',
@@ -66,20 +72,39 @@ test('SDK single-workflow: research_idea -> score_assessment and validation', as
       name: 'score_assessment',
       arguments: {
         category: 'Energy',
-        answers: { Competition: { level: 2, evidence: 'Test fixture' } },
+        answers: {
+          'Market Crowding & Differentiation': { level: 2, evidence: 'Test fixture' },
+        },
       },
     })
     assert.ok(!score.isError)
-    assert.equal(
-      JSON.parse((score.content as Array<{ text: string }>)[0].text).risk.weighted.score,
-      100,
+    const scorePayload = JSON.parse((score.content as Array<{ text: string }>)[0].text)
+    assert.equal(scorePayload.risk.weighted.score, 100)
+    assert.equal(scorePayload.risk.weighted.excludedInternalWeightPercent, 20)
+    assert.deepEqual(
+      scorePayload.internalReadiness.map((e: { cause: string; status: string; level: null }) => [
+        e.cause,
+        e.status,
+        e.level,
+      ]),
+      INTERNAL_ONLY_CAUSES.map((cause) => [cause, 'unassessed_internal', null]),
     )
 
-    const bad = await client.callTool({
+    const badLevel = await client.callTool({
       name: 'score_assessment',
-      arguments: { answers: { Competition: { level: 5, evidence: 'fixture' } } },
+      arguments: {
+        answers: { 'Market Crowding & Differentiation': { level: 5, evidence: 'fixture' } },
+      },
     })
-    assert.ok(bad.isError)
+    assert.ok(badLevel.isError)
+
+    const badLegacyKey = await client.callTool({
+      name: 'score_assessment',
+      arguments: {
+        answers: { 'Ran Out of Cash': { level: 1, evidence: 'fixture' } },
+      },
+    })
+    assert.ok(badLegacyKey.isError)
   } finally {
     await client.close()
     await server.close()
