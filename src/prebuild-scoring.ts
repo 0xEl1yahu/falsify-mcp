@@ -21,9 +21,9 @@ export const prebuildFramework: Record<PrebuildDimension, PrebuildDimensionSpec>
     question:
       'How crowded is the target segment with active paid, OSS, or bundled incumbents, and what distinct moat exists?',
     levels: [
-      'Few direct rivals or clear structural moat.',
-      'Active rivals, plausible niche/workflow wedge.',
-      'Saturated by free/bundled incumbents or identical failed precedent.',
+      'Few direct rivals, clear structural moat, or underserved niche with validated paid demand.',
+      'Profitable paid/indie incumbents exist; crowded but healthy paid market where a lean wedge or positioning can compete.',
+      'Winner-take-all market crushed by free/bundled platform defaults or an identical direct precedent already shut down.',
     ],
   },
   'Buyer Pain & Switching Urgency': {

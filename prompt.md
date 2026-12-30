@@ -37,11 +37,11 @@ Choose the calibrated verdict supported by the strongest evidence:
 
 - `stop`: Direct identical precedent already shut down for structural unit-economics or incumbent-bundling reasons AND no concrete structural shift or differentiated wedge is provided.
 - `narrow`: Real buyer pain exists, but current scope is overbroad or collides head-on with entrenched incumbents; name the exact viable wedge.
-- `test`: Core hypothesis is unproven and cheaply falsifiable, with no fatal direct precedent yet.
-- `build`: Clear validated gap with viable margins and distribution. Profitable indie/bootstrapped niches in markets with existing incumbents are viable; do not reject a lean model solely for not being a VC-scale monopoly.
+- `test`: Core hypothesis is unproven and cheaply falsifiable, or profitable indie/bootstrapped incumbents validate paid demand in a non-winner-take-all category where a lean positioning or distribution test can validate switching.
+- `build`: Clear validated gap with viable margins and distribution. Profitable indie/bootstrapped niches in markets with existing incumbents are viable; do not default to `narrow` or score `Market Crowding & Differentiation` as `2` solely because a profitable incumbent exists.
 
 ## Answer the user
 
 Lead with the `stop`, `narrow`, `test`, or `build` verdict and its strongest reason. Give the buyer, supporting and contrary evidence with primary source links, unassessed internal risks, and the most consequential unknown. Propose the smallest test that could change the decision, with a baseline and an explicit threshold. Keep the answer proportional to the question.
 
-Always call score_assessment after completing the host's web search. Pass evidence-backed `answers` (`0`, `1`, `2`, or `null` for unknowns) across the five pre-build dimensions, using the same category inputs. Disclose missing coverage and source limitations, and include the weighted diagnostic alongside the recommendation. A diagnostic is separate from willingness to pay.
+Always call score_assessment after completing the host's web search. Pass evidence-backed `answers` (`0`, `1`, `2`, or `null` for unknowns) across the five pre-build dimensions, using the same category inputs. Disclose missing coverage and source limitations, and include both the category-weighted and unweighted pre-build diagnostic alongside the recommendation so high `Competition` shares do not obscure lower risk on the other four dimensions. A diagnostic is separate from willingness to pay.

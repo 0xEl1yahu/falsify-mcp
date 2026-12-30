@@ -55,6 +55,11 @@ test('prompt.md defines calibrated verdicts and indie/bootstrapped viability', (
     )
   }
   assert.match(promptText, /indie\/bootstrapped/i)
+  assert.match(
+    promptText,
+    /do not default to `narrow` or score `Market Crowding & Differentiation` as `2` solely because a profitable incumbent exists/i,
+  )
+  assert.match(promptText, /weighted and unweighted/i)
 })
 
 test('README.md documents v0.8 and Roadmap with diagnose_operating', () => {
