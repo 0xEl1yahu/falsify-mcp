@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CAUSES } from '../src/types.ts'
-import type { CategoryStats, RiskAnswers } from '../src/types.ts'
-import { riskIndex, opportunityPoints, requiredPrice } from '../src/scoring.ts'
+import { CAUSES, INTERNAL_ONLY_CAUSES, PREBUILD_DIMENSIONS } from '../src/types.ts'
+import type { CategoryBundle, CategoryStats, PrebuildAnswers, RiskAnswers } from '../src/types.ts'
+import { riskFramework, riskIndex, opportunityPoints, requiredPrice } from '../src/scoring.ts'
 import { research, assess, plan } from '../src/research.ts'
 import { httpReader, readCategory, parseStats, clearCategoryCache } from '../src/site.ts'
 
@@ -12,15 +12,42 @@ const url = origin + '/deep-dive/energy'
 const stats: CategoryStats = {
   url,
   failures: 100,
-  sharesPercent: { Competition: 60, 'No Market Need': 30, 'Unit Economics': 10 },
-  capital: null,
-  averageYears: null,
+  sharesPercent: {
+    Competition: 54,
+    'No Market Need': 27,
+    'Unit Economics': 9,
+    'Ran Out of Cash': 10,
+  },
+  capital: '$1.2B',
+  averageYears: '4.1',
 }
 
-const all = (level: 0 | 1 | 2): RiskAnswers =>
+const bundle: CategoryBundle = {
+  stats,
+  statsSource: 'json',
+  staticSnapshotDate: '2026-02-12T20:46:44.988Z',
+  liveCount: 106,
+  freshnessGap: 6,
+  smallSampleWarning: false,
+  globalCanonicalTotal: 1747,
+  globalBaseline: { Competition: { count: 901, sharePercent: 51.57 } },
+  playbook: {
+    redFlags: ['High CAC'],
+    metricsToWatch: ['Gross margin'],
+    keyTakeaways: ['Watch incumbents'],
+  },
+  relatedTypes: [{ slug: 'cleantech', reason: 'Adjacent capital profile' }],
+  enrichmentWarnings: ['Dropped 1 non-canonical row from database-stats topCauses.'],
+}
+
+const allCauses = (level: 0 | 1 | 2): RiskAnswers =>
   Object.fromEntries(CAUSES.map((c) => [c, { level, evidence: 'Synthetic evidence' }]))
 
-test('scoring: risk index, opportunity points, and pricing', () => {
+const allPrebuild = (level: 0 | 1 | 2): PrebuildAnswers =>
+  Object.fromEntries(PREBUILD_DIMENSIONS.map((d) => [d, { level, evidence: 'Synthetic evidence' }]))
+
+test('scoring: legacy riskIndex/riskFramework compat, opportunity points, and pricing', () => {
+  assert.equal(Object.keys(riskFramework).length, CAUSES.length)
   assert.deepEqual(opportunityPoints({ market: 'high', scalability: 3, difficulty: 'hard' }), {
     market: 5,
     scalability: 3,
@@ -31,37 +58,74 @@ test('scoring: risk index, opportunity points, and pricing', () => {
     scalability: null,
     ease: null,
   })
-  for (const r of [0, 1, 2] as const) assert.equal(riskIndex(all(r), stats).weighted?.score, r * 50)
+  for (const r of [0, 1, 2] as const) {
+    assert.equal(riskIndex(allCauses(r), stats).weighted?.score, r * 50)
+  }
   const partial = riskIndex({ Competition: { level: 2, evidence: 'fixture' } }, stats)
   assert.equal(partial.weighted?.score, null)
-  assert.equal(partial.weighted?.coveragePercent, 60)
-  assert.deepEqual(partial.weighted?.possibleRange, [60, 100])
+  assert.equal(partial.weighted?.coveragePercent, 54)
+  assert.deepEqual(partial.weighted?.possibleRange, [54, 100])
   assert.equal(requiredPrice(100), 93.75)
 })
 
-test('workflow: research and assess handle proposal names and offline fallback', async () => {
+test('workflow: research and assess emit prebuildFramework, bundle enrichments, and offline fallback', async () => {
   assert.deepEqual(
     plan({ idea: 'A solar marketplace', proposalName: 'Example', terms: ['Example', 'solar'] })
       .queries,
     ['solar'],
   )
   const input = { idea: 'A solar marketplace', category: 'Energy', terms: ['solar'] }
-  const result = await research(input, async () => stats)
-  assert.equal(result.statsSource, 'direct')
-  assert.equal(result.priorities[0].cause, 'Competition')
-  assert.match(result.nextStep, /call score_assessment/i)
 
+  // Bundle reader preserves enrichment metadata and keeps status 'ok' despite enrichmentWarnings.
+  const enriched = await research(input, async () => bundle)
+  assert.equal(enriched.status, 'ok')
+  assert.equal(enriched.statsSource, 'json')
+  assert.equal(enriched.liveCount, 106)
+  assert.equal(enriched.freshnessGap, 6)
+  assert.equal(enriched.smallSampleWarning, false)
+  assert.equal(enriched.globalCanonicalTotal, 1747)
+  assert.deepEqual(enriched.playbook?.redFlags, ['High CAC'])
+  assert.deepEqual(enriched.relatedTypes, [
+    { slug: 'cleantech', reason: 'Adjacent capital profile' },
+  ])
+  assert.equal(enriched.enrichmentWarnings.length, 1)
+  assert.equal(enriched.priorities[0].dimension, 'Market Crowding & Differentiation')
+  assert.equal(enriched.priorities[0].mappedCause, 'Competition')
+  assert.equal(enriched.priorities[0].sharePercent, 54)
+  assert.ok('prebuildFramework' in enriched)
+  assert.equal('riskFramework' in enriched, false)
+  assert.match(enriched.nextStep, /call score_assessment/i)
+
+  // Bare CategoryReader still works with statsSource 'direct'.
+  const direct = await research(input, async () => stats)
+  assert.equal(direct.statsSource, 'direct')
+  assert.equal(direct.playbook, null)
+
+  // Offline failure sets status 'partial'.
   const offline = await research(input, async () => {
     throw Error('offline')
   })
   assert.equal(offline.status, 'partial')
   assert.equal(offline.stats, null)
 
+  // Assess re-normalizes external weights (54 / 90 = 60%) and flags internal causes unassessed.
   const assessed = await assess(
-    { category: 'Energy', answers: { Competition: { level: 2, evidence: 'fixture' } } },
-    async () => stats,
+    {
+      category: 'Energy',
+      answers: { 'Market Crowding & Differentiation': { level: 2, evidence: 'fixture' } },
+    },
+    async () => bundle,
   )
+  assert.equal(assessed.risk.weighted?.excludedInternalWeightPercent, 10)
   assert.equal(assessed.risk.weighted?.coveragePercent, 60)
+  assert.deepEqual(
+    assessed.internalReadiness.map((e) => [e.cause, e.status, e.level]),
+    INTERNAL_ONLY_CAUSES.map((cause) => [cause, 'unassessed_internal', null]),
+  )
+
+  const complete = await assess({ category: 'Energy', answers: allPrebuild(2) }, async () => bundle)
+  assert.equal(complete.risk.weighted?.coveragePercent, 100)
+  assert.equal(complete.risk.weighted?.score, 100)
 })
 
 test('site: category caching, redirect rejection, and host-excerpt fallback', async () => {
@@ -71,7 +135,7 @@ test('site: category caching, redirect rejection, and host-excerpt fallback', as
     calls++
     assert.equal(String(target), url)
     return new Response(
-      '<div>100 FAILURES</div><div>Competition 60%</div><div>No Market Need 30%</div><div>Unit Economics 10%</div>',
+      '<div>100 FAILURES</div><div>Competition 54%</div><div>No Market Need 27%</div><div>Unit Economics 9%</div><div>Ran Out of Cash 10%</div><div>$1.2B capital burned</div><div>4.1 yr avg lifespan</div>',
     )
   })
   assert.deepEqual(await readCategory('Energy', get, true), stats)
@@ -84,7 +148,8 @@ test('site: category caching, redirect rejection, and host-excerpt fallback', as
 
   const categoryEvidence = {
     url,
-    excerpt: '100 FAILURES\nCompetition 60%\nNo Market Need 30%\nUnit Economics 10%',
+    excerpt:
+      '100 FAILURES\nCompetition 54%\nNo Market Need 27%\nUnit Economics 9%\nRan Out of Cash 10%\n$1.2B capital burned\n4.1 yr avg lifespan',
   }
   const recovered = await research(
     { idea: 'Solar marketplace', category: 'Energy', categoryEvidence },

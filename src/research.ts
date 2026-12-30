@@ -1,23 +1,33 @@
-import { readCategory, categoryUrl, parseStats, errorMessage, origin } from './site.ts'
+import { categoryUrl, parseStats, errorMessage, origin } from './site.ts'
+import { readCategoryBundle } from './site-json.ts'
+import { opportunityPoints, distributionError, requiredPrice } from './scoring.ts'
 import {
-  opportunityPoints,
-  distributionError,
-  riskFramework,
-  riskIndex,
-  requiredPrice,
-} from './scoring.ts'
+  prebuildFramework,
+  prebuildRiskIndex,
+  internalReadinessSummary,
+} from './prebuild-scoring.ts'
 import type {
-  CategoryReader,
-  InferredOpportunity,
-  ResearchInput,
-  RiskAnswers,
-  SearchSpec,
+  CategoryBundle,
+  CategoryBundleReader,
   CategoryInput,
+  CategoryReader,
+  CategoryStats,
+  GlobalBaseline,
+  InferredOpportunity,
+  Playbook,
+  PrebuildAnswers,
+  RelatedType,
+  ResearchInput,
+  SearchSpec,
 } from './types.ts'
-import { CAUSES } from './types.ts'
+import { PREBUILD_DIMENSIONS, PREBUILD_TO_CAUSE } from './types.ts'
 
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
+
+function isCategoryBundle(value: CategoryBundle | CategoryStats): value is CategoryBundle {
+  return 'stats' in value
+}
 
 export function plan({ idea, proposalName, terms = [], category }: ResearchInput): SearchSpec {
   const implicit = idea.match(
@@ -51,61 +61,147 @@ export function plan({ idea, proposalName, terms = [], category }: ResearchInput
   return { name, queries: clean, category: category?.trim() || null }
 }
 
-async function guidance({ category, categoryEvidence }: CategoryInput, read: CategoryReader) {
+interface GuidanceResult {
+  stats: CategoryStats | null
+  categoryUrl: string | null
+  statsSource: 'json' | 'html' | 'host-excerpt' | 'direct' | null
+  staticSnapshotDate: string | null
+  liveCount: number | null
+  freshnessGap: number | null
+  smallSampleWarning: boolean
+  globalCanonicalTotal: number | null
+  globalBaseline: GlobalBaseline | null
+  playbook: Playbook | null
+  relatedTypes: RelatedType[]
+  warnings: string[]
+  enrichmentWarnings: string[]
+}
+
+const emptyEnrichments = {
+  staticSnapshotDate: null,
+  liveCount: null,
+  freshnessGap: null,
+  globalCanonicalTotal: null,
+  globalBaseline: null,
+  playbook: null,
+  relatedTypes: [] as RelatedType[],
+  enrichmentWarnings: [] as string[],
+}
+
+async function guidance(
+  { category, categoryEvidence }: CategoryInput,
+  read: CategoryBundleReader | CategoryReader,
+): Promise<GuidanceResult> {
   if (!category) {
     if (categoryEvidence) throw Error('Supply the matching category for the excerpt.')
-    return { stats: null, categoryUrl: null, statsSource: null, warnings: [] }
+    return {
+      stats: null,
+      categoryUrl: null,
+      statsSource: null,
+      smallSampleWarning: false,
+      warnings: [],
+      ...emptyEnrichments,
+    }
   }
   const url = categoryUrl(category)
   if (categoryEvidence && categoryEvidence.url !== url)
     throw Error('The excerpt URL must match ' + url)
   try {
-    const stats = categoryEvidence
-      ? parseStats(categoryEvidence.excerpt, url)
-      : await read(category)
-    const issue = distributionError(stats)
+    if (categoryEvidence) {
+      const stats = parseStats(categoryEvidence.excerpt, url)
+      const issue = distributionError(stats)
+      if (issue) throw Error(issue)
+      return {
+        stats,
+        categoryUrl: url,
+        statsSource: 'host-excerpt',
+        smallSampleWarning: stats.failures < 40,
+        warnings: [],
+        ...emptyEnrichments,
+      }
+    }
+    const raw = await read(category)
+    if (isCategoryBundle(raw)) {
+      const issue = distributionError(raw.stats)
+      if (issue) throw Error(issue)
+      return {
+        stats: raw.stats,
+        categoryUrl: url,
+        statsSource: raw.statsSource,
+        staticSnapshotDate: raw.staticSnapshotDate,
+        liveCount: raw.liveCount,
+        freshnessGap: raw.freshnessGap,
+        smallSampleWarning: raw.smallSampleWarning,
+        globalCanonicalTotal: raw.globalCanonicalTotal,
+        globalBaseline: raw.globalBaseline,
+        playbook: raw.playbook,
+        relatedTypes: raw.relatedTypes,
+        warnings: [],
+        enrichmentWarnings: raw.enrichmentWarnings,
+      }
+    }
+    const issue = distributionError(raw)
     if (issue) throw Error(issue)
     return {
-      stats,
+      stats: raw,
       categoryUrl: url,
-      statsSource: categoryEvidence ? 'host-excerpt' : 'direct',
+      statsSource: 'direct',
+      smallSampleWarning: raw.failures < 40,
       warnings: [],
+      ...emptyEnrichments,
     }
   } catch (e) {
-    return { stats: null, categoryUrl: url, statsSource: null, warnings: [errorMessage(e)] }
+    return {
+      stats: null,
+      categoryUrl: url,
+      statsSource: null,
+      smallSampleWarning: false,
+      warnings: [errorMessage(e)],
+      ...emptyEnrichments,
+    }
   }
 }
 
-export async function research(input: ResearchInput, read: CategoryReader = readCategory) {
+export async function research(
+  input: ResearchInput,
+  read: CategoryBundleReader | CategoryReader = readCategoryBundle,
+) {
   const spec = plan(input)
   const data = await guidance(input, read)
-  const priorities = CAUSES.map((cause) => ({
-    cause,
-    sharePercent: data.stats?.sharesPercent[cause] ?? null,
-    question: riskFramework[cause].question,
-  })).sort((a, b) => (b.sharePercent ?? -1) - (a.sharePercent ?? -1))
+  const priorities = PREBUILD_DIMENSIONS.map((dimension) => {
+    const mappedCause = PREBUILD_TO_CAUSE[dimension]
+    return {
+      dimension,
+      mappedCause,
+      sharePercent: data.stats?.sharesPercent[mappedCause] ?? null,
+      question: prebuildFramework[dimension].question,
+    }
+  }).sort((a, b) => (b.sharePercent ?? -1) - (a.sharePercent ?? -1))
   return {
     proposal: { name: spec.name || null, idea: input.idea, kind: input.kind ?? 'proposal' },
     checked: new Date().toISOString(),
     queries: spec.queries,
     category: spec.category,
     framework: origin + '/why-they-fail',
-    riskFramework,
+    prebuildFramework,
     priorities,
     ...data,
     status: data.warnings.length ? 'partial' : 'ok',
     nextStep:
-      'Use host web search for current evidence, then call score_assessment with evidence-backed levels (or null for unknowns) before writing the final recommendation.',
+      'Use host web search for current evidence (including incumbent shutdown checks), then call score_assessment with evidence-backed levels across the 5 pre-build dimensions (or null for unknowns) before writing the final recommendation.',
   }
 }
 
 export interface AssessmentInput extends CategoryInput {
-  answers: RiskAnswers
+  answers: PrebuildAnswers
   opportunity?: InferredOpportunity
   unitCost?: number
 }
 
-export async function assess(input: AssessmentInput, read: CategoryReader = readCategory) {
+export async function assess(
+  input: AssessmentInput,
+  read: CategoryBundleReader | CategoryReader = readCategoryBundle,
+) {
   const data = await guidance(input, read)
   const inferred = input.opportunity
     ? {
@@ -125,7 +221,8 @@ export async function assess(input: AssessmentInput, read: CategoryReader = read
     category: input.category ?? null,
     ...data,
     opportunity: inferred,
-    risk: riskIndex(input.answers, data.stats),
+    risk: prebuildRiskIndex(input.answers, data.stats),
+    internalReadiness: internalReadinessSummary(),
     ...(input.unitCost === undefined
       ? {}
       : {
