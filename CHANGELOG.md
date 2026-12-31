@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2026-12-31
 
+- fix(ci): handle pull_request synthetic merge commit in changelog check ([`110af73`](https://github.com/0xEl1yahu/falsify-mcp/commit/110af73d8c054d1487c0a13dcfe8ea5d95e50749))
 - docs: tighten AGENTS.md to minimal high-signal framework ([`0b09c9a`](https://github.com/0xEl1yahu/falsify-mcp/commit/0b09c9ae9cd165c59fdba92f0362eb4899a136c9))
 - docs: add AGENTS.md repository guide for coding agents ([`bd682c7`](https://github.com/0xEl1yahu/falsify-mcp/commit/bd682c78581ef7807476401e52242936e619d71d))
 - chore: restructure src and tests, add lint and deterministic changelogs ([`c06968b`](https://github.com/0xEl1yahu/falsify-mcp/commit/c06968b2412adf202324f8e1380b42b300b178a0))
