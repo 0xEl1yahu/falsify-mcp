@@ -69,6 +69,10 @@ function getRepoCommits() {
     if (files.length > 0 && files.every((file) => GENERATED_FILES.has(file))) {
       continue
     }
+    // Skip synthetic GitHub Actions pull_request merge commits.
+    if (/^Merge [0-9a-f]{40} into [0-9a-f]{40}$/.test(subject)) {
+      continue
+    }
     commits.push({ hash, shortHash, date, subject })
   }
 
