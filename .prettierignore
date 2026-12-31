@@ -1,3 +1,8 @@
 # Prompt and docs are edited by hand
 *.md
 package-lock.json
+
+# Frozen/generated experiment data and run outputs (keep scripts formatted)
+experiments/data/*.json
+experiments/runs/
+experiments/results/*.json

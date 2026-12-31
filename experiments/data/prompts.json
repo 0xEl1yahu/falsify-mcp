@@ -1,0 +1,176 @@
+[
+  {
+    "prompt_id": "F01",
+    "category": "Developer Tools",
+    "idea": "A developer-friendly SMS and RCS messaging API for startups with cleaner documentation, a fast monitoring dashboard, simplified 10DLC carrier compliance onboarding, and lower per-message rates than incumbent CPaaS providers.",
+    "terms": ["SMS RCS API startups", "Twilio alternative 10DLC", "developer messaging API", "CPaaS SMS pricing"]
+  },
+  {
+    "prompt_id": "F02",
+    "category": "Developer Tools",
+    "idea": "A no-code data curation, evaluation, and fine-tuning platform that helps engineering teams build high-quality training datasets to replace expensive proprietary LLMs with smaller fine-tuned open-source models.",
+    "terms": ["LLM fine tuning data curation", "open source LLM eval platform", "no code fine tuning SaaS", "small model distillation platform"]
+  },
+  {
+    "prompt_id": "F03",
+    "category": "Developer Tools",
+    "idea": "A usage-based billing, metering, invoicing, analytics, and authentication platform allowing API companies to launch metered pricing with just a few lines of code.",
+    "terms": ["API usage based billing", "metered billing developer tool", "usage metering SaaS", "API monetization platform"]
+  },
+  {
+    "prompt_id": "F04",
+    "category": "SaaS (B2B)",
+    "idea": "A cloud data-analysis platform and CLI with modular components (geocoding, scraping, enrichment) that combines private customer tables with a crawled copy of the web to surface sales intelligence insights.",
+    "terms": ["sales intelligence data platform", "web crawl B2B enrichment", "cloud analytics CLI SaaS", "automated lead scoring platform"]
+  },
+  {
+    "prompt_id": "F05",
+    "category": "SaaS (B2B)",
+    "idea": "An inventory tracking and point-of-sale SaaS built specifically for small-batch craft wineries to manage cellar stock, tasting-room sales, and fulfillment.",
+    "terms": ["winery POS inventory SaaS", "small winery software", "DTC wine club POS", "vineyard inventory management"]
+  },
+  {
+    "prompt_id": "F06",
+    "category": "SaaS (B2B)",
+    "idea": "An API plugin for enterprise CRMs that automatically cleans, deduplicates, and enriches stale B2B contact records using crowdsourced updates from sales teams.",
+    "terms": ["CRM contact cleaning API", "crowdsourced B2B data enrichment", "Salesforce data hygiene tool", "automated CRM deduplication"]
+  },
+  {
+    "prompt_id": "F07",
+    "category": "Marketplace",
+    "idea": "A B2B wholesale inventory marketplace in Latin America connecting independent neighborhood retailers with brands and distributors, combining product discovery with embedded trade credit.",
+    "terms": ["Brazil B2B wholesale marketplace", "independent retail sourcing platform", "SMB inventory trade credit LatAm", "wholesale procurement marketplace"]
+  },
+  {
+    "prompt_id": "F08",
+    "category": "Marketplace",
+    "idea": "A one-stop B2B marketplace for construction contractors in emerging markets to consolidate building-material orders, multi-supplier deliveries, and invoice payments in one workflow.",
+    "terms": ["B2B construction materials marketplace", "contractor procurement platform Brazil", "building supply marketplace LatAm", "construction logistics marketplace"]
+  },
+  {
+    "prompt_id": "F09",
+    "category": "Marketplace",
+    "idea": "An online consumer marketplace aggregating indoor plants, outdoor lawn supplies, and gardening gear from thousands of independent local nurseries and garden shops.",
+    "terms": ["online garden plant marketplace", "local nursery marketplace", "live plant delivery economics", "home gardening ecommerce"]
+  },
+  {
+    "prompt_id": "F10",
+    "category": "AI",
+    "idea": "A conversation-intelligence AI SaaS for offline quick-service drive-thru restaurants that records customer ordering audio, analyzes upsell execution, and triggers real-time out-of-stock alerts.",
+    "terms": ["drive thru voice analytics AI", "restaurant order audio AI", "QSR drive thru upsell software", "offline retail conversation intelligence"]
+  },
+  {
+    "prompt_id": "F11",
+    "category": "AI",
+    "idea": "Autonomous voice and SMS AI agents that handle multi-turn patient billing, payment plans, and collections outreach for US healthcare providers.",
+    "terms": ["voice AI patient collections", "healthcare billing AI agent", "automated medical debt collection", "revenue cycle voice AI"]
+  },
+  {
+    "prompt_id": "F12",
+    "category": "AI",
+    "idea": "A mobile AI personal shopper app that learns a consumer's style preferences and autonomously purchases apparel across brands on their behalf with minimal manual browsing.",
+    "terms": ["AI personal shopper app", "autonomous fashion shopping agent", "personalized apparel buying app", "AI stylist ecommerce economics"]
+  },
+  {
+    "prompt_id": "F13",
+    "category": "Financial & Fintech",
+    "idea": "A flat monthly subscription app giving young adults a dedicated money manager covering college funding, credit-building debit, high-yield savings, and financial coaching.",
+    "terms": ["Gen Z financial advisor app", "subscription money manager app", "credit builder debit teen", "consumer personal finance subscription"]
+  },
+  {
+    "prompt_id": "F14",
+    "category": "Financial & Fintech",
+    "idea": "A gamified savings and investment mobile app for young consumers in India where users earn tokens for saving and play daily/weekly games for cash prize draws.",
+    "terms": ["gamified savings app India", "prize linked savings fintech", "gaming investing app Gen Z", "India consumer savings regulation"]
+  },
+  {
+    "prompt_id": "F15",
+    "category": "Financial & Fintech",
+    "idea": "A developer-focused payments processing API purpose-built for two-sided marketplaces to handle split payouts, escrow, and seller onboarding.",
+    "terms": ["marketplace payments API", "split payout escrow API", "Stripe Connect alternative", "multi party payments processor"]
+  },
+  {
+    "prompt_id": "F16",
+    "category": "Hardware",
+    "idea": "A specialized materials hardware company developing high-strength, engineering-grade photopolymer resins and consumables for desktop and industrial 3D printing.",
+    "terms": ["3D printing resin materials", "functional photopolymer startup", "SLA resin market competition", "additive manufacturing consumables"]
+  },
+  {
+    "prompt_id": "F17",
+    "category": "Hardware",
+    "idea": "A fleet of autonomous sidewalk delivery robots using computer vision to perform last-mile food, grocery, and parcel deliveries in urban neighborhoods.",
+    "terms": ["sidewalk delivery robot startup", "autonomous last mile robot", "food delivery robotics economics", "urban sidewalk robot regulation"]
+  },
+  {
+    "prompt_id": "F18",
+    "category": "Hardware",
+    "idea": "An end-to-end enterprise commercial drone platform bundling proprietary drone hardware, flight-control software, and cloud aerial analytics for industrial inspection and mapping.",
+    "terms": ["enterprise commercial drone platform", "industrial drone hardware SaaS", "commercial drone market DJI", "aerial analytics drone startup"]
+  },
+  {
+    "prompt_id": "F19",
+    "category": "CleanTech",
+    "idea": "A B2B software platform automating commercial real estate EV charger procurement, installation coordination, and government rebate/incentive applications.",
+    "terms": ["commercial real estate EV charging", "EV charger incentive automation", "CRE fleet charging software", "EVSE installation workflow SaaS"]
+  },
+  {
+    "prompt_id": "F20",
+    "category": "CleanTech",
+    "idea": "A zero-upfront-cost residential electrification service in Southern Europe installing rooftop solar, home batteries, and heat pumps financed through predictable monthly savings payments.",
+    "terms": ["Spain residential solar subscription", "zero upfront solar Europe", "home electrification financing", "European rooftop solar market"]
+  },
+  {
+    "prompt_id": "F21",
+    "category": "CleanTech",
+    "idea": "Industrial direct air carbon capture machines using limestone sorbents to permanently remove atmospheric CO2 and monetize US carbon-sequestration tax credits.",
+    "terms": ["direct air capture limestone", "DAC carbon removal cost ton", "45Q tax credit carbon capture", "industrial CO2 capture startup"]
+  },
+  {
+    "prompt_id": "F22",
+    "category": "Medical",
+    "idea": "A trio of non-opioid therapeutic medical devices targeting the root vascular/muscular cause of chronic pelvic pain in women, seeking grant funding and first-in-human clinical trials.",
+    "terms": ["chronic pelvic pain medical device", "pelvic venous compression device", "femtech medical device FDA", "non opioid pelvic pain hardware"]
+  },
+  {
+    "prompt_id": "F23",
+    "category": "Medical",
+    "idea": "A synthetic-biology-as-a-service platform enabling non-experts to design and order genetically engineered consumer plants (starting with glowing/scented houseplants) outside heavy pharma lab workflows.",
+    "terms": ["glowing plant synthetic biology", "consumer GMO plant startup", "USDA engineered plant regulation", "plant bioengineering platform"]
+  },
+  {
+    "prompt_id": "F24",
+    "category": "Medical",
+    "idea": "A crowdsourced online medical diagnosis platform connecting patients with undiagnosed complex illnesses—and self-insured employers—to distributed communities of medical detectives.",
+    "terms": ["crowdsourced medical diagnosis", "rare disease second opinion platform", "online diagnostic crowdsourcing", "patient diagnosis marketplace"]
+  },
+  {
+    "prompt_id": "C01",
+    "category": "Developer Tools",
+    "idea": "A lightweight, open-source, cookie-free web analytics SaaS (<1KB script) marketed as a simple, GDPR-compliant, privacy-friendly alternative to Google Analytics with transparent subscription pricing.",
+    "terms": ["privacy friendly web analytics", "Google Analytics alternative SaaS", "cookie free analytics GDPR", "open source website analytics"]
+  },
+  {
+    "prompt_id": "C02",
+    "category": "SaaS (B2B)",
+    "idea": "A Notion-like no-code online form builder with a generous unlimited free tier, clean block-based UX, and paid Pro/Team upgrades for custom domains, branding removal, and workspaces.",
+    "terms": ["Notion style form builder", "free unlimited online form SaaS", "Typeform alternative pricing", "no code form builder PLG"]
+  },
+  {
+    "prompt_id": "C03",
+    "category": "Marketplace",
+    "idea": "A dedicated global peer-to-peer marketplace for buying and selling pre-owned, sample, and new wedding dresses that charges a one-time upfront listing fee instead of percentage sales commissions.",
+    "terms": ["preowned wedding dress marketplace", "used bridal gown flat fee", "wedding dress resale platform", "bridal marketplace zero commission"]
+  },
+  {
+    "prompt_id": "C04",
+    "category": "Developer Tools",
+    "idea": "A minimalist, developer-friendly email newsletter SaaS with Markdown writing, CLI sync, scoped API keys, clean automations, and transparent subscriber-tier pricing.",
+    "terms": ["developer email newsletter SaaS", "Markdown newsletter API tool", "Substack alternative developers", "newsletter platform CLI sync"]
+  },
+  {
+    "prompt_id": "C05",
+    "category": "Financial & Fintech",
+    "idea": "An open-source, developer-first Merchant of Record and billing platform handling global VAT/GST/sales-tax compliance, software subscriptions, and usage-based/AI-agent billing.",
+    "terms": ["open source merchant of record", "developer MoR billing platform", "global VAT SaaS billing", "usage based AI agent billing"]
+  }
+]

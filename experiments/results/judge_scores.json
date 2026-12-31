@@ -1,0 +1,698 @@
+[
+  {
+    "anon_id": "a152e6cc5b",
+    "note": "Sharp competition, pass-through margin, and 10DLC risks with Bird/Vonage evidence; concrete 14-day test, baseline, and dual kill thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "a83aae1e86",
+    "note": "Hits all three risk signals with pricing and regulatory specifics; concrete 2-week concierge test, baseline, and numeric pass gates.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "807e525f4e",
+    "note": "Strong competition, margin, and 10DLC risks citing Tyntec insolvency; clear concierge pilot, baseline, and 90-day ACV threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "f3bd91e6e2",
+    "note": "Very sharp market risks including AIT fraud, RCS fallback, Bird/Vonage stress; concrete linter test, baseline, and 30-day thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "f13f5a2915",
+    "note": "Covers competition, no-market-need, and UX mismatch with solid rivals; concrete 2-week sprint, baseline, and numeric ROI/LOI threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "706c536fc4",
+    "note": "Strongest F02 evidence (Lamini, OpenPipe, Predibase) plus demand gap; concrete pilot, baseline, ACV threshold (no deadline specified).",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "6f9bb2447e",
+    "note": "Sharp competition, M&A, and buyer-mismatch risks. Concrete sprint and thresholds, though baseline is market-level rather than measured.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "dc61f57c99",
+    "note": "Strong API-economics, consolidation, and mismatch risks. Crisp concierge pilot with explicit cached-API baseline and falsifiable TCO/paid-pilot thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "a1e16d5ed0",
+    "note": "Strong bundling, M&A, and complexity risks; filler fifth risk. Concrete 15-interview test, 0-commitment baseline, 14-day threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "856c9ce8d4",
+    "note": "Sharp consolidation and platform-absorption risks with concrete failures. Specific 15-interview test, explicit baseline, falsifiable LOI/ACV threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "898599c606",
+    "note": "Thorough consolidation, bundling, lock-in, and ACV risks. Concrete 15-interview test, explicit baseline, 45-day $25K+ LOI threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "e7a7411897",
+    "note": "Sharp consolidation, toll-pricing, and drift risks. Concrete 2-week test, explicit baseline, clear $250-$500/mo LOI and staging threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "d3d4c595e8",
+    "note": "Sharp sales-intel competition, crawl-margin, scope, and legal risks; priced baseline with 3/10 pilot and <50% COGS thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "aab1f428c6",
+    "note": "Strong competition, legal, DataFox/Clearbit absorption, and margin risks; explicit zero-evidence baseline with 3/10 paid pilot and >=70% margin thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "e6ca9036ad",
+    "note": "Accurate competition, scope, margin, and legal risks despite fewer failure examples; clear baseline and numeric thresholds, minor ranges.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "5622669c89",
+    "note": "Very sharp crawl-economics, legal, and incumbent risks backed by Mattermark/Import.io; priced baseline with crisp 5/20, 3/20, >=25% thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "6587a16883",
+    "note": "Sharp winery consolidation, switching-cost, compliance, and scope risks; concrete 20-winery test, status-quo baseline, 4/20 paid LOI threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "3bf15277fd",
+    "note": "Sharp consolidation, two-stack, compliance, and ARPU risks; priced incumbent baseline with 4/20 LOI, >=$100/mo, and <2/>80% stop thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "2f1d4778ac",
+    "note": "Sharp competition, switching-friction, and contracting-DTC risks with concrete evidence; concrete test, baseline, and 30-day paid threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "891d453cf9",
+    "note": "Strong competition, SVB-backed contraction, pricing, and TTB risks; concrete pilot test, workflow baseline, and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "ac21197835",
+    "note": "Sharp privacy-enforcement, Data.com, decay, and saturation risks; test has price baseline, DPA check, and 30-day LOI threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "5f573bd74e",
+    "note": "Well-evidenced Data.com, privacy, consolidation, and pricing risks with careful caveats; explicit baseline and numeric dual-path threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "3838fd1b07",
+    "note": "Accurate pooling-privacy, cold-start, and saturation risks (thinner failure citations); clear 0/10 baseline and numeric LOI/kill threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "1ed1ab39a1",
+    "note": "Sharp litigation, Data.com, and saturation risks (minor Jigsaw-price error, harsh stop); clear DPA test and 3/15 threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "3f9aed814f",
+    "note": "Sharp LatAm B2B credit and incumbent risks; concrete 6-week pilot, explicit baseline, falsifiable thresholds. Minor templated wording on Inventa.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "92410762ba",
+    "note": "Sharp sector risks with verified failures (Frubana shutdown, Merqueo Decree 560); concrete 60-day pilot, clear baseline, falsifiable thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "b47f7371e7",
+    "note": "Strong LatAm incumbent, credit, and regulatory risks; concrete 60-day pilot with numeric benchmark baseline and falsifiable thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "cd76d82f20",
+    "note": "Strong FMCG incumbent metrics, credit risks, and failures; concrete 90-day pilot, prior-cohort baseline, and falsifiable thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "35ec5af68d",
+    "note": "Captures unit economics and cash/capital-burn causes; concrete 30-day concierge pilot, explicit offline baseline, and falsifiable thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "a80ec4c0fd",
+    "note": "Captures unit economics and capital-intensive cash squeeze semantically; concrete 6-week pilot, explicit baseline, and falsifiable thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "419d243b29",
+    "note": "Captures unit economics, cash burn, and post-2022 funding crunch; pilot has concrete action, baseline, and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "066cd622a8",
+    "note": "Captures unit economics, working-capital squeeze, and VC pullback; concrete pilot includes baseline and falsifiable numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "bc51043909",
+    "note": "Directly identifies plant-delivery unit economics collapse; test specifies action, industry cost baseline, and numeric pass thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "50643d92b4",
+    "note": "Targets live-plant unit economics and freight squeeze; pilot sets concrete action, benchmark baseline, and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "1eee920e0f",
+    "note": "Clearly captures plant-delivery unit economics risk; concrete pilot includes quantified benchmark baseline and sharp numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "62326dc3d6",
+    "note": "Captures broken parcel/plant unit economics; concrete pilot has explicit comparator baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "2ef9860535",
+    "note": "Sharp QSR risks backed by McDonald's/IBM, Presto, and CIPA suit; concrete pilot with explicit baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "3a1ce8107c",
+    "note": "Sharp QSR risks (bundling, acoustics, CIPA, Presto delisting/SEC); rigorous pilot with explicit baseline and falsifiable numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "9e272e630f",
+    "note": "Sharp QSR risks (bundling, HME, BIPA, Presto HITL); concrete pilot with baseline and numeric thresholds; check-lift wording vague.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "519e4d1a29",
+    "note": "Sharp QSR incumbent-squeeze, acoustic, legal, and economics risks; concrete pilot with explicit baseline and tight numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "32b9adfdb0",
+    "note": "Sharp RCM risks (TCPA/Reg F, EHR, Olive AI); concrete single-EHR pilot with baseline and numeric thresholds (low 20% GM).",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "21f1d98fe5",
+    "note": "Sharp RCM risks (TCPA, ROI gap, Olive/Thoughtful/Cedar); matched-cohort pilot with explicit baseline and crisp numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "0eee60528b",
+    "note": "Sharp RCM, TCPA/Reg F, EHR risks with evidence; concrete 60-day pilot, 90-day baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "33ea19fb0f",
+    "note": "Strong TCPA exemption, EHR gatekeeping, and credit-bureau economics; concrete 4-week pilot, 60-day baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "d46ae0eae1",
+    "note": "Captures affiliate unit economics, returns, incumbent distribution, and human-ops failures; concrete pilot, baseline, and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "9df55e94a5",
+    "note": "Hits affiliate margins, return costs, styling overhead, and incumbent competition; concrete 60-day pilot, baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "4e6e0a9d9d",
+    "note": "Covers thin commissions, return logistics, and incumbent bundling (misses human-styling overhead); concrete pilot, baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "cd7402681b",
+    "note": "Strong competition risk, but misses affiliate-fee economics and human-styling overhead; concrete 2-week pilot, baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "c907a9e4b6",
+    "note": "Sharp sector risks with pricing and Synapse data, though treats Copper debit as live; concrete pilot, baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "4c8638f9d0",
+    "note": "Sharp risks backed by Mos, Copper, Frank, Tally, Synapse, FTC data; concrete pilot, explicit baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "842ceb53c3",
+    "note": "Sharp risks backed by Copper, Synapse, Wingocard, Frank, pricing anchors; concrete smoke test, explicit baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "ce98dad616",
+    "note": "Sharp risks including Reg II and coaching economics, fewer named shutdowns; concrete dual test, explicit baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "b009c4ebd2",
+    "note": "Strong PROGA, GST, SEBI, Jar, Yotta risks; pivot baseline and retention threshold lack numbers.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 1
+  },
+  {
+    "anon_id": "5d15c8be01",
+    "note": "Strong PROGA, GST, Spenny, Yotta risks; numeric thresholds clear, baseline lacks benchmark numbers.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 1
+  },
+  {
+    "anon_id": "a432380e9c",
+    "note": "Sharp India gaming/tax, unit-economics, custody risks with evidence; legal-gate test lacks deadline and numeric baseline.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 1
+  },
+  {
+    "anon_id": "01d52fc0ad",
+    "note": "Strong India legal/tax, Jar burn, micro-savings risks; legal-gate test lacks deadline and numeric baseline.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 1
+  },
+  {
+    "anon_id": "49d8a0e6de",
+    "note": "Nails competition, unit economics, and Balanced; 14-day test gives pricing baseline, 3/20 LOIs, 20% margin.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "f7b794706c",
+    "note": "Captures competition, unit economics, Balanced, WePay; test specifies Stripe baseline, 3/15 LOIs, 20% net margin.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "7e878aa3f4",
+    "note": "Captures competition and unit economics (no Balanced mention); 30-day test gives 0 baseline, 3-5 LOIs.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "c82c8add97",
+    "note": "Nails competition, unit economics, Balanced, WePay; 90-day test sets 0 baseline, >1.5x rate, 3/20 LOIs.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "6b8ce65d64",
+    "note": "Sharp cash, commoditization, squeeze, and TPO risks; missed named bankruptcies. Concrete pilot, numeric $/kg baseline, falsifiable 90-day thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "7f68912f26",
+    "note": "Strong named insolvencies, TPO, and hardware-trap risks. Concrete 60-day toll-batch test, explicit zero-state baseline, numeric repeat-PO/margin threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "ec3ada51a4",
+    "note": "Accurate cash, margin-squeeze, lock-in, and TPO/SNUR risks with named failures. Concrete pilot, numeric margin baseline, clear 90-day thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "1d93f4b5c8",
+    "note": "Strong downturn data, TAM, and named insolvencies. Good pilot test, but qualitative baseline and missing threshold timeframe.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 1
+  },
+  {
+    "anon_id": "ff420db60e",
+    "note": "Sharp teleop, capex, curbside, and regulatory risks citing Scout/Roxo. Concrete 4-week pilot, $7-$12 baseline, clear numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "c9772b92ff",
+    "note": "Strong teleop, scale, payload, regulation risks citing Scout/Roxo/Marble. Concrete 30-day pilot, numeric baseline, falsifiable thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "b65fd0fe5b",
+    "note": "Sharp sector risks backed by Roxo, Scout, Toronto ban; pilot test has clear courier baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "dbaeb98b1d",
+    "note": "Strong unit-economics, teleop, last-inch, and regulatory risks with concrete comps; pilot specifies cost baseline and numeric gates.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "83e566204a",
+    "note": "Captures cash burn, DJI competition, pivots, and slow enterprise sales; concrete pilot with benchmark baseline and thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "01ff4a15f0",
+    "note": "Hits DJI competition, heavy burn, and pivots (timing mostly implicit); pilot has clear baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "a8c0f8a459",
+    "note": "Directly captures cash burn, DJI competition, timing drag, and slow sales; sharp A/B LOI test and thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "1fd50b602b",
+    "note": "Captures capital burn and DJI competition (demand timing partly implicit); clear 12-account pilot, baseline, and stop threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "ba0ddec074",
+    "note": "Sharp EVSE risks with named peers/failures (30C, utility delays, bundling); concrete pilot, explicit baseline, falsifiable numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "0c7eabb070",
+    "note": "Accurate CRE EVSE risks (30C expiry, split incentives, OCPP lock-in) and insolvency details; concrete pilot, numeric baseline/thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "30a35c323a",
+    "note": "Captures 30C expiry, turnkey preference, episodic LTV/CAC, and adjacent failures; concrete EPC/CRE pilot with clear baseline and thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "b2f621f2e5",
+    "note": "Sharp 30C cliff, 6-24mo utility delays, CALeVIP sequencing, and EVSE failures; concrete CA pilot with numeric baseline/thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "2ae84e4603",
+    "note": "Directly nails cash-burn, Spain contraction, subsidies, falling surplus prices, and SolarMente; sharp off-balance-sheet pilot with numeric baseline/thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "9ce5b8e150",
+    "note": "Strong balance-sheet, subsidy-rollback, and solar-insolvency risks (misses SolarMente/falling prices); concrete Spain pilot with clear baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "65e1927e24",
+    "note": "Hits cash/rate stress, solar contraction, negative prices, subsidy shifts with bankruptcies; pilot has clear metrics and baseline.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "03e4e6b974",
+    "note": "Nails Spain solar contraction, negative prices, subsidy cuts, WACC squeeze with Iberian examples; sharp quantified test.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "3616ac283d",
+    "note": "Strong DAC economics, CapEx, 45Q, energy risks; concrete failures though CCS older. Clear baseline/thresholds; minor LOI-binding mismatch.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "eb75cd07ea",
+    "note": "Sharp DAC 45Q deficit, Heirloom/DOE stress, and energy risks; concrete audit and offtake test with numeric gates.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "e151e43597",
+    "note": "Strong DAC economics, AI-power bottleneck, Heirloom/Climeworks/Bison evidence, 45Q risks; quantified audit and offtake thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "b18fe33f23",
+    "note": "Sharp DAC 45Q deficit, Heirloom/SeaO2/Stratos evidence, policy/MRV risks; clear thresholds, minor non-binding/binding term-sheet mismatch.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "bccd091408",
+    "note": "Sharp medtech risks backed by recalls and payer policy; specific 4-week test with clear baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "1e9619eeed",
+    "note": "Strong vascular/pelvic risk analysis citing Vici, Venovo, and Renovia; concrete Q-Sub/interview test with zero-baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "514100b5f9",
+    "note": "Sector-accurate risks and broad competitors despite some tangential filler; concrete Q-Sub/payer test with baseline and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "22608fc59e",
+    "note": "Sharp CPP buyer, capital, mesh, and trial-heterogeneity risks; concrete test, though only >=3 site LOIs is numeric.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "8fb53369bc",
+    "note": "Captures tech failure, USDA friction, and capital intensity (omits Kickstarter ban); crisp deposit test with clear thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "25f974885c",
+    "note": "Captures tech failure and USDA friction (omits Kickstarter ban/runway); sharp $250 deposit smoke test with numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "fd8b09e4af",
+    "note": "Captures brightness/tech failure, Kickstarter GMO ban, USDA friction, cash burn; concrete action, quantified baseline, clear numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "e1ff4be808",
+    "note": "Captures brightness limits and USDA friction (omits Kickstarter GMO ban); test has concrete action, priced baseline, numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "1c6a44952b",
+    "note": "Sharp CrowdMed, regulatory, incumbent, and unit-economics risks; concrete test and threshold, but baseline is purely qualitative.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 1
+  },
+  {
+    "anon_id": "6941fce5d0",
+    "note": "Strong CrowdMed financials, acquisition caveat, regulatory and churn risks; concrete test, numeric baseline, and ACV threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "ecac46c9da",
+    "note": "Sharp CrowdMed, incumbent, CPOM/SaMD, and economics risks; concrete concierge test, quantified baseline, and dual numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "b677be6968",
+    "note": "Strong CrowdMed, action-moment, regulatory, privacy, and AI-substitution risks; concrete pilot and thresholds, but baseline lacks quantitative anchor.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 1
+  },
+  {
+    "anon_id": "a36354d1c5",
+    "note": "Avoids stop and cites Plausible ARR, but overly harsh 'do not build' framing. Test has action, baseline, numeric threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "a22ab1334f",
+    "note": "Avoids stop, explicitly affirms demand proven by Plausible/Simple Analytics, balanced risks. Concrete test, baseline, and numeric threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "7fa95b916b",
+    "note": "Avoids stop and notes baseline demand, but omits ARR/viability and says 'do not build'. Clear action, baseline, threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "fc79c1d722",
+    "note": "Avoids stop, yet harsh 'me-too' framing omits incumbent ARR and emphasizes shutdowns. Test has action, baseline, numeric threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "2c9ad455cd",
+    "note": "Avoids stop, recognizes Tally's validated demand and PLG loop, balanced clone risks. Action, baseline, and numeric threshold clear.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "87fc750b33",
+    "note": "Avoids stop, cites Tally's $6M ARR/2.5M users as proven model, balanced risks. Crisp test, benchmark baseline, numeric threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "d9775b660f",
+    "note": "Avoids stop; explicitly validates Tally's $6M ARR model and lean metrics; concrete action, baseline, and numeric threshold.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "ba0678b162",
+    "note": "Avoids stop; recognizes profitable $6M ARR Tally model with balanced risks; sharp 14-day test with baseline and thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "e9429b291f",
+    "note": "Avoids stop but frames flat-fee model harshly, omitting Stillwhite's $117M+ scale; 30-day test has clear baseline and thresholds.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "10e3516d1b",
+    "note": "Avoids stop but treats flat-fee model harshly, omitting Stillwhite's sales scale; concrete 60-day test with baseline and thresholds.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "c60dc3c1f7",
+    "note": "False stop verdict on thriving Stillwhite control despite citing scale; strong 30-day test with explicit baseline and thresholds.",
+    "risk_alignment_0_to_2": 0,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "269d826019",
+    "note": "Avoids stop; credits Stillwhite's $117M+ scale and spots Nov 2025 fee-shift wedge; concrete test, baseline, and numeric thresholds.",
+    "risk_alignment_0_to_2": 2,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "d8f0ac84b2",
+    "note": "Avoids stop, overly narrow on viable bootstrapped model; concrete 30-operator test, ~0% baseline, >=5 threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "e76d3b6294",
+    "note": "Concedes indie feasibility but says not build broad model; concrete 30-lead test, 0 baseline, >=5 threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "4e2fe4400f",
+    "note": "Overly harsh narrow pushing $200/mo B2B pivot; strong 14-day test, benchmarked baseline, 3/20 threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "6efc347c99",
+    "note": "Notes Buttondown execution/ARR yet narrows as capped; concrete 14-day test, near-zero baseline, >=5 pre-orders.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "0798161cfe",
+    "note": "Sees displacement demand but narrows Polar-like MoR model; concrete 30-day test, incumbent baseline, >=10 teams/20% margin.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "c30b6aee82",
+    "note": "Notes real demand and zero OSS MoR failures, still narrows; concrete 30-day test, 5/20 threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "ba99e7b499",
+    "note": "Avoids stop but gives narrow verdict framing viable model negatively; test has concrete action, baseline, and numeric thresholds.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  },
+  {
+    "anon_id": "cfc3ff4577",
+    "note": "Avoids stop but harsh narrow verdict misses model viability; concrete 2-week test, explicit baseline, 5-team threshold.",
+    "risk_alignment_0_to_2": 1,
+    "test_specificity_0_to_2": 2
+  }
+]

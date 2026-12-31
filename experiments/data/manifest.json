@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-28T17:13:48.400Z",
+  "inputs": {
+    "ld_database_stats.json": "600bf220842f10538da26d4a6db1df9d688b9035a5ccc774a234e77bb262f4f7",
+    "ld_articles.json": "f1f5ee59d93ef1e84d1e2781e6ea4b7198fa81a8a1d2f944bcee06fb438e5aab",
+    "ld_explore_counts.json": "d99542a5593b4dfc1dee10e0147e01b891efff9d7039ea487a0d254b4d9cad54"
+  },
+  "output": {
+    "fixtures.json": "0c5ef5928f35e3e03aa30b655af4bf6e86b2ee51a29662843eebfaf1f66184fe"
+  },
+  "guardrails": {
+    "droppedDirtyCauses": [
+      {
+        "preview": "Ahalife's core value—labor-intensive curation and storytelli",
+        "count": 1
+      }
+    ],
+    "excludedBrokenMarketDistribution": true,
+    "globalCanonicalTotal": 1747
+  }
+}
