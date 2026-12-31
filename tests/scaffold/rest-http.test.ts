@@ -5,7 +5,7 @@ import { get } from 'node:http'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
-import { prebuildFramework } from '../../src/prebuild-scoring.ts'
+import { prebuildFramework } from '../../src/domain/prebuild-scoring.ts'
 
 // Use the real entry point so the shared access checks run before your route.
 async function startListener(t: TestContext) {

@@ -20,7 +20,7 @@ What would happen if every failed retry moved the deadline? Which two rows catch
 
 ## 2 • Build one counter without HTTP
 
-Open [src/rate-limit.ts](../../../src/rate-limit.ts). Replace a single `blank(...)` call at a time. The first check runs when a route creates the limiter. The rest run each time it receives an attempt. Keep the clock injectable so you can test the deadline immediately. Remove the helper after G.
+Open [src/rest/rate-limit.ts](../../../src/rest/rate-limit.ts). Replace a single `blank(...)` call at a time. The first check runs when a route creates the limiter. The rest run each time it receives an attempt. Keep the clock injectable so you can test the deadline immediately. Remove the helper after G.
 
 **Hints if you get stuck**
 
@@ -48,7 +48,7 @@ Write the next three tests yourself.
 
 ## 4 • Turn decisions into safe HTTP errors
 
-After the two POST routes work, use the existing REST JSON writer in `src/rest.ts`. This is a sketch of the admission point inside `handleRest`. Fill in the pseudocode in the context of your actual route branches. Each route owns a long-lived limiter. Give the integration test a way to supply two fresh limiters with the same fake clock.
+After the two POST routes work, use the existing REST JSON writer in `src/rest/rest.ts`. This is a sketch of the admission point inside `handleRest`. Fill in the pseudocode in the context of your actual route branches. Each route owns a long-lived limiter. Give the integration test a way to supply two fresh limiters with the same fake clock.
 
 ```text
 shared access check → exact path → allowed method
@@ -79,7 +79,7 @@ Use the spec's [error table](../specs/2026-12-30-falsify-rest-api-design.md#erro
 
 ## 5 • Prove the request stops in the right place
 
-After promoting the [HTTP exercise](../../../tests/scaffold/rest-http.test.ts) in Task 1, in `tests/rest-http.test.ts` mount the REST handler on a local ephemeral listener. Give both POSTs a test-only allowance of two attempts per five seconds. Use no category for successful calls. Keep the clock fixed until you deliberately advance it.
+After promoting the [HTTP exercise](../../../tests/scaffold/rest-http.test.ts) in Task 1, in `tests/api/rest-http.test.ts` mount the REST handler on a local ephemeral listener. Give both POSTs a test-only allowance of two attempts per five seconds. Use no category for successful calls. Keep the clock fixed until you deliberately advance it.
 
 - [ ] Admit a plan with an idea. Send malformed JSON next. Expect 200 then 400. The second call has used the remaining slot.
 - [ ] Advance 3,750 ms. Send another malformed plan. Expect 429, `Retry-After: 2`, `Cache-Control: no-store` and `error.code === 'rate_limited'`. Assert the body lacks a proposal and validation issues. A counting dispatch callback must see zero additional invocations.
@@ -89,7 +89,7 @@ After promoting the [HTTP exercise](../../../tests/scaffold/rest-http.test.ts) i
 - [ ] Advance to one millisecond before the deadline and assert a one-second delay. At the deadline, send a valid plan and assert 200 with no Retry-After header.
 - [ ] Simulate a category reader rejecting with an upstream 429 through the adapter's injected reader. Expect 200 partial, a safe warning and no local retry header. Check a usable enrichment fallback separately.
 
-Once all four counter tests pass, move the file from `tests/scaffold/rest-rate-limit.test.ts` to `tests/rest-rate-limit.test.ts` and shorten its source import to `../src/rate-limit.ts`. This brings the test into the normal offline suite. Run `node --test tests/rest*.test.ts`, then `npm test`. Review any failed assertion against the request order before changing the expected values.
+Once all four counter tests pass, move the file from `tests/scaffold/rest-rate-limit.test.ts` to `tests/unit/rest-rate-limit.test.ts` (the relative `../../src/rest/rate-limit.ts` import stays the same). This brings the test into the normal offline suite. Run `node --test tests/api/rest*.test.ts tests/unit/rest*.test.ts`, then `npm test`. Review any failed assertion against the request order before changing the expected values.
 
 ## 6 • Pick the policy
 

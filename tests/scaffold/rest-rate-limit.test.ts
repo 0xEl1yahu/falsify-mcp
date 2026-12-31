@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createLimiter } from '../../src/rate-limit.ts'
+import { createLimiter } from '../../src/rest/rate-limit.ts'
 
 test('a rejected retry preserves the first deadline', () => {
   let ms = 100

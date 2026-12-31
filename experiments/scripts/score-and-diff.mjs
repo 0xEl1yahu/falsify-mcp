@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deterministically score raw experiment results using src/scoring.ts (read-only),
+ * Deterministically score raw experiment results using src/domain/scoring.ts (read-only),
  * compute paired per-prompt arm diffs, optionally merge blind semantic judge scores,
  * and write metrics.json + summary.md.
  *
@@ -14,7 +14,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { riskIndex } from '../../src/scoring.ts'
+import { riskIndex } from '../../src/domain/scoring.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDir = path.join(root, 'data')

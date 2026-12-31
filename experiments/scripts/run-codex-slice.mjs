@@ -38,7 +38,9 @@ function findCodexBin(explicit) {
     try {
       cp.execFileSync(c, ['--version'], { stdio: 'ignore' })
       return c
-    } catch {}
+    } catch {
+      /* binary not found on this candidate path */
+    }
   }
   return null
 }

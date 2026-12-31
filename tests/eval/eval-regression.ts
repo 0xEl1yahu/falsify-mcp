@@ -1,7 +1,7 @@
-import { INTERNAL_ONLY_CAUSES } from '../src/types.ts'
-import type { CategoryStats, InternalOnlyCause, PrebuildAnswers } from '../src/types.ts'
-import { prebuildRiskIndex } from '../src/prebuild-scoring.ts'
-import type { InternalReadinessEntry } from '../src/prebuild-scoring.ts'
+import { INTERNAL_ONLY_CAUSES } from '../../src/domain/types.ts'
+import type { CategoryStats, InternalOnlyCause, PrebuildAnswers } from '../../src/domain/types.ts'
+import { prebuildRiskIndex } from '../../src/domain/prebuild-scoring.ts'
+import type { InternalReadinessEntry } from '../../src/domain/prebuild-scoring.ts'
 
 export const REGRESSION_SLICE = ['F03', 'F08', 'F12', 'F15', 'F18', 'C03', 'C01', 'C02'] as const
 

@@ -1,10 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CAUSES, INTERNAL_ONLY_CAUSES, PREBUILD_DIMENSIONS } from '../src/types.ts'
-import type { CategoryBundle, CategoryStats, PrebuildAnswers, RiskAnswers } from '../src/types.ts'
-import { riskFramework, riskIndex, opportunityPoints, requiredPrice } from '../src/scoring.ts'
-import { research, assess, plan } from '../src/research.ts'
-import { httpReader, readCategory, parseStats, clearCategoryCache } from '../src/site.ts'
+import { CAUSES, INTERNAL_ONLY_CAUSES, PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
+import type {
+  CategoryBundle,
+  CategoryStats,
+  PrebuildAnswers,
+  RiskAnswers,
+} from '../../src/domain/types.ts'
+import {
+  riskFramework,
+  riskIndex,
+  opportunityPoints,
+  requiredPrice,
+} from '../../src/domain/scoring.ts'
+import { research, assess, plan } from '../../src/domain/research.ts'
+import {
+  httpReader,
+  readCategory,
+  parseStats,
+  clearCategoryCache,
+} from '../../src/loot-drop/site.ts'
 
 const origin = 'https://www.loot-drop.io'
 const url = origin + '/deep-dive/energy'

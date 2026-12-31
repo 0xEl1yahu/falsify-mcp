@@ -1,6 +1,6 @@
-import { distributionError } from './scoring.ts'
+import { distributionError } from '../domain/scoring.ts'
 import { categoryUrl, errorMessage, origin, readCategory } from './site.ts'
-import { CAUSES } from './types.ts'
+import { CAUSES } from '../domain/types.ts'
 import type {
   CategoryBundle,
   CategoryReader,
@@ -9,7 +9,7 @@ import type {
   GlobalBaseline,
   Playbook,
   RelatedType,
-} from './types.ts'
+} from '../domain/types.ts'
 
 const ARTICLES_URL = origin + '/data/product-type-articles.json'
 const DATABASE_STATS_URL = origin + '/api/database-stats'
@@ -75,7 +75,7 @@ export async function fetchSiteJson(
       headers: { accept: 'application/json' },
     })
   } catch (e) {
-    throw Error('Loot Drop JSON request failed: ' + errorMessage(e))
+    throw Error('Loot Drop JSON request failed: ' + errorMessage(e), { cause: e })
   }
   if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400)) {
     throw Error('Loot Drop redirect rejected: HTTP ' + res.status)
@@ -104,7 +104,7 @@ export async function fetchSiteJson(
   try {
     return JSON.parse(text) as unknown
   } catch (e) {
-    throw Error('Invalid JSON from Loot Drop: ' + errorMessage(e))
+    throw Error('Invalid JSON from Loot Drop: ' + errorMessage(e), { cause: e })
   }
 }
 

@@ -1,5 +1,5 @@
-import { categoryUrl, parseStats, errorMessage, origin } from './site.ts'
-import { readCategoryBundle } from './site-json.ts'
+import { categoryUrl, parseStats, errorMessage, origin } from '../loot-drop/site.ts'
+import { readCategoryBundle } from '../loot-drop/site-json.ts'
 import { opportunityPoints, distributionError, requiredPrice } from './scoring.ts'
 import {
   prebuildFramework,

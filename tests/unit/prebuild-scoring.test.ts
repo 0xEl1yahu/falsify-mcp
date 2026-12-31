@@ -1,12 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { INTERNAL_ONLY_CAUSES, PREBUILD_DIMENSIONS, PREBUILD_TO_CAUSE } from '../src/types.ts'
-import type { CategoryStats, PrebuildAnswers } from '../src/types.ts'
+import {
+  INTERNAL_ONLY_CAUSES,
+  PREBUILD_DIMENSIONS,
+  PREBUILD_TO_CAUSE,
+} from '../../src/domain/types.ts'
+import type { CategoryStats, PrebuildAnswers } from '../../src/domain/types.ts'
 import {
   internalReadinessSummary,
   prebuildFramework,
   prebuildRiskIndex,
-} from '../src/prebuild-scoring.ts'
+} from '../../src/domain/prebuild-scoring.ts'
 
 const url = 'https://www.loot-drop.io/deep-dive/saas'
 

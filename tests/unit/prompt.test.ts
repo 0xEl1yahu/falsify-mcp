@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { PREBUILD_DIMENSIONS } from '../src/types.ts'
+import { PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
 
-const promptPath = new URL('../prompt.md', import.meta.url)
-const readmePath = new URL('../README.md', import.meta.url)
+const promptPath = new URL('../../prompt.md', import.meta.url)
+const readmePath = new URL('../../README.md', import.meta.url)
 
 const promptText = readFileSync(promptPath, 'utf8')
 const readmeText = readFileSync(readmePath, 'utf8')
