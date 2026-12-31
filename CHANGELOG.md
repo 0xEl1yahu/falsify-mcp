@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2026-12-31
 
+- docs: add AGENTS.md repository guide for coding agents ([`bd682c7`](https://github.com/0xEl1yahu/falsify-mcp/commit/bd682c78581ef7807476401e52242936e619d71d))
 - chore: restructure src and tests, add lint and deterministic changelogs ([`c06968b`](https://github.com/0xEl1yahu/falsify-mcp/commit/c06968b2412adf202324f8e1380b42b300b178a0))
 - Scaffold the Falsify REST API and rate-limit exercises ([`8390603`](https://github.com/0xEl1yahu/falsify-mcp/commit/83906039ee5f369b6f972138090fd09f96c00ecd))
 - Merge experiment/loot-drop-eval into main ([`e92f241`](https://github.com/0xEl1yahu/falsify-mcp/commit/e92f2416b622dd9c89d814592a8dc18de9f7a13e))
