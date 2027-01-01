@@ -401,6 +401,9 @@ test('EvalCaseSchema rejects invalid URLs, padded identifiers, and contradictory
     'https://example.com ',
     'https://example.com/with space',
     'https://example.com/\n',
+    'https://example.com/\x00',
+    'https://example.com\\foo',
+    'https://.',
     'HTTPS://example.com',
     'https:///path-only',
   ]) {
@@ -524,6 +527,7 @@ test('EvalCaseSchema rejects invalid URLs, padded identifiers, and contradictory
 test('validateCorpusSplits enforces unique ids, split matching, and cross-split entity isolation', () => {
   assert.equal(normalizeEntityName('Acme, Inc.'), 'acme')
   assert.equal(normalizeEntityName('Acme L.L.C.'), 'acme')
+  assert.equal(normalizeEntityName('Acme.L.L.C.'), 'acme')
   assert.equal(normalizeEntityName('Foo, S.A.'), 'foo')
   assert.equal(normalizeEntityName('Bar P.L.C.'), 'bar')
   assert.equal(normalizeEntityName('Baz B.V.'), 'baz')
@@ -531,6 +535,11 @@ test('validateCorpusSplits enforces unique ids, split matching, and cross-split 
   assert.equal(normalizeEntityName('Haus G.m.b.H.'), 'haus')
   assert.equal(normalizeEntityName('Bank A.G.'), 'bank')
   assert.equal(normalizeEntityName('株式会社テスト'), '株式会社テスト')
+  assert.equal(normalizeEntityName('グーグル'), 'グーグル')
+  assert.notEqual(normalizeEntityName('ダ'), normalizeEntityName('タ'))
+  assert.equal(normalizeEntityName('पता'), 'पता')
+  assert.notEqual(normalizeEntityName('पता'), normalizeEntityName('पत'))
+  assert.equal(normalizeEntityName('삼성전자'), '삼성전자')
   assert.equal(normalizeEntityName('Société Générale S.A.'), 'societe generale')
   assert.equal(normalizeEntityName("Byju's"), 'byjus')
   assert.equal(normalizeEntityName('Co'), 'co')

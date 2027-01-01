@@ -51,7 +51,7 @@ const ISO_DATETIME_RE =
   /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/
 const HTTP_URL_RE = /^https?:\/\/[^\s/?#]+(?:[/?#][^\s]*)?$/
 const NO_EDGE_WHITESPACE_RE = /^\S(?:[\s\S]*\S)?$/
-const DOTTED_ACRONYM_RE = /(?:^|(?<=\s))(\p{L}(?:\.\p{L})+\.?)(?=\s|$)/gu
+const DOTTED_ACRONYM_RE = /(?:^|(?<=[\s.]))(\p{L}(?:\.\p{L})+\.?)(?=\s|$)/gu
 const LEGAL_SUFFIX_RE =
   /\s+(?:incorporated|inc|limited|ltd|llc|llp|lp|corporation|corp|company|co|plc|gmbh|sas|sa|bv|ag)$/
 
@@ -73,7 +73,18 @@ function isValidCalendarDate(value: string): boolean {
   )
 }
 
+function hasControlOrBackslash(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i)
+    if (code <= 0x1f || code === 0x7f || code === 0x5c) {
+      return true
+    }
+  }
+  return false
+}
+
 function isValidHttpUrl(value: string): boolean {
+  if (hasControlOrBackslash(value)) return false
   if (!HTTP_URL_RE.test(value)) return false
   let parsed: URL
   try {
@@ -81,7 +92,12 @@ function isValidHttpUrl(value: string): boolean {
   } catch {
     return false
   }
-  return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname.length > 0
+  return (
+    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+    parsed.hostname.trim().length > 0 &&
+    parsed.hostname !== '.' &&
+    parsed.hostname !== '..'
+  )
 }
 
 function isValidIsoDateTime(value: string): boolean {
@@ -329,9 +345,10 @@ export function normalizeEntityName(raw: string): string {
   let normalized = raw
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC')
     .toLowerCase()
     .replace(/['’]/g, '')
-    .replace(/[^\p{L}\p{N}.]+/gu, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}.]+/gu, ' ')
     .replace(DOTTED_ACRONYM_RE, (token) => token.replace(/\./g, ''))
     .replace(/\.+/g, ' ')
     .replace(/\s+/g, ' ')
