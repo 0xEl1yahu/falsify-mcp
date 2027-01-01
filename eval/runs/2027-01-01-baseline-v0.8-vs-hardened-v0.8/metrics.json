@@ -1,0 +1,47 @@
+{
+  "splits": {
+    "dev": {
+      "caseCount": 17,
+      "planIdentical": 17,
+      "bundleIdentical": 15,
+      "researchIdentical": 15,
+      "assessFullIdentical": 0,
+      "assessPartialIdentical": 0,
+      "allChecksIdentical": 0,
+      "casesWithDifferences": 17,
+      "deltas": {
+        "statusFieldAddedOnAssessFull": 17,
+        "categoryTrimChangedOnAssessFull": 17,
+        "reportedExternalPercentTotalChanged": 11,
+        "requiredPriceNegZeroFixed": 17,
+        "enrichmentWarningsChanged": 2
+      }
+    },
+    "held_out": {
+      "caseCount": 12,
+      "planIdentical": 12,
+      "bundleIdentical": 11,
+      "researchIdentical": 11,
+      "assessFullIdentical": 0,
+      "assessPartialIdentical": 0,
+      "allChecksIdentical": 0,
+      "casesWithDifferences": 12,
+      "deltas": {
+        "statusFieldAddedOnAssessFull": 12,
+        "categoryTrimChangedOnAssessFull": 12,
+        "reportedExternalPercentTotalChanged": 7,
+        "requiredPriceNegZeroFixed": 12,
+        "enrichmentWarningsChanged": 1
+      }
+    }
+  },
+  "probes": {
+    "total": 10,
+    "baselinePassed": 0,
+    "hardenedPassed": 10,
+    "improved": 10,
+    "regressed": 0,
+    "bothPass": 0,
+    "bothFail": 0
+  }
+}

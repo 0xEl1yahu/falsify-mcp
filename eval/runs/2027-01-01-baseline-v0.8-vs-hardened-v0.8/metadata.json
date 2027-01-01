@@ -1,0 +1,38 @@
+{
+  "run_id": "2027-01-01-baseline-v0.8-vs-hardened-v0.8",
+  "mode": "offline-deterministic-comparison",
+  "baseline_ref": "0f128ff3f58c6b1c43480d97b0ee42f7481b2c71",
+  "baseline_tag": "baseline-v0.8",
+  "baseline_sha": "0f128ff3f58c6b1c43480d97b0ee42f7481b2c71",
+  "baseline_expected_sha_match": true,
+  "hardened_ref": "HEAD",
+  "hardened_sha": "7e3de566a3d22e85b2b385b0521329ffe8abbf36",
+  "corpus_version": "v2",
+  "corpus_sha256": "332c40c55904500ea0a4f72a89a1c8f64b2c29d672c6a56d84f50e8e27ec0f7f",
+  "files": {
+    "dev": {
+      "path": "eval/datasets/v2/dev.jsonl",
+      "sha256": "4dad870ef16124ab240852fc6abcc764f826a893c53be005f3cedc0dbf4e96e8",
+      "count": 17
+    },
+    "held_out": {
+      "path": "eval/datasets/v2/held_out.jsonl",
+      "sha256": "387c75062e364e67f0f71d781eb83c138e6981a3eccd907437756e35238104d6",
+      "count": 12
+    }
+  },
+  "fixtures": [
+    "experiments/data/ld_articles.json",
+    "experiments/data/ld_database_stats.json",
+    "experiments/data/ld_explore_counts.json",
+    "experiments/data/prompts.json"
+  ],
+  "dimensions_evaluated": [
+    "Market Crowding & Differentiation",
+    "Buyer Pain & Switching Urgency",
+    "Structural Unit Economics",
+    "Technical & Distribution Feasibility",
+    "Legal & Regulatory Exposure"
+  ],
+  "ran_at": "2027-01-01T18:33:56.458Z"
+}
