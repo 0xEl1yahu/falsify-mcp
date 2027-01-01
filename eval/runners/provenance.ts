@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { RunMetadataSchema } from '../schema/validate.ts'
 import type { Experiment, RunMetadata, RunMode, Split } from '../schema/validate.ts'
@@ -36,6 +36,9 @@ export interface BuildRunMetadataInput {
   split: Split
   datasetDir: string
   expectedCorpusSha256?: string
+  expectedEvidenceSnapshotSha256?: string
+  lootDropSnapshotSha256?: string | null
+  verifyChangelogRefs?: boolean
   model: ModelPin
   promptPath?: string
   promptCommit?: string
@@ -135,23 +138,71 @@ export function readPackageVersion(repoRoot = process.cwd()): string {
   }
 }
 
-export function verifyCorpusIntegrity(datasetDir: string, expectedCorpusSha256?: string): string {
-  const result = verifyManifest(
-    datasetDir,
-    expectedCorpusSha256 !== undefined ? { expectedCorpusSha256 } : undefined,
-  )
+export interface VerifiedCorpusIntegrity {
+  corpusSha256: string
+  evidenceSnapshotSha256: string | null
+}
+
+export function verifyCorpusIntegrityDetails(
+  datasetDir: string,
+  options?: { expectedCorpusSha256?: string; expectedEvidenceSnapshotSha256?: string },
+): VerifiedCorpusIntegrity {
+  const result = verifyManifest(datasetDir, options)
   if (!result.ok || result.corpus_sha256 === undefined) {
     throw new Error(
       `Dataset manifest verification failed for ${datasetDir}:\n${result.errors.map((e) => `  - ${e}`).join('\n')}`,
     )
   }
-  return result.corpus_sha256
+  return {
+    corpusSha256: result.corpus_sha256,
+    evidenceSnapshotSha256: result.evidence_snapshot_sha256 ?? null,
+  }
+}
+
+export function verifyCorpusIntegrity(datasetDir: string, expectedCorpusSha256?: string): string {
+  return verifyCorpusIntegrityDetails(
+    datasetDir,
+    expectedCorpusSha256 !== undefined ? { expectedCorpusSha256 } : undefined,
+  ).corpusSha256
+}
+
+export function verifyChangelogRef(repoRoot: string, ref: string): void {
+  const hashIdx = ref.indexOf('#')
+  if (hashIdx <= 0 || hashIdx === ref.length - 1) {
+    throw new Error(`Invalid changelog_ref '${ref}': expected '<file>#<anchor>'`)
+  }
+  const relPath = ref.slice(0, hashIdx)
+  const anchor = ref.slice(hashIdx + 1)
+  if (relPath !== 'CHANGELOG.md' && relPath !== 'PROMPT_CHANGELOG.md') {
+    throw new Error(`Invalid changelog_ref '${ref}': expected CHANGELOG.md or PROMPT_CHANGELOG.md`)
+  }
+  const fullPath = join(resolve(repoRoot), relPath)
+  if (!existsSync(fullPath)) {
+    throw new Error(`Missing changelog file referenced by '${ref}': ${fullPath}`)
+  }
+  const content = readFileSync(fullPath, 'utf8')
+  const escaped = anchor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const isHexSha = /^[0-9a-f]{7,40}$/i.test(anchor)
+  const matched = isHexSha
+    ? new RegExp(`(?<![0-9a-f])${escaped}(?![0-9a-f])`, 'i').test(content)
+    : new RegExp(`^#{1,6}\\s+.*\\b${escaped}\\b|\\b${escaped}\\b(?=\\s*[:\\-])`, 'm').test(content)
+  if (!matched) {
+    throw new Error(`Changelog anchor '${anchor}' not found in ${relPath} (ref: '${ref}')`)
+  }
 }
 
 export function buildRunMetadata(input: BuildRunMetadataInput): RunMetadata {
   const runId = assertValidRunId(input.runId)
   const model = assertPinnedModel(input.model)
-  const corpusSha256 = verifyCorpusIntegrity(input.datasetDir, input.expectedCorpusSha256)
+  const integrity = verifyCorpusIntegrityDetails(input.datasetDir, {
+    expectedCorpusSha256: input.expectedCorpusSha256,
+    expectedEvidenceSnapshotSha256: input.expectedEvidenceSnapshotSha256,
+  })
+  if (input.mode === 'backtest' && integrity.evidenceSnapshotSha256 === null) {
+    throw new Error(
+      `Mode 'backtest' requires a verified frozen evidence snapshot (evidence/ hashed in manifest.json as evidence_snapshot_sha256) for ${input.datasetDir}`,
+    )
+  }
   const repoRoot = input.repoRoot ?? process.cwd()
   const promptPath = input.promptPath ?? 'prompt.md'
   const git =
@@ -164,6 +215,16 @@ export function buildRunMetadata(input: BuildRunMetadataInput): RunMetadata {
   const scoringVersion = input.scoringVersion ?? readPackageVersion(repoRoot)
   const ranAt = input.ranAt ?? new Date().toISOString()
 
+  const promptChangelogRef =
+    input.promptChangelogRef ?? `PROMPT_CHANGELOG.md#${promptCommit.slice(0, 7)}`
+  const scoringChangelogRef =
+    input.scoringChangelogRef ?? `CHANGELOG.md#${scoringCommit.slice(0, 7)}`
+
+  if (input.verifyChangelogRefs === true) {
+    verifyChangelogRef(repoRoot, promptChangelogRef)
+    verifyChangelogRef(repoRoot, scoringChangelogRef)
+  }
+
   const candidate = {
     run_id: runId,
     experiment: input.experiment,
@@ -173,14 +234,16 @@ export function buildRunMetadata(input: BuildRunMetadataInput): RunMetadata {
     prompt: {
       path: promptPath,
       commit: promptCommit,
-      changelog_ref: input.promptChangelogRef ?? `PROMPT_CHANGELOG.md#${promptCommit.slice(0, 7)}`,
+      changelog_ref: promptChangelogRef,
     },
     scoring: {
       version: scoringVersion,
       commit: scoringCommit,
-      changelog_ref: input.scoringChangelogRef ?? `CHANGELOG.md#${scoringCommit.slice(0, 7)}`,
+      changelog_ref: scoringChangelogRef,
     },
-    corpus_sha256: corpusSha256,
+    corpus_sha256: integrity.corpusSha256,
+    evidence_snapshot_sha256: input.mode === 'backtest' ? integrity.evidenceSnapshotSha256 : null,
+    lootdrop_snapshot_sha256: input.lootDropSnapshotSha256 ?? null,
     ran_at: ranAt,
   }
 

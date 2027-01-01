@@ -13,14 +13,20 @@ export type {
 export {
   checkTemporalLeakage,
   citationValidity,
+  citationValidityBreakdown,
   filterBacktestSources,
   isValidHttpUrl,
 } from './temporal.ts'
-export type { TemporalLeakageResult } from './temporal.ts'
+export type {
+  CitationValidityBreakdown,
+  CitationValidityOptions,
+  TemporalLeakageResult,
+} from './temporal.ts'
 
 export {
   buildManifest,
   computeCorpusSha256,
+  computeEvidenceSnapshotSha256,
   countJsonlRecords,
   sha256Hex,
   verifyManifest,

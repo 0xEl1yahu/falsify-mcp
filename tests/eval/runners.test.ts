@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
@@ -23,7 +23,11 @@ const REPO_ROOT = resolve(import.meta.dirname, '..', '..')
 const V2_DATASET_DIR = join(REPO_ROOT, 'eval/datasets/v2')
 const COMPARISON_DIR = join(REPO_ROOT, 'eval/runs/2027-01-01-baseline-v0.8-vs-hardened-v0.8')
 
-function createTempDataset(devCases: EvalCase[], heldOutCases: EvalCase[] = []) {
+function createTempDataset(
+  devCases: EvalCase[],
+  heldOutCases: EvalCase[] = [],
+  options: { withEvidence?: boolean } = {},
+) {
   const dir = mkdtempSync(join(tmpdir(), 'falsify-runners-test-'))
   writeFileSync(
     join(dir, 'dev.jsonl'),
@@ -34,12 +38,30 @@ function createTempDataset(devCases: EvalCase[], heldOutCases: EvalCase[] = []) 
     heldOutCases.map((c) => JSON.stringify(c)).join('\n') + (heldOutCases.length ? '\n' : ''),
   )
   writeFileSync(join(dir, 'controls.jsonl'), '')
+  if (options.withEvidence !== false) {
+    mkdirSync(join(dir, 'evidence'))
+    writeFileSync(
+      join(dir, 'evidence', 'snapshot.json'),
+      JSON.stringify(
+        devCases.concat(heldOutCases).map((c) => ({
+          id: c.id,
+          allowed_sources: c.supporting_sources.filter(
+            (s) => s.available_at_cutoff && !s.reveals_outcome,
+          ),
+        })),
+      ),
+    )
+  }
   const built = buildManifest(dir, {
     version: 'v2-test',
     createdAt: '2027-01-01',
   })
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(built.manifest, null, 2) + '\n')
-  return { dir, corpusSha256: built.corpus_sha256 }
+  return {
+    dir,
+    corpusSha256: built.corpus_sha256,
+    evidenceSnapshotSha256: built.evidence_snapshot_sha256,
+  }
 }
 
 const SAMPLE_CASE: EvalCase = {
@@ -155,7 +177,7 @@ describe('eval/runners provenance', () => {
     const metadata = buildRunMetadata({
       runId: '2027-01-01-e3-dev',
       experiment: 'E3',
-      mode: 'backtest',
+      mode: 'live-search',
       split: 'dev',
       datasetDir: V2_DATASET_DIR,
       model: FIXED_MODEL,
@@ -167,6 +189,45 @@ describe('eval/runners provenance', () => {
 
     assert.equal(RunMetadataSchema.safeParse(metadata).success, true)
     assert.equal(metadata.corpus_sha256, verifyManifest(V2_DATASET_DIR).corpus_sha256)
+    assert.equal(metadata.evidence_snapshot_sha256, null)
+
+    // Backtest without frozen evidence snapshot must fail closed.
+    assert.throws(
+      () =>
+        buildRunMetadata({
+          runId: '2027-01-01-e3-backtest-no-snap',
+          experiment: 'E3',
+          mode: 'backtest',
+          split: 'dev',
+          datasetDir: V2_DATASET_DIR,
+          model: FIXED_MODEL,
+          promptCommit: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+          scoringCommit: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+          scoringVersion: '0.8.0',
+          ranAt: '2027-01-01T00:00:00Z',
+        }),
+      /requires a verified frozen evidence snapshot/,
+    )
+
+    // Changelog anchor verification rejects unknown anchors when enabled.
+    assert.throws(
+      () =>
+        buildRunMetadata({
+          runId: '2027-01-01-bad-changelog',
+          experiment: 'E0',
+          mode: 'live-search',
+          split: 'dev',
+          datasetDir: V2_DATASET_DIR,
+          repoRoot: REPO_ROOT,
+          verifyChangelogRefs: true,
+          promptCommit: '0000000',
+          scoringCommit: '0000000',
+          model: FIXED_MODEL,
+          scoringVersion: '0.8.0',
+          ranAt: '2027-01-01T00:00:00Z',
+        }),
+      /Changelog anchor/,
+    )
 
     for (const badRelease of [
       '',
@@ -339,6 +400,8 @@ describe('eval/runners controlled experiment execution', () => {
           split: 'dev',
           datasetDir: dir,
           expectedCorpusSha256: corpusSha256,
+          lootDropSnapshotDate: '2022-12-01',
+          lootDropSnapshotSha256: 'd'.repeat(64),
           model: FIXED_MODEL,
           promptCommit: 'aaaaaaa',
           scoringCommit: 'bbbbbbb',
@@ -365,6 +428,7 @@ describe('eval/runners controlled experiment execution', () => {
       const e4 = await run('E4')
 
       assert.equal(e0.ldCalls, 0)
+      assert.deepEqual(e0.report.results[0].queries, [])
       assert.equal(e0.report.results[0].score.riskScore, null)
       assert.equal(e1.ldCalls, 0)
       assert.equal(e1.report.results[0].score.riskScore, null)
@@ -424,6 +488,7 @@ describe('eval/runners controlled experiment execution', () => {
       let seenSearchCaseKeys: string[] = []
       let seenHostCaseKeys: string[] = []
       let seenHostSearchIds: string[] = []
+      let seenHostCaseRef = ''
 
       const report = await runExperiment({
         runId: 'test-backtest-leak',
@@ -461,6 +526,13 @@ describe('eval/runners controlled experiment execution', () => {
               published_at: '2023-06-01',
             },
             {
+              id: 'S_SPOOFED_ALLOW',
+              url: 'https://evil.example/unapproved',
+              published_at: '2020-01-01',
+              available_at_cutoff: true,
+              reveals_outcome: false,
+            },
+            {
               id: 'S_FLAGGED_POST',
               url: 'https://example.com/post',
               available_at_cutoff: false,
@@ -474,17 +546,17 @@ describe('eval/runners controlled experiment execution', () => {
             },
           ]
           // Mutate searchProvider's case clone; hostProvider must stay untouched.
-          evalCase.externally_observable_signals.push('MUTATED_BY_SEARCH')
-          evalCase.supporting_sources[0].url = 'https://mutated.example/'
+          evalCase.supporting_sources![0].url = 'https://mutated.example/'
           return results
         },
         hostProvider: ({ evalCase, allowedSources, searchResults }) => {
           seenHostSourceIds = allowedSources.map((s) => s.id)
           seenHostCaseKeys = Object.keys(evalCase)
           seenHostSearchIds = searchResults.map((r) => r.id)
-          assert.equal(evalCase.externally_observable_signals.includes('MUTATED_BY_SEARCH'), false)
-          assert.equal(evalCase.supporting_sources[0].url, 'https://example.com/pre-cutoff')
+          seenHostCaseRef = evalCase.case_ref
+          assert.equal(evalCase.supporting_sources![0].url, 'https://example.com/pre-cutoff')
           return {
+            comparableCompanies: ['Acme Test Co, Inc.', 'Datadog'],
             citedSourceIds: ['S1', 'S3', 'S999'],
             // S2 is hidden ONLY inside predictedCauses[].source_ids.
             predictedCauses: [{ label: 'competition', source_ids: ['S2'] }],
@@ -495,15 +567,20 @@ describe('eval/runners controlled experiment execution', () => {
       assert.deepEqual(seenSearchSourceIds, ['S1'])
       assert.deepEqual(seenHostSourceIds, ['S1'])
       assert.deepEqual(seenHostSearchIds, ['S1'])
-      assert.ok(report.results[0].warnings.some((w) => w.includes('Dropped 5 search result(s)')))
+      assert.equal(seenHostCaseRef, 'case_001')
+      assert.ok(report.results[0].warnings.some((w) => w.includes('Dropped 6 search result(s)')))
 
       const forbiddenKeys = [
+        'id',
         'outcome',
         'causes',
         'company',
+        'externally_observable_signals',
         'internal_only_signals',
         'comparable_companies',
         'changed_conditions',
+        'split',
+        'evidence_gaps',
         'notes',
         'legacy_id',
       ]
@@ -521,6 +598,13 @@ describe('eval/runners controlled experiment execution', () => {
       assert.equal(report.metrics.temporal.postCutoffLeakCount, 1)
       assert.equal(report.metrics.temporal.outcomeRevealingLeakCount, 2)
       assert.equal(report.metrics.temporal.unknownCitationLeakCount, 1)
+      assert.equal(report.metrics.retrieval.selfMatchLeakCount, 1)
+      assert.equal(report.metrics.temporal.entityNameLeakCount, 1)
+      assert.equal(report.results[0].retrieval.hits, 1)
+      assert.equal(report.results[0].citationBreakdown.validity, 0.25)
+      assert.equal(report.results[0].citationBreakdown.temporal_leak, 1)
+      assert.equal(report.results[0].citationBreakdown.outcome_leak, 2)
+      assert.equal(report.results[0].citationBreakdown.unmatched_source, 1)
       assert.equal(report.results[0].unsupportedAttributionRate, 1)
     } finally {
       rmSync(dir, { recursive: true, force: true })
@@ -536,6 +620,8 @@ describe('eval/runners controlled experiment execution', () => {
         mode: 'backtest',
         split: 'dev',
         datasetDir: dir,
+        lootDropSnapshotDate: '2022-12-01',
+        lootDropSnapshotSha256: 'd'.repeat(64),
         model: FIXED_MODEL,
         promptCommit: 'aaaaaaa',
         scoringCommit: 'bbbbbbb',
@@ -565,6 +651,8 @@ describe('eval/runners controlled experiment execution', () => {
         mode: 'backtest',
         split: 'dev',
         datasetDir: dir,
+        lootDropSnapshotDate: '2022-12-01',
+        lootDropSnapshotSha256: 'd'.repeat(64),
         model: FIXED_MODEL,
         promptCommit: 'aaaaaaa',
         scoringCommit: 'bbbbbbb',
@@ -585,6 +673,8 @@ describe('eval/runners controlled experiment execution', () => {
               mode: 'backtest',
               split: 'dev',
               datasetDir: dir,
+              lootDropSnapshotDate: '2022-12-01',
+              lootDropSnapshotSha256: 'd'.repeat(64),
               model: FIXED_MODEL,
               promptCommit: 'aaaaaaa',
               scoringCommit: 'bbbbbbb',
@@ -605,6 +695,127 @@ describe('eval/runners controlled experiment execution', () => {
       }
     } finally {
       rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('blinds live-search universally, excludes post-cutoff Loot Drop, guards held_out, and rejects null cutoff in backtest', async () => {
+    const { dir } = createTempDataset(
+      [SAMPLE_CASE],
+      [{ ...SAMPLE_CASE, id: 'H01', company: 'Beta', split: 'held_out' }],
+    )
+    try {
+      let liveKeys: string[] = []
+      const liveReport = await runExperiment({
+        runId: 'test-live-blind',
+        experiment: 'E0',
+        mode: 'live-search',
+        split: 'dev',
+        datasetDir: dir,
+        model: FIXED_MODEL,
+        promptCommit: 'aaaaaaa',
+        scoringCommit: 'bbbbbbb',
+        scoringVersion: '0.8.0',
+        ranAt: '2027-01-01T00:00:00Z',
+        searchProvider: ({ allowedSources }) => {
+          assert.deepEqual(allowedSources, [])
+          return []
+        },
+        hostProvider: ({ evalCase, allowedSources }) => {
+          liveKeys = Object.keys(evalCase)
+          assert.equal(evalCase.case_ref, 'case_001')
+          assert.deepEqual(allowedSources, [])
+          return {
+            rationale: 'clean response',
+            answers: {
+              'Market Crowding & Differentiation': {
+                level: 1,
+                evidence: 'mentions t01_postmortem',
+              },
+            },
+          }
+        },
+      })
+      assert.deepEqual(liveKeys.sort(), ['case_ref', 'category', 'idea_blinded'])
+      assert.equal(liveReport.metadata.evidence_snapshot_sha256, null)
+      assert.equal(liveReport.metadata.lootdrop_snapshot_sha256, null)
+      assert.equal(liveReport.metrics.temporal.entityNameLeakCount, 1)
+
+      // Post-cutoff / unverified Loot Drop excluded fail-closed in backtest.
+      const excludedReport = await runExperiment({
+        runId: 'test-ld-excluded',
+        experiment: 'E3',
+        mode: 'backtest',
+        split: 'dev',
+        datasetDir: dir,
+        lootDropSnapshotDate: '2025-01-01',
+        lootDropSnapshotSha256: 'e'.repeat(64),
+        model: FIXED_MODEL,
+        promptCommit: 'aaaaaaa',
+        scoringCommit: 'bbbbbbb',
+        scoringVersion: '0.8.0',
+        ranAt: '2027-01-01T00:00:00Z',
+        lootDropReader: async () => SKEWED_STATS,
+        hostProvider: ({ categoryData }) => {
+          assert.equal(categoryData, null)
+          return {}
+        },
+      })
+      assert.equal(excludedReport.metrics.lootDropExcludedCount, 1)
+      assert.equal(excludedReport.metrics.scoredCaseCount, 0)
+      assert.equal(excludedReport.results[0].score.riskScore, null)
+      assert.equal(excludedReport.metadata.lootdrop_snapshot_sha256, null)
+
+      // held_out split throws without confirmHeldOutMilestone: true
+      await assert.rejects(
+        () =>
+          runExperiment({
+            runId: 'test-held-out-guard',
+            experiment: 'E0',
+            mode: 'live-search',
+            split: 'held_out',
+            datasetDir: dir,
+            model: FIXED_MODEL,
+            promptCommit: 'aaaaaaa',
+            scoringCommit: 'bbbbbbb',
+            scoringVersion: '0.8.0',
+            ranAt: '2027-01-01T00:00:00Z',
+            hostProvider: () => ({}),
+          }),
+        /confirmHeldOutMilestone/,
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+
+    const { dir: nullCutoffDir } = createTempDataset([
+      {
+        ...SAMPLE_CASE,
+        assessment_cutoff: null,
+        evidence_gaps: ['missing_assessment_cutoff'],
+        supporting_sources: [],
+        causes: [],
+      },
+    ])
+    try {
+      await assert.rejects(
+        () =>
+          runExperiment({
+            runId: 'test-null-cutoff',
+            experiment: 'E0',
+            mode: 'backtest',
+            split: 'dev',
+            datasetDir: nullCutoffDir,
+            model: FIXED_MODEL,
+            promptCommit: 'aaaaaaa',
+            scoringCommit: 'bbbbbbb',
+            scoringVersion: '0.8.0',
+            ranAt: '2027-01-01T00:00:00Z',
+            hostProvider: () => ({}),
+          }),
+        /assessment_cutoff: null/,
+      )
+    } finally {
+      rmSync(nullCutoffDir, { recursive: true, force: true })
     }
   })
 
@@ -675,7 +886,7 @@ describe('eval/runners controlled experiment execution', () => {
     try {
       const report = await runExperiment({
         runId: 'test-plan-warning',
-        experiment: 'E0',
+        experiment: 'E1',
         mode: 'backtest',
         split: 'dev',
         datasetDir: warnDir,

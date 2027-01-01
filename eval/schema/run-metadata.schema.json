@@ -16,6 +16,23 @@
     "corpus_sha256",
     "ran_at"
   ],
+  "if": {
+    "properties": {
+      "mode": {
+        "const": "backtest"
+      }
+    },
+    "required": ["mode"]
+  },
+  "then": {
+    "required": ["evidence_snapshot_sha256"],
+    "properties": {
+      "evidence_snapshot_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-fA-F]{64}$"
+      }
+    }
+  },
   "properties": {
     "run_id": {
       "type": "string",
@@ -109,6 +126,16 @@
       "type": "string",
       "pattern": "^[0-9a-fA-F]{64}$",
       "description": "64-character hexadecimal SHA-256 hash of the frozen corpus snapshot."
+    },
+    "evidence_snapshot_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{64}$",
+      "description": "64-character hexadecimal SHA-256 hash of the frozen pre-cutoff evidence snapshot (required non-null for backtest mode; nullable for live-search)."
+    },
+    "lootdrop_snapshot_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{64}$",
+      "description": "64-character hexadecimal SHA-256 hash of the verified Loot Drop snapshot used, or null when unavailable or excluded."
     },
     "ran_at": {
       "type": "string",

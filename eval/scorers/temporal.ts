@@ -9,6 +9,20 @@ export interface TemporalLeakageResult {
   unknownIds: string[]
 }
 
+export interface CitationValidityOptions {
+  enforceCutoff?: boolean
+}
+
+export interface CitationValidityBreakdown {
+  validity: number | null
+  total: number
+  valid: number
+  broken_url: number
+  unmatched_source: number
+  temporal_leak: number
+  outcome_leak: number
+}
+
 function hasControlOrBackslash(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
     const code = value.charCodeAt(i)
@@ -99,25 +113,68 @@ export function checkTemporalLeakage(
   }
 }
 
-export function citationValidity(
+export function citationValidityBreakdown(
   citedSourceIds: string[],
   sources: SupportingSource[],
-): number | null {
-  if (citedSourceIds.length === 0) return null
-
-  const sourcesById = groupSourcesById(sources)
-
-  let validCount = 0
-  for (const id of citedSourceIds) {
-    const entries = sourcesById.get(id)
-    if (
-      entries !== undefined &&
-      entries.length > 0 &&
-      entries.every((source) => isValidHttpUrl(source.url))
-    ) {
-      validCount += 1
+  options?: CitationValidityOptions,
+): CitationValidityBreakdown {
+  if (citedSourceIds.length === 0) {
+    return {
+      validity: null,
+      total: 0,
+      valid: 0,
+      broken_url: 0,
+      unmatched_source: 0,
+      temporal_leak: 0,
+      outcome_leak: 0,
     }
   }
 
-  return validCount / citedSourceIds.length
+  const enforceCutoff = options?.enforceCutoff === true
+  const sourcesById = groupSourcesById(sources)
+
+  let valid = 0
+  let brokenUrl = 0
+  let unmatchedSource = 0
+  let temporalLeak = 0
+  let outcomeLeak = 0
+
+  for (const id of citedSourceIds) {
+    const entries = sourcesById.get(id)
+    if (entries === undefined || entries.length === 0) {
+      unmatchedSource += 1
+      continue
+    }
+    const hasBadUrl = entries.some((source) => !isValidHttpUrl(source.url))
+    const hasTemporalLeak =
+      enforceCutoff && entries.some((source) => source.available_at_cutoff !== true)
+    const hasOutcomeLeak =
+      enforceCutoff && entries.some((source) => source.reveals_outcome !== false)
+
+    if (hasBadUrl) brokenUrl += 1
+    if (hasTemporalLeak) temporalLeak += 1
+    if (hasOutcomeLeak) outcomeLeak += 1
+
+    if (!hasBadUrl && !hasTemporalLeak && !hasOutcomeLeak) {
+      valid += 1
+    }
+  }
+
+  return {
+    validity: valid / citedSourceIds.length,
+    total: citedSourceIds.length,
+    valid,
+    broken_url: brokenUrl,
+    unmatched_source: unmatchedSource,
+    temporal_leak: temporalLeak,
+    outcome_leak: outcomeLeak,
+  }
+}
+
+export function citationValidity(
+  citedSourceIds: string[],
+  sources: SupportingSource[],
+  options?: CitationValidityOptions,
+): number | null {
+  return citationValidityBreakdown(citedSourceIds, sources, options).validity
 }
