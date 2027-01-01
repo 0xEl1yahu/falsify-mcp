@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { createFalsifyServer } from './mcp/mcp.ts'
+import { prebuildFramework } from './domain/prebuild-scoring.ts'
 
 if (process.argv.includes('--http')) {
   const port = Number(process.env.PORT || 8765)
@@ -15,6 +16,27 @@ if (process.argv.includes('--http')) {
       !['127.0.0.1', 'localhost'].includes(req.headers.host?.split(':')[0] ?? '')
     )
       return end(403, 'Forbidden')
+    if (req.url === '/v1/framework') {
+      if (req.method !== 'GET') {
+        res.writeHead(405, {
+          'content-type': 'application/json',
+          'cache-control': 'no-store',
+          allow: 'GET',
+        })
+        res.end(
+          JSON.stringify({
+            error: { code: 'method_not_allowed', message: 'Use GET for this route.' },
+          }),
+        )
+        return
+      }
+      res.writeHead(200, {
+        'content-type': 'application/json',
+        'cache-control': 'no-store',
+      })
+      res.end(JSON.stringify(prebuildFramework))
+      return
+    }
     if (req.url !== '/mcp') return end(404, 'Not found')
     if (req.method !== 'POST') return end(405, 'POST only; stateless HTTP')
     if (!req.headers['content-type']?.startsWith('application/json'))
