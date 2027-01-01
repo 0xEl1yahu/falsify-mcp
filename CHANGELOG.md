@@ -5,9 +5,14 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- chore(changelog): merge main into feat/lootdrop-hardening ([`69b92f5`](https://github.com/0xEl1yahu/falsify-mcp/commit/69b92f51b75fc44f4095437a5d65d47ea0d8af3a))
+- Merge pull request #10 from 0xEl1yahu/feat/eval-v2-scorers ([`7c37422`](https://github.com/0xEl1yahu/falsify-mcp/commit/7c37422b5039ec40b6234a0084b4bfc378ef8ea5), PR [#10](https://github.com/0xEl1yahu/falsify-mcp/pull/10))
 - chore(changelog): merge main into feat/lootdrop-hardening ([`ea9869c`](https://github.com/0xEl1yahu/falsify-mcp/commit/ea9869cfc8788489dc7b46261be658ef854127ca))
+- chore(changelog): merge main into feat/eval-v2-scorers ([`58c5aea`](https://github.com/0xEl1yahu/falsify-mcp/commit/58c5aea390fbb437ea5d0477b415e4af2f285955))
+- fix(eval): harden scorers against duplicate sources, proto pollution, overflow, and blank ids ([`eb11c9d`](https://github.com/0xEl1yahu/falsify-mcp/commit/eb11c9dcaafaf1fd3b009efc48e9d5fd7be6db31))
 - Merge pull request #9 from 0xEl1yahu/data/eval-v2-seed-corpus ([`7bba166`](https://github.com/0xEl1yahu/falsify-mcp/commit/7bba16676c416915772547429822d99576b25e82), PR [#9](https://github.com/0xEl1yahu/falsify-mcp/pull/9))
 - fix(loot-drop): guard resolved explore abort and attribute-value quote mode ([`de348bf`](https://github.com/0xEl1yahu/falsify-mcp/commit/de348bf61d85946d754147bed376311af5291cc5))
+- feat(eval): add deterministic eval v2 scorers and manifest verifier ([`2de4e33`](https://github.com/0xEl1yahu/falsify-mcp/commit/2de4e330c2f80d5defcce753241454061bbb8f86))
 - data(eval): add evidence-gated eval v2 seed corpus ([`8b94925`](https://github.com/0xEl1yahu/falsify-mcp/commit/8b949258c222f44578d01d3af73d013599eeb77a))
 - fix(loot-drop): quote-aware tag scanning, abort propagation, and baseline overflow guard ([`e7ade4b`](https://github.com/0xEl1yahu/falsify-mcp/commit/e7ade4b5635a47212463784e82414ec39a974a83))
 - Merge pull request #8 from 0xEl1yahu/feat/eval-v2-rubrics-schema ([`77fafde`](https://github.com/0xEl1yahu/falsify-mcp/commit/77fafde05d14038c214cbe8ad2aa7d2998865cd1), PR [#8](https://github.com/0xEl1yahu/falsify-mcp/pull/8))
