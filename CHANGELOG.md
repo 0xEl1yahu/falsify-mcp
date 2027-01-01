@@ -5,7 +5,11 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- chore(changelog): merge main and regenerate changelogs ([`f14e477`](https://github.com/0xEl1yahu/falsify-mcp/commit/f14e477ad95c323bc3be72e9cd38eca272e33de3))
+- Merge pull request #6 from 0xEl1yahu/feat/telemetry-emitter ([`237f1c1`](https://github.com/0xEl1yahu/falsify-mcp/commit/237f1c145d6076b6aee1dae452a1f70a0668550e), PR [#6](https://github.com/0xEl1yahu/falsify-mcp/pull/6))
+- fix(eval): tighten legacy/malformed readiness and control alignment checks ([`52ddf64`](https://github.com/0xEl1yahu/falsify-mcp/commit/52ddf64b760f37253dce2570a654865e327ba4e5))
 - fix(telemetry): guard error/attr extraction and bound array scanning ([`052b61c`](https://github.com/0xEl1yahu/falsify-mcp/commit/052b61ce7442c9a1291acea33222e057e0fa4eb4))
+- fix(eval): harden evaluateRegression v1 gate checks ([`3b17184`](https://github.com/0xEl1yahu/falsify-mcp/commit/3b171843410c556baab27dd0926e2e65af00a8f9))
 - feat(telemetry): add opt-in zero-dependency JSONL span emitter ([`51aa36f`](https://github.com/0xEl1yahu/falsify-mcp/commit/51aa36f2449cf921df9d4625a64002c4f78ae3c7))
 - Merge pull request #5 from 0xEl1yahu/feature/ai-design ([`4d83eba`](https://github.com/0xEl1yahu/falsify-mcp/commit/4d83ebaf236511a3a12ff8501fcd5bd52ba075c5), PR [#5](https://github.com/0xEl1yahu/falsify-mcp/pull/5))
 - docs: add approved eval v2 multi-PR execution plan ([`182290a`](https://github.com/0xEl1yahu/falsify-mcp/commit/182290aa25ce9bffb1f076197142aa2c70ec2c01))
