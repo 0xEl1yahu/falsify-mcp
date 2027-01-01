@@ -98,7 +98,10 @@ export function createDedupeReader(
     const pending = inFlight.get(key)
     if (pending) return raceWithSignal(pending, key, inFlight, signal)
     const controller = new AbortController()
-    const promise = Promise.resolve().then(() => read(category, controller.signal))
+    const promise = Promise.resolve().then(() => {
+      controller.signal.throwIfAborted()
+      return read(category, controller.signal)
+    })
     const entry: InFlightEntry<unknown> = {
       promise,
       controller,
@@ -137,6 +140,18 @@ function sendMethodNotAllowed(res: ServerResponse, allow: string): void {
     { error: { code: 'method_not_allowed', message: `Use ${allow} for this route.` } },
     { allow },
   )
+}
+
+export function hasDuplicateHeader(req: IncomingMessage, name: string): boolean {
+  const target = name.toLowerCase()
+  let count = 0
+  for (let i = 0; i < req.rawHeaders.length; i += 2) {
+    if (req.rawHeaders[i].toLowerCase() === target) {
+      count += 1
+      if (count > 1) return true
+    }
+  }
+  return false
 }
 
 export function isSupportedJsonContentType(header: string | undefined): boolean {
@@ -180,6 +195,7 @@ export async function serveJson(
   run: (body: unknown, signal: AbortSignal) => Promise<unknown>,
 ): Promise<void> {
   if (
+    hasDuplicateHeader(req, 'content-type') ||
     !isSupportedJsonContentType(req.headers['content-type']) ||
     !isIdentityEncoding(req.headers['content-encoding'])
   ) {

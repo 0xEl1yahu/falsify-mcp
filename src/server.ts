@@ -7,6 +7,7 @@ import { createLimiter } from './rest/rate-limit.ts'
 import {
   createDedupeReader,
   handleRest,
+  hasDuplicateHeader,
   isIdentityEncoding,
   isSupportedJsonContentType,
   sendJson,
@@ -35,17 +36,23 @@ if (process.argv.includes('--http')) {
     readCategoryBundle(category, { signal }),
   )
   const listener = createServer(async (req, res) => {
-    if (req.headers.origin !== undefined || !isLoopbackHost(req.headers.host)) {
+    if (
+      req.headers.origin !== undefined ||
+      hasDuplicateHeader(req, 'host') ||
+      !isLoopbackHost(req.headers.host)
+    ) {
       req.resume()
       sendJson(res, 403, { error: { code: 'forbidden', message: 'Forbidden.' } })
       return
     }
     if (await handleRest(req, res, { read: sharedCategoryRead, limiters })) return
     if (req.url !== '/mcp') {
+      req.resume()
       sendJson(res, 404, { error: { code: 'not_found', message: 'Not found.' } })
       return
     }
     if (req.method !== 'POST') {
+      req.resume()
       sendJson(
         res,
         405,
@@ -74,6 +81,7 @@ if (process.argv.includes('--http')) {
       return
     }
     if (
+      hasDuplicateHeader(req, 'content-type') ||
       !isSupportedJsonContentType(req.headers['content-type']) ||
       !isIdentityEncoding(req.headers['content-encoding'])
     ) {

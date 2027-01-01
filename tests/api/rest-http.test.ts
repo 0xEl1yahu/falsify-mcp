@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer, get, request as httpRequest } from 'node:http'
+import { createConnection } from 'node:net'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
@@ -880,6 +881,104 @@ test('createDedupeReader keys by slug and isolates per-caller AbortSignals', asy
   soloController.abort(new Error('sole-disconnect'))
   await assert.rejects(() => soloPromise, /sole-disconnect/)
   assert.equal(soleSignalAborted, true)
+
+  // Synchronous pre-microtask abort never invokes upstream reader
+  let syncAbortCalls = 0
+  const syncAbortReader = createDedupeReader(async () => {
+    syncAbortCalls += 1
+    return sampleStats
+  })
+  const syncController = new AbortController()
+  const syncPromise = syncAbortReader('Developer Tools', syncController.signal)
+  syncController.abort(new Error('sync-abort'))
+  await assert.rejects(() => syncPromise, /sync-abort/)
+  assert.equal(syncAbortCalls, 0)
+})
+
+async function rawTcpHttp(port: number, payload: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const socket = createConnection({ host: '127.0.0.1', port }, () => {
+      socket.write(payload)
+    })
+    let data = ''
+    socket.setEncoding('utf8')
+    socket.on('data', (chunk) => {
+      data += chunk
+    })
+    socket.on('end', () => resolve(data))
+    socket.on('error', reject)
+  })
+}
+
+function parseRawHttpResponse(raw: string): {
+  status: number
+  headers: Record<string, string>
+  body: string
+} {
+  const split = raw.indexOf('\r\n\r\n')
+  assert.ok(split > 0, `Malformed raw HTTP response: ${JSON.stringify(raw)}`)
+  const headLines = raw.slice(0, split).split('\r\n')
+  const statusMatch = /^HTTP\/1\.\d (\d{3})\b/.exec(headLines[0])
+  assert.ok(statusMatch, `Missing status line: ${JSON.stringify(headLines[0])}`)
+  const headers: Record<string, string> = {}
+  for (const line of headLines.slice(1)) {
+    const colon = line.indexOf(':')
+    if (colon === -1) continue
+    headers[line.slice(0, colon).trim().toLowerCase()] = line.slice(colon + 1).trim()
+  }
+  let body = raw.slice(split + 4)
+  if (headers['transfer-encoding']?.toLowerCase() === 'chunked') {
+    let decoded = ''
+    let offset = 0
+    while (offset < body.length) {
+      const lineEnd = body.indexOf('\r\n', offset)
+      if (lineEnd === -1) break
+      const size = parseInt(body.slice(offset, lineEnd).trim(), 16)
+      if (size === 0) break
+      const start = lineEnd + 2
+      decoded += body.slice(start, start + size)
+      offset = start + size + 2
+    }
+    body = decoded
+  }
+  return { status: Number(statusMatch[1]), headers, body }
+}
+
+test('duplicate Host and Content-Type headers are rejected via raw TCP', async (t) => {
+  const origin = await startListener(t)
+  const port = Number(new URL(origin).port)
+
+  // Duplicate Host headers must be rejected with 403
+  const dupHostRaw = await rawTcpHttp(
+    port,
+    `GET /v1/framework HTTP/1.1\r\n` +
+      `Host: 127.0.0.1:${port}\r\n` +
+      `Host: evil.example\r\n` +
+      `Connection: close\r\n\r\n`,
+  )
+  const dupHost = parseRawHttpResponse(dupHostRaw)
+  assert.equal(dupHost.status, 403)
+  assert.equal(dupHost.headers['cache-control'], 'no-store')
+  assert.equal(JSON.parse(dupHost.body).error.code, 'forbidden')
+
+  // Duplicate Content-Type headers must be rejected with 415 + connection: close on REST and MCP
+  for (const path of ['/v1/research-plans', '/mcp']) {
+    const raw = await rawTcpHttp(
+      port,
+      `POST ${path} HTTP/1.1\r\n` +
+        `Host: 127.0.0.1:${port}\r\n` +
+        `Content-Type: application/json\r\n` +
+        `Content-Type: text/plain\r\n` +
+        `Content-Length: 2\r\n` +
+        `Connection: keep-alive\r\n\r\n` +
+        `{}`,
+    )
+    const res = parseRawHttpResponse(raw)
+    assert.equal(res.status, 415, `Expected 415 for duplicate Content-Type on ${path}`)
+    assert.equal(res.headers.connection, 'close')
+    assert.equal(res.headers['cache-control'], 'no-store')
+    assert.equal(JSON.parse(res.body).error.code, 'unsupported_media_type')
+  }
 })
 
 test('handleRest client disconnect aborts upstream read signal', async (t) => {
