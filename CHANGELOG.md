@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- test(rest): verify REST and MCP coexistence and document local usage ([`30cc6b7`](https://github.com/0xEl1yahu/falsify-mcp/commit/30cc6b79b643b7e0591dcc7887709b0de98c8b5f))
 - feat(rest): limit local REST attempts and report retry delay ([`dba7419`](https://github.com/0xEl1yahu/falsify-mcp/commit/dba7419a68f29f198c3ca60ee570d665b9491d9a))
 - feat(rest): expose evidence assessments with coverage and score ranges ([`e4a039b`](https://github.com/0xEl1yahu/falsify-mcp/commit/e4a039bd93b76ce405bb7d389191c37117b9643c))
 - feat(rest): expose stateless research plans ([`348abe3`](https://github.com/0xEl1yahu/falsify-mcp/commit/348abe3a92edb984cbc1efc2ec2602df2088b062))
