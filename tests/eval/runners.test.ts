@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
@@ -193,6 +193,12 @@ describe('eval/runners provenance', () => {
       'model-main',
       'model_nightly',
       'v1.0.beta',
+      'claude latest',
+      'gpt-4o preview',
+      'model+main',
+      'model@nightly',
+      'model=beta',
+      'model,dev',
     ]) {
       assert.throws(
         () =>
@@ -393,6 +399,18 @@ describe('eval/runners controlled experiment execution', () => {
         () => writeRunDir(join(dir, '..', 'escape-out'), e3.report, { baseDir: dir }),
         /outside baseDir/,
       )
+
+      const outsideDir = mkdtempSync(join(tmpdir(), 'falsify-symlink-outside-'))
+      try {
+        const escapeLink = join(dir, 'link-escape')
+        symlinkSync(outsideDir, escapeLink)
+        assert.throws(
+          () => writeRunDir(join(escapeLink, 'nested-run'), e3.report, { baseDir: dir }),
+          /outside baseDir/,
+        )
+      } finally {
+        rmSync(outsideDir, { recursive: true, force: true })
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -425,12 +443,22 @@ describe('eval/runners controlled experiment execution', () => {
             {
               id: 'S1',
               url: 'https://example.com/pre-cutoff',
+              published_at: '2022-06-01',
               available_at_cutoff: true,
               reveals_outcome: false,
             },
             {
               id: 'S2',
               url: 'https://example.com/postmortem',
+            },
+            {
+              id: 'S_URL_MATCH',
+              url: 'https://example.com/postmortem/',
+            },
+            {
+              id: 'S_POST_DATE',
+              url: 'https://example.com/newer-article',
+              published_at: '2023-06-01',
             },
             {
               id: 'S_FLAGGED_POST',
@@ -445,12 +473,17 @@ describe('eval/runners controlled experiment execution', () => {
               reveals_outcome: true,
             },
           ]
+          // Mutate searchProvider's case clone; hostProvider must stay untouched.
+          evalCase.externally_observable_signals.push('MUTATED_BY_SEARCH')
+          evalCase.supporting_sources[0].url = 'https://mutated.example/'
           return results
         },
         hostProvider: ({ evalCase, allowedSources, searchResults }) => {
           seenHostSourceIds = allowedSources.map((s) => s.id)
           seenHostCaseKeys = Object.keys(evalCase)
           seenHostSearchIds = searchResults.map((r) => r.id)
+          assert.equal(evalCase.externally_observable_signals.includes('MUTATED_BY_SEARCH'), false)
+          assert.equal(evalCase.supporting_sources[0].url, 'https://example.com/pre-cutoff')
           return {
             citedSourceIds: ['S1', 'S3', 'S999'],
             // S2 is hidden ONLY inside predictedCauses[].source_ids.
@@ -462,7 +495,7 @@ describe('eval/runners controlled experiment execution', () => {
       assert.deepEqual(seenSearchSourceIds, ['S1'])
       assert.deepEqual(seenHostSourceIds, ['S1'])
       assert.deepEqual(seenHostSearchIds, ['S1'])
-      assert.ok(report.results[0].warnings.some((w) => w.includes('Dropped 3 search result(s)')))
+      assert.ok(report.results[0].warnings.some((w) => w.includes('Dropped 5 search result(s)')))
 
       const forbiddenKeys = [
         'outcome',
@@ -578,6 +611,24 @@ describe('eval/runners controlled experiment execution', () => {
   it('rejects duplicate case IDs, invalid k on empty splits, and warns when plan() throws', async () => {
     const { dir } = createTempDataset([SAMPLE_CASE, { ...SAMPLE_CASE, company: 'Other Co' }])
     try {
+      await assert.rejects(
+        () =>
+          runExperiment({
+            runId: 'test-proto-exp',
+            experiment: 'toString' as unknown as ExperimentId,
+            mode: 'backtest',
+            split: 'dev',
+            datasetDir: dir,
+            model: FIXED_MODEL,
+            promptCommit: 'aaaaaaa',
+            scoringCommit: 'bbbbbbb',
+            scoringVersion: '0.8.0',
+            ranAt: '2027-01-01T00:00:00Z',
+            hostProvider: () => ({}),
+          }),
+        /Unsupported experiment/,
+      )
+
       await assert.rejects(
         () =>
           runExperiment({

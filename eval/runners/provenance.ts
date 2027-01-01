@@ -26,7 +26,7 @@ const FLOATING_MODEL_ALIASES = new Set([
   'auto',
 ])
 
-const RELEASE_TOKEN_SPLIT_RE = /[-_./:]+/
+const RELEASE_TOKEN_SPLIT_RE = /[^a-z0-9]+/
 const SAFE_RUN_ID_RE = /^[A-Za-z0-9._-]+$/
 
 export interface BuildRunMetadataInput {

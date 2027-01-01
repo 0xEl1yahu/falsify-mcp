@@ -1,5 +1,5 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { dirname, isAbsolute, join, relative, resolve, sep, basename } from 'node:path'
 import { prebuildRiskIndex } from '../../src/domain/prebuild-scoring.ts'
 import { plan } from '../../src/domain/research.ts'
 import { PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
@@ -56,6 +56,39 @@ function createBlindedBacktestCase(
     externally_observable_signals: evalCase.externally_observable_signals.slice(),
     supporting_sources: allowedSources.map((source) => ({ ...source })),
     split: evalCase.split,
+  }
+}
+
+function normalizeSourceUrl(raw: string): string {
+  const trimmed = raw.trim()
+  try {
+    const parsed = new URL(trimmed)
+    if (parsed.pathname.length > 1) {
+      parsed.pathname = parsed.pathname.replace(/\/+$/, '') || '/'
+    }
+    return parsed.toString()
+  } catch {
+    return trimmed.replace(/\/+$/, '')
+  }
+}
+
+function resolveRealPathWithFallback(targetPath: string): string {
+  let cursor = resolve(targetPath)
+  const missing: string[] = []
+  while (!existsSync(cursor)) {
+    const parent = dirname(cursor)
+    if (parent === cursor) break
+    missing.unshift(basename(cursor))
+    cursor = parent
+  }
+  const realAncestor = existsSync(cursor) ? realpathSync(cursor) : cursor
+  return missing.length > 0 ? join(realAncestor, ...missing) : realAncestor
+}
+
+function assertInsideBaseDir(realDir: string, realBase: string, displayDir: string): void {
+  const rel = relative(realBase, realDir)
+  if (!rel || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    throw new Error(`Refusing to write run directory '${displayDir}' outside baseDir '${realBase}'`)
   }
 }
 
@@ -273,10 +306,10 @@ function aggregateMetrics(
 }
 
 export async function runExperiment(options: ExperimentRunOptions): Promise<ExperimentRunReport> {
-  const experimentConfig = EXPERIMENT_MATRIX[options.experiment]
-  if (!experimentConfig) {
+  if (!Object.hasOwn(EXPERIMENT_MATRIX, options.experiment)) {
     throw new Error(`Unsupported experiment '${String(options.experiment)}' (expected E0–E4)`)
   }
+  const experimentConfig = EXPERIMENT_MATRIX[options.experiment]
   const k = options.k ?? 5
   if (!Number.isInteger(k) || k <= 0) {
     throw new RangeError(`k must be a positive integer, got ${String(k)}`)
@@ -330,11 +363,11 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
     const providerCase =
       options.mode === 'backtest' ? createBlindedBacktestCase(evalCase, allowedSources) : evalCase
 
-    const disallowedSourceIds = new Set(
-      evalCase.supporting_sources
-        .filter((s) => s.available_at_cutoff === false || s.reveals_outcome === true)
-        .map((s) => s.id),
+    const disallowedSources = evalCase.supporting_sources.filter(
+      (s) => s.available_at_cutoff === false || s.reveals_outcome === true,
     )
+    const disallowedSourceIds = new Set(disallowedSources.map((s) => s.id))
+    const disallowedSourceUrls = new Set(disallowedSources.map((s) => normalizeSourceUrl(s.url)))
 
     const derived = deriveQueries(evalCase, options.termsByCaseId?.[evalCase.id])
     const queries = derived.queries
@@ -345,7 +378,7 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
     const rawSearchResults =
       experimentConfig.useWebSearch && options.searchProvider !== undefined
         ? await options.searchProvider({
-            evalCase: providerCase,
+            evalCase: structuredClone(providerCase),
             queries,
             allowedSources: allowedSources.map((source) => ({ ...source })),
             mode: options.mode,
@@ -354,12 +387,20 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
 
     let searchResults = rawSearchResults
     if (options.mode === 'backtest' && rawSearchResults.length > 0) {
-      searchResults = rawSearchResults.filter(
-        (result) =>
-          result.available_at_cutoff !== false &&
-          result.reveals_outcome !== true &&
-          !disallowedSourceIds.has(result.id),
-      )
+      searchResults = rawSearchResults.filter((result) => {
+        if (result.available_at_cutoff === false || result.reveals_outcome === true) return false
+        if (disallowedSourceIds.has(result.id)) return false
+        if (disallowedSourceUrls.has(normalizeSourceUrl(result.url))) return false
+        if (
+          evalCase.assessment_cutoff !== null &&
+          typeof result.published_at === 'string' &&
+          result.published_at.trim().length > 0 &&
+          result.published_at.trim() > evalCase.assessment_cutoff
+        ) {
+          return false
+        }
+        return true
+      })
       const droppedCount = rawSearchResults.length - searchResults.length
       if (droppedCount > 0) {
         warnings.push(
@@ -387,7 +428,7 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
     }
 
     const hostResponse = await options.hostProvider({
-      evalCase: providerCase,
+      evalCase: structuredClone(providerCase),
       experiment: experimentConfig,
       mode: options.mode,
       queries,
@@ -504,14 +545,15 @@ export function writeRunDir(
 ): string {
   assertValidRunId(report.metadata.run_id)
   const dir = resolve(outputDir)
+  let realBase: string | null = null
   if (options?.baseDir !== undefined) {
-    const base = resolve(options.baseDir)
-    const rel = relative(base, dir)
-    if (!rel || rel.startsWith('..') || isAbsolute(rel)) {
-      throw new Error(`Refusing to write run directory '${dir}' outside baseDir '${base}'`)
-    }
+    realBase = resolveRealPathWithFallback(options.baseDir)
+    assertInsideBaseDir(resolveRealPathWithFallback(dir), realBase, dir)
   }
   mkdirSync(dir, { recursive: true })
+  if (realBase !== null) {
+    assertInsideBaseDir(realpathSync(dir), realpathSync(options!.baseDir!), dir)
+  }
   writeFileSync(join(dir, 'metadata.json'), `${JSON.stringify(report.metadata, null, 2)}\n`)
   writeFileSync(join(dir, 'metrics.json'), `${JSON.stringify(report.metrics, null, 2)}\n`)
   writeFileSync(join(dir, 'results.json'), `${JSON.stringify(report.results, null, 2)}\n`)
