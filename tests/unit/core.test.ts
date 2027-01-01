@@ -15,7 +15,9 @@ import {
 } from '../../src/domain/scoring.ts'
 import { research, assess, plan } from '../../src/domain/research.ts'
 import {
+  SMALL_SAMPLE_THRESHOLD,
   httpReader,
+  htmlText,
   readCategory,
   parseStats,
   clearCategoryCache,
@@ -174,4 +176,113 @@ test('site: category caching, redirect rejection, and host-excerpt fallback', as
   )
   assert.equal(recovered.statsSource, 'host-excerpt')
   assert.deepEqual(recovered.stats, stats)
+})
+
+test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages, and punctuation-only metrics', () => {
+  assert.equal(SMALL_SAMPLE_THRESHOLD, 40)
+
+  // Left boundary rejects decimal and negative failure counts
+  assert.throws(() => parseStats('10.5 failures\nCompetition 100%', url), /Missing category data/)
+  assert.throws(() => parseStats('-10 failures\nCompetition 100%', url), /Missing category data/)
+  assert.throws(() => parseStats('0 failures\nCompetition 100%', url), /Missing category data/)
+  assert.throws(() => parseStats('12,34 failures\nCompetition 100%', url), /Missing category data/)
+
+  // Valid failure count after rejected decimal/negative line parses cleanly
+  const afterBad = parseStats(
+    '10.5 failures\n-10 failures\n1,234 failures\nCompetition -5%\n$. capital burned\n. yr avg lifespan',
+    url,
+  )
+  assert.equal(afterBad.failures, 1234)
+  assert.equal(afterBad.sharesPercent.Competition, -5)
+  assert.equal(afterBad.capital, null)
+  assert.equal(afterBad.averageYears, null)
+
+  // riskIndex rejects negative percentages via distributionError
+  assert.equal(riskIndex({}, afterBad).weighted, null)
+
+  // Linear-time behavior on 4 MB adversarial HTML/text
+  const adversarial = '<!--'.repeat(200_000) + '<script>'.repeat(100_000) + 'a '.repeat(200_000)
+  const start = performance.now()
+  const extracted = htmlText(adversarial)
+  assert.ok(extracted.length > 0)
+  assert.throws(() => parseStats(extracted, url), /Missing category data/)
+  assert.ok(performance.now() - start < 2_000)
+})
+
+test('site: httpReader cancels body on 3xx/non-2xx, rejects invalid UTF-8, honors AbortSignal, and bounds categoryCache', async () => {
+  let cancelled302 = false
+  await assert.rejects(
+    httpReader(
+      async () =>
+        new Response(
+          new ReadableStream({
+            cancel() {
+              cancelled302 = true
+            },
+          }),
+          { status: 302 },
+        ),
+    )(url),
+    /302/,
+  )
+  assert.equal(cancelled302, true)
+
+  let cancelled404 = false
+  await assert.rejects(
+    httpReader(
+      async () =>
+        new Response(
+          new ReadableStream({
+            cancel() {
+              cancelled404 = true
+            },
+          }),
+          { status: 404 },
+        ),
+    )(url),
+    /404/,
+  )
+  assert.equal(cancelled404, true)
+
+  await assert.rejects(
+    httpReader(
+      async () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new Uint8Array([0xff, 0xfe]))
+              controller.close()
+            },
+          }),
+        ),
+    )(url),
+  )
+
+  const controller = new AbortController()
+  let aborted = false
+  const reader = httpReader(async (_target, init) => {
+    return new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        aborted = true
+        reject(init.signal?.reason ?? Error('aborted'))
+      })
+      setTimeout(() => controller.abort(Error('external abort')), 10)
+    })
+  }, controller.signal)
+  await assert.rejects(() => reader(url), /external abort/i)
+  assert.equal(aborted, true)
+
+  // Bounded categoryCache (max 256 entries): oldest entry evicted after 257 inserts
+  clearCategoryCache()
+  let firstCalls = 0
+  const getHtml = async (target: string) => {
+    if (target.endsWith('/cat-0')) firstCalls++
+    return '<div>50 FAILURES</div><div>Competition 100%</div>'
+  }
+  for (let i = 0; i < 257; i++) {
+    await readCategory(`cat-${i}`, getHtml, true)
+  }
+  await readCategory('cat-0', getHtml, true)
+  assert.equal(firstCalls, 2)
+  clearCategoryCache()
 })

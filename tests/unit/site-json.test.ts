@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { clearCategoryCache, readCategory } from '../../src/loot-drop/site.ts'
 import {
   clearSiteJsonCache,
   fetchSiteJson,
@@ -325,4 +326,287 @@ test('rejects cross-origin URLs and 302 redirects', async () => {
   })
   assert.equal(bundle.statsSource, 'html')
   assert.match(bundle.enrichmentWarnings[0], /302/)
+})
+
+test('HTML fallback respects deps.fetcher and deps.useCache: false without touching global fetch or cache', async () => {
+  clearSiteJsonCache()
+  clearCategoryCache()
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => {
+    throw Error('global fetch must not be called')
+  }
+  try {
+    let htmlFetches = 0
+    const fetcher: typeof fetch = async (input) => {
+      const url = String(input)
+      if (url === articlesUrl) return jsonResponse({ error: 'down' }, 503)
+      if (url === dbStatsUrl) return jsonResponse({ topCauses: [] })
+      if (url === `${origin}/deep-dive/saas`) {
+        htmlFetches++
+        return new Response(
+          '<div>35 FAILURES</div><div>No Market Need 50%</div><div>Competition 50%</div>',
+        )
+      }
+      if (url.includes('/api/database-explore')) return jsonResponse({ total: 35 })
+      throw Error('Unexpected URL: ' + url)
+    }
+
+    const first = await readCategoryBundle('SaaS', { fetcher, useCache: false })
+    const second = await readCategoryBundle('SaaS', { fetcher, useCache: false })
+    assert.equal(first.statsSource, 'html')
+    assert.equal(second.statsSource, 'html')
+    assert.equal(first.stats.failures, 35)
+    assert.equal(htmlFetches, 2)
+
+    // Verify global categoryCache was not populated by useCache: false fallback.
+    let cacheProbeCalled = false
+    const probe = await readCategory(
+      'SaaS',
+      async () => {
+        cacheProbeCalled = true
+        return '<div>100 FAILURES</div><div>Competition 100%</div>'
+      },
+      true,
+    )
+    assert.equal(cacheProbeCalled, true)
+    assert.equal(probe.failures, 100)
+  } finally {
+    globalThis.fetch = originalFetch
+    clearCategoryCache()
+  }
+})
+
+test('in-flight deduplication shares concurrent requests across articles, database-stats, and explore', async () => {
+  clearSiteJsonCache()
+  const counts = new Map<string, number>()
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    counts.set(url, (counts.get(url) ?? 0) + 1)
+    await gate
+    if (url === articlesUrl) return jsonResponse(baseArticlesPayload())
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 100 }] })
+    }
+    if (url.includes('/api/database-explore')) return jsonResponse({ total: 105 })
+    throw Error('Unexpected URL: ' + url)
+  }
+
+  const p1 = readCategoryBundle('SaaS', { fetcher, useCache: true })
+  const p2 = readCategoryBundle('SaaS', { fetcher, useCache: true })
+  release()
+  const [r1, r2] = await Promise.all([p1, p2])
+
+  assert.equal(r1.statsSource, 'json')
+  assert.equal(r2.statsSource, 'json')
+  assert.equal(r1.liveCount, 105)
+  assert.equal(r2.liveCount, 105)
+  assert.equal(counts.get(articlesUrl), 1)
+  assert.equal(counts.get(dbStatsUrl), 1)
+  assert.equal(counts.get(`${origin}/api/database-explore?productType=SaaS&pageSize=1`), 1)
+})
+
+test('exploreCache is case-insensitive and bounded to 256 entries', async () => {
+  clearSiteJsonCache()
+  const exploreCalls = new Map<string, number>()
+  const articles: Record<string, unknown> = { ...baseArticlesPayload().articles }
+  for (let i = 0; i < 260; i++) {
+    const slug = `cat-${i}`
+    articles[slug] = {
+      meta: {
+        name: `Cat ${i}`,
+        slug,
+        count: 50,
+        codBreakdown: [{ cause: 'Competition', count: 50, percentage: 100 }],
+      },
+    }
+  }
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    if (url === articlesUrl) return jsonResponse({ generatedAt: '2026-04-01', articles })
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 100 }] })
+    }
+    const pt = new URL(url).searchParams.get('productType') ?? ''
+    exploreCalls.set(pt.toLowerCase(), (exploreCalls.get(pt.toLowerCase()) ?? 0) + 1)
+    return jsonResponse({ total: 55 })
+  }
+
+  // Case-insensitive reuse: "SaaS" then "saas" hits the same cached entry.
+  await readCategoryBundle('SaaS', { fetcher, useCache: true })
+  await readCategoryBundle('saas', { fetcher, useCache: true })
+  assert.equal(exploreCalls.get('saas'), 1)
+
+  // Fill beyond 256 unique explore entries to evict oldest ('saas').
+  for (let i = 0; i < 260; i++) {
+    await readCategoryBundle(`Cat ${i}`, { fetcher, useCache: true })
+  }
+  // 'saas' should have been evicted so requesting it triggers a second fetch.
+  await readCategoryBundle('SaaS', { fetcher, useCache: true })
+  assert.equal(exploreCalls.get('saas'), 2)
+})
+
+test('slug input avoids redundant second database-explore call', async () => {
+  clearSiteJsonCache()
+  const exploreQueries: string[] = []
+  const payload = {
+    generatedAt: '2026-04-01T00:00:00Z',
+    articles: {
+      'developer-tools': {
+        meta: {
+          name: 'Developer Tools',
+          slug: 'developer-tools',
+          count: 80,
+          codBreakdown: [{ cause: 'Competition', count: 80, percentage: 100 }],
+        },
+      },
+    },
+  }
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    if (url === articlesUrl) return jsonResponse(payload)
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 80 }] })
+    }
+    if (url.includes('/api/database-explore')) {
+      exploreQueries.push(new URL(url).searchParams.get('productType') ?? '')
+      return jsonResponse({ total: 82 })
+    }
+    throw Error('Unexpected URL: ' + url)
+  }
+
+  const bundle = await readCategoryBundle('developer-tools', { fetcher })
+  assert.deepEqual(exploreQueries, ['Developer Tools'])
+  assert.equal(bundle.liveCount, 82)
+  assert.equal(bundle.freshnessGap, 2)
+  assert.deepEqual(bundle.enrichmentWarnings, [])
+})
+
+test('sanitizes playbook/relatedTypes/avgLifespan and emits empty topCauses and negative freshnessGap warnings', async () => {
+  clearSiteJsonCache()
+  const longItem = 'X'.repeat(300)
+  const longSlug = 's'.repeat(120)
+  const payload = {
+    generatedAt: '2026-04-01T00:00:00Z',
+    articles: {
+      saas: {
+        meta: {
+          name: 'SaaS',
+          slug: 'saas',
+          count: 100,
+          avgLifespan: {},
+          codBreakdown: [{ cause: 'Competition', count: 100, percentage: 100 }],
+        },
+        foundersPlaybook: {
+          redFlags: [longItem],
+          metricsToWatch: ['   '],
+          keyTakeaways: [],
+        },
+        relatedTypes: [
+          { slug: longSlug, reason: '  Valid reason  ' },
+          { slug: 'empty-reason', reason: '   ' },
+          { slug: 'second', reason: 'Kept' },
+        ],
+      },
+      empty: {
+        meta: {
+          name: 'Empty',
+          slug: 'empty',
+          count: 50,
+          avgLifespan: Number.NaN,
+          codBreakdown: [{ cause: 'Competition', count: 50, percentage: 100 }],
+        },
+        foundersPlaybook: {
+          redFlags: ['  '],
+          metricsToWatch: [],
+          keyTakeaways: [123],
+        },
+      },
+    },
+  }
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    if (url === articlesUrl) return jsonResponse(payload)
+    if (url === dbStatsUrl) return jsonResponse({ topCauses: [] })
+    if (url.includes('productType=SaaS')) return jsonResponse({ total: 95 })
+    return jsonResponse({ total: 50 })
+  }
+
+  const saas = await readCategoryBundle('SaaS', { fetcher })
+  assert.equal(saas.stats.averageYears, null)
+  assert.equal(saas.playbook?.redFlags[0].length, 240)
+  assert.deepEqual(saas.relatedTypes, [
+    { slug: 's'.repeat(80), reason: 'Valid reason' },
+    { slug: 'second', reason: 'Kept' },
+  ])
+  assert.ok(saas.enrichmentWarnings.some((w) => /topCauses.*missing or empty/i.test(w)))
+  assert.ok(saas.enrichmentWarnings.some((w) => /lower than snapshot count/i.test(w)))
+
+  const empty = await readCategoryBundle('Empty', { fetcher })
+  assert.equal(empty.stats.averageYears, null)
+  assert.equal(empty.playbook, null)
+})
+
+test('fetchSiteJson cancels body on 3xx/non-2xx, rejects invalid UTF-8, and honors external AbortSignal', async () => {
+  clearSiteJsonCache()
+
+  let cancelled302 = false
+  const redirectRes = new Response(
+    new ReadableStream({
+      cancel() {
+        cancelled302 = true
+      },
+    }),
+    { status: 302, headers: { location: 'https://evil.example/' } },
+  )
+  await assert.rejects(
+    () => fetchSiteJson(articlesUrl, 1000, async () => redirectRes),
+    /redirect rejected: HTTP 302/i,
+  )
+  assert.equal(cancelled302, true)
+
+  let cancelled500 = false
+  const errRes = new Response(
+    new ReadableStream({
+      cancel() {
+        cancelled500 = true
+      },
+    }),
+    { status: 500 },
+  )
+  await assert.rejects(
+    () => fetchSiteJson(articlesUrl, 1000, async () => errRes),
+    /Loot Drop HTTP 500/,
+  )
+  assert.equal(cancelled500, true)
+
+  const invalidUtf8Res = new Response(
+    new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array([0xff, 0xfe]))
+        controller.close()
+      },
+    }),
+    { status: 200 },
+  )
+  await assert.rejects(() => fetchSiteJson(articlesUrl, 1000, async () => invalidUtf8Res))
+
+  const controller = new AbortController()
+  let abortedObserved = false
+  const abortingFetcher: typeof fetch = async (_input, init) =>
+    new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        abortedObserved = true
+        reject(init.signal?.reason ?? Error('aborted'))
+      })
+      setTimeout(() => controller.abort(Error('caller cancelled')), 10)
+    })
+  await assert.rejects(
+    () => fetchSiteJson(articlesUrl, 5000, abortingFetcher, controller.signal),
+    /caller cancelled/i,
+  )
+  assert.equal(abortedObserved, true)
 })
