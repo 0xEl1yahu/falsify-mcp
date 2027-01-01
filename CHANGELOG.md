@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- docs: add approved eval v2 multi-PR execution plan ([`182290a`](https://github.com/0xEl1yahu/falsify-mcp/commit/182290aa25ce9bffb1f076197142aa2c70ec2c01))
 - docs: add telemetry format, DeepEval deferral, and codebase gap audit ([`7486c97`](https://github.com/0xEl1yahu/falsify-mcp/commit/7486c9713e6af3d1371b4787eb8e9bbb0ee3d194))
 - docs: add eval v2 storage, versioning, and ownership layout ([`3b7101b`](https://github.com/0xEl1yahu/falsify-mcp/commit/3b7101b7be6fd0f88663164dfe46d96d01ed829f))
 - docs: add eval v2 design spec and engineering principles ([`14a7693`](https://github.com/0xEl1yahu/falsify-mcp/commit/14a7693bfe6b6c3efb2001bcde7026e64dce6454))
