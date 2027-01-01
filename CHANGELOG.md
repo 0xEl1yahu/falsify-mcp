@@ -3,6 +3,20 @@
 
 Generated deterministically from git history via `npm run changelog`. Changelog-only commits are excluded.
 
+## 2027-01-01
+
+- docs: allow agents to run git merge and gh pr merge after checks pass ([`b00c2f6`](https://github.com/0xEl1yahu/falsify-mcp/commit/b00c2f676a3fb82c2e2d4339d54b5c436b972673))
+- fix(rest): deduplicate concurrent category lookups and harden single-shot responses ([`609e35f`](https://github.com/0xEl1yahu/falsify-mcp/commit/609e35fa5de5927dc500e43ed39d576fd3b1d0b8))
+- test(rest): verify REST and MCP coexistence and document local usage ([`30cc6b7`](https://github.com/0xEl1yahu/falsify-mcp/commit/30cc6b79b643b7e0591dcc7887709b0de98c8b5f))
+- feat(rest): limit local REST attempts and report retry delay ([`dba7419`](https://github.com/0xEl1yahu/falsify-mcp/commit/dba7419a68f29f198c3ca60ee570d665b9491d9a))
+- feat(rest): expose evidence assessments with coverage and score ranges ([`e4a039b`](https://github.com/0xEl1yahu/falsify-mcp/commit/e4a039bd93b76ce405bb7d389191c37117b9643c))
+- feat(rest): expose stateless research plans ([`348abe3`](https://github.com/0xEl1yahu/falsify-mcp/commit/348abe3a92edb984cbc1efc2ec2602df2088b062))
+- feat(rest): share tool validation and bound REST requests ([`0b2f67b`](https://github.com/0xEl1yahu/falsify-mcp/commit/0b2f67b5b1f42c57e1e30ccb7dada6ad57cce8b2))
+- feat(rest): define stable rubric IDs and isolate routing ([`e98d4f4`](https://github.com/0xEl1yahu/falsify-mcp/commit/e98d4f4e3818cb6898a5dd0e312f4312012cccf4))
+- feat(rest): serve local framework over HTTP ([`0ff2a35`](https://github.com/0xEl1yahu/falsify-mcp/commit/0ff2a3587e94c3a69ff4f953c65a938b99fe2b01))
+- feat(rest): implement fixed-window rate limiter and unit tests ([`6d05f8c`](https://github.com/0xEl1yahu/falsify-mcp/commit/6d05f8c1986e10e357f64e8a4fb5c3f2218a1f39))
+- Merge pull request #3 from 0xEl1yahu/chore/repo-cleanup-and-rest-prep ([`dc56207`](https://github.com/0xEl1yahu/falsify-mcp/commit/dc56207ea805d0a8de0dbbae40d74f3103da7766), PR [#3](https://github.com/0xEl1yahu/falsify-mcp/pull/3))
+
 ## 2026-12-31
 
 - fix(ci): handle pull_request synthetic merge commit in changelog check ([`110af73`](https://github.com/0xEl1yahu/falsify-mcp/commit/110af73d8c054d1487c0a13dcfe8ea5d95e50749))

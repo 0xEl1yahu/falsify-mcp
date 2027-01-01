@@ -121,7 +121,18 @@ docs/superpowers/        Design specs and implementation plans
 git config core.hooksPath .githooks
 ```
 
+## Local REST API (v1)
+
+Starting `node server.mjs --http` (default `http://127.0.0.1:8765`, overridden by `PORT`) also exposes three loopback-only JSON endpoints alongside `POST /mcp`. Requests must carry a loopback `Host` header (`127.0.0.1` or `localhost`) and no `Origin` header. POST routes require UTF-8 `application/json` (max `1,000,000` bytes) and apply independent fixed-window local rate limits (`20 / 60s` for plans, `40 / 60s` for assessments).
+
+| Method & Path | Purpose |
+| --- | --- |
+| `GET /v1/framework` | Return the five pre-build rubric entries keyed by stable REST IDs (`market_crowding`, `buyer_pain`, `unit_economics`, `feasibility`, `regulatory`). |
+| `POST /v1/research-plans` | Validate a proposal and return public search queries, prioritized dimensions, and optional Loot Drop guidance. |
+| `POST /v1/assessments` | Score caller-supplied evidence (`0`, `1`, `2`, or `null`) with coverage percentage, possible range, and optional pricing/opportunity points. |
+
+The caller (founder, script, or agent) gathers current web evidence between planning and scoring; there is no saved investigation ID or server-side database. Missing historical shares or partial answers return coverage ranges and `null` weighted scores rather than fabricating data. See the [REST API v1 design spec](docs/superpowers/specs/2026-12-30-falsify-rest-api-design.md) for curl examples and the full error table.
+
 ## Roadmap
 
-- **Local REST API v1 (in progress):** Expose the rubric, stateless research plans, and evidence assessments as plain JSON over loopback HTTP alongside MCP. See the [design spec](docs/superpowers/specs/2026-12-30-falsify-rest-api-design.md) and [implementation plan](docs/superpowers/plans/2026-12-30-falsify-rest-api.md). The `/v1/*` routes are not live yet.
 - **Post-launch diagnostics (`diagnose_operating`):** Future work may evaluate a separate optional `diagnose_operating` MCP tool for post-launch companies with user-supplied internal operating metrics (P&L, unit costs, lost-deal history, and team/runway data).

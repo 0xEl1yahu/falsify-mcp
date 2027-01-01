@@ -226,8 +226,8 @@ The reader requests structured articles, global statistics and the category coun
 
 | Operation | Requests per window | Window in seconds |
 | --- | --- | --- |
-| POST research plans | **____** | **____** |
-| POST assessments | **____** | **____** |
+| POST research plans | 20 | 60 |
+| POST assessments | 40 | 60 |
 
 Choose positive integers after trying the [rate-limit exercise](../plans/2026-12-30-falsify-rate-limit-exercise.md). These blanks are intentional. The test fixture uses a tiny artificial budget. The framework, MCP HTTP and stdio bypass these counters. A local allowance is shared across all callers, irrespective of connection, forwarding headers or category. It controls incoming REST calls. Outbound Loot Drop requests have a separate lifecycle.
 

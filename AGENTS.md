@@ -20,6 +20,7 @@ Falsify (`v0.8`): evidence-first pre-build falsification MCP server (Node 22.18+
 ## Boundaries
 
 - **Always:** use explicit `.ts` extensions on relative imports; keep all `npm test` suites 100% offline via injected readers/fetchers; run verification commands before handing off.
+- **Allowed:** agents may run `git merge` and `gh pr merge` (preferring merge commits unless asked to squash) when requested and after CI/verification checks pass.
 - **Ask first:** before adding dependencies, changing CI/schemas, or opening a pull request.
 - **Never:** hand-edit `CHANGELOG.md` or `PROMPT_CHANGELOG.md`; solve or modify `src/rest/rate-limit.ts` blanks `A`–`G` or `tests/scaffold/*` unless asked; bind HTTP outside `127.0.0.1` or bypass `Host`/`Origin` checks; send proposal names to Loot Drop or echo raw inputs/stack traces in REST errors.
 

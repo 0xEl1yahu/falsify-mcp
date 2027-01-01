@@ -5,6 +5,7 @@ export const origin = 'https://www.loot-drop.io'
 const maxResponse = 4_000_000
 const categoryCacheTtlMs = 15 * 60 * 1000
 const categoryCache = new Map<string, { stats: CategoryStats; expiresAt: number }>()
+const inFlightCategories = new Map<string, Promise<CategoryStats>>()
 
 const decode = (s: string) =>
   s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (m, k) => {
@@ -116,6 +117,7 @@ export function categoryUrl(category: string) {
 
 export function clearCategoryCache() {
   categoryCache.clear()
+  inFlightCategories.clear()
 }
 
 export async function readCategory(
@@ -127,8 +129,21 @@ export async function readCategory(
   if (useCache) {
     const cached = categoryCache.get(url)
     if (cached && cached.expiresAt > Date.now()) return cached.stats
+    const pending = inFlightCategories.get(url)
+    if (pending) return pending
   }
-  const stats = parseStats(htmlText(await (get ?? httpReader())(url)), url)
-  if (useCache) categoryCache.set(url, { stats, expiresAt: Date.now() + categoryCacheTtlMs })
-  return stats
+  const load = (async () => {
+    const stats = parseStats(htmlText(await (get ?? httpReader())(url)), url)
+    if (useCache) categoryCache.set(url, { stats, expiresAt: Date.now() + categoryCacheTtlMs })
+    return stats
+  })()
+  if (useCache) {
+    inFlightCategories.set(url, load)
+    try {
+      return await load
+    } finally {
+      inFlightCategories.delete(url)
+    }
+  }
+  return load
 }
