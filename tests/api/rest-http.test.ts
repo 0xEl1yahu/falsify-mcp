@@ -5,7 +5,6 @@ import { get } from 'node:http'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
-import { prebuildFramework } from '../../src/domain/prebuild-scoring.ts'
 
 // Use the real entry point so the shared access checks run before your route.
 async function startListener(t: TestContext) {
@@ -37,8 +36,14 @@ test('framework uses local guards and returns five dimensions', async (t) => {
   assert.equal(response.status, 200)
   assert.match(response.headers.get('content-type') ?? '', /^application\/json\b/)
   assert.equal(response.headers.get('cache-control'), 'no-store')
-  // Task 2 replaces this temporary label-based assertion with the stable ID contract.
-  assert.deepEqual(await response.json(), prebuildFramework)
+  const body = (await response.json()) as Record<string, unknown>
+  assert.deepEqual(Object.keys(body), [
+    'market_crowding',
+    'buyer_pain',
+    'unit_economics',
+    'feasibility',
+    'regulatory',
+  ])
 
   const wrongMethod = await fetch(url, { method: 'POST' })
   assert.equal(wrongMethod.status, 405)
@@ -49,6 +54,9 @@ test('framework uses local guards and returns five dimensions', async (t) => {
   blocked.resume()
   assert.equal(blocked.statusCode, 403)
   assert.equal((await fetch(origin + '/v1/unknown')).status, 404)
+  assert.equal((await fetch(origin + '/v1/framework/')).status, 404)
+  assert.equal((await fetch(origin + '/v1/framework?x=1')).status, 404)
+  assert.equal((await fetch(origin + '/v2/framework')).status, 404)
 })
 
 test.todo('malformed JSON and invalid fields produce distinct errors')
