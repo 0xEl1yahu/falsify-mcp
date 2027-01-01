@@ -5,8 +5,13 @@ import { createServer, get, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { handleRest, serveJson } from '../../src/rest/rest.ts'
 import { createLimiter } from '../../src/rest/rate-limit.ts'
+import { REST_NEXT_STEP, dimensionIds } from '../../src/rest/contract.ts'
+import type { DimensionId } from '../../src/rest/contract.ts'
+import { PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
 
 // Use the real entry point so the shared access checks run before your route.
 async function startListener(t: TestContext) {
@@ -386,4 +391,142 @@ test('an upstream throttle still allows partial guidance', async (t) => {
   assert.equal(body.status, 'partial')
   assert.equal(body.stats, null)
   assert.ok(body.warnings.length > 0)
+})
+
+test('HTTP MCP and REST coexist', async (t) => {
+  const origin = await startListener(t)
+  const mcpUrl = new URL(origin + '/mcp')
+  const client = new Client({ name: 'rest-coexist-test', version: '0.1.0' })
+  const transport = new StreamableHTTPClientTransport(mcpUrl)
+  t.after(async () => {
+    await client.close().catch(() => {})
+  })
+  await client.connect(transport)
+
+  const listed = await client.listTools()
+  assert.deepEqual(listed.tools.map((tool) => tool.name).sort(), [
+    'research_idea',
+    'score_assessment',
+  ])
+
+  const rubricRes = await fetch(origin + '/v1/framework')
+  assert.equal(rubricRes.status, 200)
+  assert.equal(Object.keys(await rubricRes.json()).length, 5)
+
+  const planRes = await fetch(origin + '/v1/research-plans', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      idea: 'Detect flaky tests in CI before release',
+      kind: 'feature',
+      terms: ['flaky tests', 'CI retries'],
+    }),
+  })
+  assert.equal(planRes.status, 200)
+  const planBody = await planRes.json()
+  assert.equal(planBody.nextStep, REST_NEXT_STEP)
+  assert.equal('method' in planBody, false)
+
+  const mcpPlan = await client.callTool({
+    name: 'research_idea',
+    arguments: {
+      idea: 'Detect flaky tests in CI before release',
+      kind: 'feature',
+      terms: ['flaky tests', 'CI retries'],
+    },
+  })
+  const mcpText = (mcpPlan.content as { type: string; text: string }[])[0].text
+  const mcpPlanBody = JSON.parse(mcpText)
+  assert.ok(typeof mcpPlanBody.method === 'string' && mcpPlanBody.method.length > 0)
+  assert.notEqual(mcpPlanBody.nextStep, REST_NEXT_STEP)
+
+  assert.equal((await fetch(origin + '/mcp', { method: 'GET' })).status, 405)
+  assert.equal(
+    (
+      await fetch(origin + '/mcp', {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain' },
+        body: '{}',
+      })
+    ).status,
+    415,
+  )
+})
+
+test('the same evidence yields the same diagnostic over both protocols', async (t) => {
+  const origin = await startListener(t)
+  const client = new Client({ name: 'rest-parity-test', version: '0.1.0' })
+  const transport = new StreamableHTTPClientTransport(new URL(origin + '/mcp'))
+  t.after(async () => {
+    await client.close().catch(() => {})
+  })
+  await client.connect(transport)
+
+  const categoryEvidence = {
+    url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+    excerpt:
+      '100 failures\nCompetition 40%\nNo Market Need 20%\nUnit Economics 20%\nRan Out of Cash 20%',
+  }
+  const idToLabel = Object.fromEntries(
+    PREBUILD_DIMENSIONS.map((label) => [dimensionIds[label], label]),
+  ) as Record<DimensionId, (typeof PREBUILD_DIMENSIONS)[number]>
+
+  const cases: Record<string, { level: 0 | 1 | 2 | null; evidence: string }>[] = [
+    {
+      market_crowding: { level: 1, evidence: 'Two paid rivals offer similar features.' },
+      buyer_pain: { level: 0, evidence: 'Three teams paid to replace manual triage.' },
+    },
+    {
+      market_crowding: { level: 1, evidence: 'Two paid rivals offer similar features.' },
+      buyer_pain: { level: 0, evidence: 'Three teams paid to replace manual triage.' },
+      unit_economics: { level: 2, evidence: 'Negative gross margin on public pricing.' },
+    },
+  ]
+
+  for (const [idx, restAnswers] of cases.entries()) {
+    const restRes = await fetch(origin + '/v1/assessments', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        category: 'Developer Tools',
+        categoryEvidence,
+        answers: restAnswers,
+      }),
+    })
+    assert.equal(restRes.status, 200)
+    const restBody = await restRes.json()
+
+    const mcpAnswers = Object.fromEntries(
+      Object.entries(restAnswers).map(([id, value]) => [idToLabel[id as DimensionId], value]),
+    )
+    const mcpRes = await client.callTool({
+      name: 'score_assessment',
+      arguments: {
+        category: 'Developer Tools',
+        categoryEvidence,
+        answers: mcpAnswers,
+      },
+    })
+    const mcpBody = JSON.parse((mcpRes.content as { type: string; text: string }[])[0].text)
+
+    assert.equal(restBody.statsSource, mcpBody.statsSource)
+    assert.equal(restBody.risk.unweightedScore, mcpBody.risk.unweightedScore)
+    assert.equal(restBody.risk.weighted.coveragePercent, mcpBody.risk.weighted.coveragePercent)
+    assert.deepEqual(restBody.risk.weighted.possibleRange, mcpBody.risk.weighted.possibleRange)
+    assert.equal(restBody.risk.weighted.score, mcpBody.risk.weighted.score)
+    assert.deepEqual(
+      restBody.risk.vector.map((v: { level: unknown; evidence: string }) => ({
+        level: v.level,
+        evidence: v.evidence,
+      })),
+      mcpBody.risk.vector.map((v: { level: unknown; evidence: string }) => ({
+        level: v.level,
+        evidence: v.evidence,
+      })),
+    )
+    if (idx === 1) {
+      assert.equal(restBody.risk.weighted.score, 50)
+      assert.equal(mcpBody.risk.weighted.score, 50)
+    }
+  }
 })
