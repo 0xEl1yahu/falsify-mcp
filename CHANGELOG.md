@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- docs: simplify Phase 2 plan to 3-PR baseline-first execution ([`6d3c9ed`](https://github.com/0xEl1yahu/falsify-mcp/commit/6d3c9ed867304465734e6a050f77e86a039450db))
 - docs: add Phase 2 eval plan, RTM, and traceability/governance principles ([`5a030f5`](https://github.com/0xEl1yahu/falsify-mcp/commit/5a030f56334b6f0639f3bd45cb7c1e75fd576428))
 - Merge pull request #15 from 0xEl1yahu/feat/eval-v2-runners ([`901481d`](https://github.com/0xEl1yahu/falsify-mcp/commit/901481dcb50f9ea3ed8f7cf021041bcaf418f6e0), PR [#15](https://github.com/0xEl1yahu/falsify-mcp/pull/15))
 - fix(eval): guard writeRunDir symlinks, filter search URLs/dates, tighten alias split ([`fe54020`](https://github.com/0xEl1yahu/falsify-mcp/commit/fe540201bce41a233ba37ffc5586859dda06feb2))
