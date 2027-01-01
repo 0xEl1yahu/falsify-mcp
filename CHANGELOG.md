@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- feat(eval): add deterministic eval v2 scorers and manifest verifier ([`2de4e33`](https://github.com/0xEl1yahu/falsify-mcp/commit/2de4e330c2f80d5defcce753241454061bbb8f86))
 - Merge pull request #8 from 0xEl1yahu/feat/eval-v2-rubrics-schema ([`77fafde`](https://github.com/0xEl1yahu/falsify-mcp/commit/77fafde05d14038c214cbe8ad2aa7d2998865cd1), PR [#8](https://github.com/0xEl1yahu/falsify-mcp/pull/8))
 - chore(changelog): merge main into feat/eval-v2-rubrics-schema ([`c1589a0`](https://github.com/0xEl1yahu/falsify-mcp/commit/c1589a0bdf819d01247921996a0a4da219a03e1c))
 - fix(eval): preserve Unicode combining marks in entity normalization and harden URL checks ([`b471761`](https://github.com/0xEl1yahu/falsify-mcp/commit/b47176183e9529cd7de0db68fae74641d767b4a6))
