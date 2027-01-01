@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { get } from 'node:http'
+import { createServer, get, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
+import { serveJson } from '../../src/rest/rest.ts'
 
 // Use the real entry point so the shared access checks run before your route.
 async function startListener(t: TestContext) {
@@ -59,7 +60,140 @@ test('framework uses local guards and returns five dimensions', async (t) => {
   assert.equal((await fetch(origin + '/v2/framework')).status, 404)
 })
 
-test.todo('malformed JSON and invalid fields produce distinct errors')
-test.todo('unexpected handler errors return a safe response once')
+test('JSON boundary counts bytes', async (t) => {
+  const server = createServer((req, res) => {
+    void serveJson(req, res, async (body) => ({ ok: true, size: JSON.stringify(body).length }))
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+  const url = `http://127.0.0.1:${addr.port}/echo`
+
+  const prefix = '{"s":"'
+  const suffix = '"}'
+  const exact = prefix + 'a'.repeat(1_000_000 - prefix.length - suffix.length) + suffix
+  assert.equal(Buffer.byteLength(exact, 'utf8'), 1_000_000)
+  const okRes = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: exact,
+  })
+  assert.equal(okRes.status, 200)
+
+  // Multibyte UTF-8 text: fewer than 1,000,000 JS characters but 1,000,001 UTF-8 bytes.
+  const emoji = 'é' // 2 UTF-8 bytes, 1 UTF-16 code unit
+  const padLen = 1_000_001 - prefix.length - suffix.length - 2
+  const overBytes = Buffer.from(prefix + emoji + 'a'.repeat(padLen) + suffix, 'utf8')
+  assert.equal(overBytes.length, 1_000_001)
+  const overRes = await new Promise<{ status: number; body: string }>((resolve, reject) => {
+    const req = httpRequest(
+      url,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'transfer-encoding': 'chunked',
+        },
+      },
+      (res) => {
+        const parts: Buffer[] = []
+        res.on('data', (c) => parts.push(Buffer.from(c)))
+        res.on('end', () =>
+          resolve({ status: res.statusCode ?? 0, body: Buffer.concat(parts).toString('utf8') }),
+        )
+      },
+    )
+    req.on('error', reject)
+    const half = Math.floor(overBytes.length / 2)
+    req.write(overBytes.subarray(0, half))
+    req.end(overBytes.subarray(half))
+  })
+  assert.equal(overRes.status, 413)
+  assert.equal(JSON.parse(overRes.body).error.code, 'body_too_large')
+})
+
+test('JSON failures stay local to a request', async (t) => {
+  const sentinel = 'SECRET_SENTINEL_EXCEPTION_999'
+  let shouldThrow = false
+  const server = createServer((req, res) => {
+    void serveJson(req, res, async (body) => {
+      if (shouldThrow) throw new Error(sentinel)
+      return body
+    })
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+  const url = `http://127.0.0.1:${addr.port}/echo`
+
+  // 415 for wrong media type / jsonp / gzip
+  const badHeaders: Record<string, string>[] = [
+    { 'content-type': 'text/plain' },
+    { 'content-type': 'application/jsonp' },
+    { 'content-type': 'application/json', 'content-encoding': 'gzip' },
+  ]
+  for (const headers of badHeaders) {
+    const res = await fetch(url, { method: 'POST', headers, body: '{}' })
+    assert.equal(res.status, 415)
+    assert.equal((await res.json()).error.code, 'unsupported_media_type')
+  }
+
+  // 400 for empty, malformed, and invalid UTF-8 JSON
+  for (const body of ['', '{broken', Buffer.from([0xff, 0xfe])]) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    })
+    assert.equal(res.status, 400)
+    assert.equal((await res.json()).error.code, 'invalid_json')
+  }
+
+  // 200 for JSON with charset=utf-8
+  const charsetRes = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json; charset=utf-8' },
+    body: '{"ok":true}',
+  })
+  assert.equal(charsetRes.status, 200)
+  assert.deepEqual(await charsetRes.json(), { ok: true })
+
+  // 500 without leaking raw exception message
+  shouldThrow = true
+  const errRes = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{"ok":true}',
+  })
+  assert.equal(errRes.status, 500)
+  const errText = await errRes.text()
+  assert.equal(errText.includes(sentinel), false)
+  assert.equal(JSON.parse(errText).error.code, 'internal_error')
+  shouldThrow = false
+
+  // Aborted partial upload leaves server healthy for subsequent requests
+  await new Promise<void>((resolve) => {
+    const req = httpRequest(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+    })
+    req.on('error', () => resolve())
+    req.write('{"partial":')
+    setTimeout(() => {
+      req.destroy()
+      resolve()
+    }, 20)
+  })
+  const afterAbort = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{"recovered":true}',
+  })
+  assert.equal(afterAbort.status, 200)
+  assert.deepEqual(await afterAbort.json(), { recovered: true })
+})
+
 test.todo('exhaustion returns 429 and Retry-After before body parsing')
 test.todo('an upstream throttle still allows partial guidance')

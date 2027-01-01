@@ -1,27 +1,133 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { restFramework } from './contract.ts'
+import { InputError, restFramework } from './contract.ts'
 
-export function sendJson(res: ServerResponse, status: number, value: unknown): void {
+const MAX_BODY_BYTES = 1_000_000
+const utf8 = new TextDecoder('utf-8', { fatal: true })
+
+export function sendJson(
+  res: ServerResponse,
+  status: number,
+  value: unknown,
+  headers: Record<string, string> = {},
+): void {
   if (res.headersSent || res.destroyed || !res.writable) return
   res.writeHead(status, {
     'content-type': 'application/json',
     'cache-control': 'no-store',
+    ...headers,
   })
   res.end(JSON.stringify(value))
 }
 
 function sendMethodNotAllowed(res: ServerResponse, allow: string): void {
-  if (res.headersSent || res.destroyed || !res.writable) return
-  res.writeHead(405, {
-    'content-type': 'application/json',
-    'cache-control': 'no-store',
-    allow,
-  })
-  res.end(
-    JSON.stringify({
-      error: { code: 'method_not_allowed', message: `Use ${allow} for this route.` },
-    }),
+  sendJson(
+    res,
+    405,
+    { error: { code: 'method_not_allowed', message: `Use ${allow} for this route.` } },
+    { allow },
   )
+}
+
+function isSupportedJsonContentType(header: string | undefined): boolean {
+  if (!header) return false
+  const [rawType, ...params] = header.split(';')
+  if (rawType.trim().toLowerCase() !== 'application/json') return false
+  for (const param of params) {
+    const [key, rawValue] = param.split('=')
+    if (!key) continue
+    if (key.trim().toLowerCase() === 'charset') {
+      const value = (rawValue ?? '').trim().replace(/^"|"$/g, '').toLowerCase()
+      if (value !== 'utf-8') return false
+    }
+  }
+  return true
+}
+
+function isIdentityEncoding(header: string | undefined): boolean {
+  if (!header) return true
+  return header.trim().toLowerCase() === 'identity'
+}
+
+export async function serveJson(
+  req: IncomingMessage,
+  res: ServerResponse,
+  run: (body: unknown) => Promise<unknown>,
+): Promise<void> {
+  if (
+    !isSupportedJsonContentType(req.headers['content-type']) ||
+    !isIdentityEncoding(req.headers['content-encoding'])
+  ) {
+    req.resume()
+    sendJson(res, 415, {
+      error: {
+        code: 'unsupported_media_type',
+        message: 'Use UTF-8 application/json without content encoding.',
+      },
+    })
+    return
+  }
+
+  let body: unknown
+  try {
+    const chunks: Buffer[] = []
+    let size = 0
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+      size += buf.length
+      if (size > MAX_BODY_BYTES) {
+        req.resume()
+        sendJson(
+          res,
+          413,
+          {
+            error: {
+              code: 'body_too_large',
+              message: `Request body must not exceed ${MAX_BODY_BYTES} bytes.`,
+            },
+          },
+          { connection: 'close' },
+        )
+        return
+      }
+      chunks.push(buf)
+    }
+    if (res.destroyed || !res.writable) return
+    if (size === 0) {
+      sendJson(res, 400, {
+        error: { code: 'invalid_json', message: 'Request body must be valid JSON.' },
+      })
+      return
+    }
+    const text = utf8.decode(Buffer.concat(chunks))
+    body = JSON.parse(text)
+  } catch {
+    sendJson(res, 400, {
+      error: { code: 'invalid_json', message: 'Request body must be valid UTF-8 JSON.' },
+    })
+    return
+  }
+
+  try {
+    const result = await run(body)
+    sendJson(res, 200, result)
+  } catch (err) {
+    if (err instanceof InputError) {
+      sendJson(res, 422, {
+        error: {
+          code: 'invalid_input',
+          message: err.message,
+          issues: err.issues,
+        },
+      })
+      return
+    }
+    sendJson(res, 500, {
+      error: {
+        code: 'internal_error',
+        message: 'An unexpected error occurred.',
+      },
+    })
+  }
 }
 
 export async function handleRest(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
