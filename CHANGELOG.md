@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- docs: add MCP architecture/signals and eval suite guides ([`4acc1db`](https://github.com/0xEl1yahu/falsify-mcp/commit/4acc1db72985405fad8f2daff77ebcc2048fa07f))
 - docs: add local chat study and loot-drop signals inventory ([`ebb8429`](https://github.com/0xEl1yahu/falsify-mcp/commit/ebb84295e77571564a78ad4269131773d4ca2eab))
 - Merge pull request #4 from 0xEl1yahu/feature/rest-api-v1 ([`c3f87fb`](https://github.com/0xEl1yahu/falsify-mcp/commit/c3f87fb467442a4b5ff31596668e1027e8087a51), PR [#4](https://github.com/0xEl1yahu/falsify-mcp/pull/4))
 - docs: allow agents to run git merge and gh pr merge after checks pass ([`b00c2f6`](https://github.com/0xEl1yahu/falsify-mcp/commit/b00c2f676a3fb82c2e2d4339d54b5c436b972673))
