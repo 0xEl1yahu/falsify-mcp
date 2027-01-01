@@ -86,6 +86,8 @@ function makeValidRunMetadata(overrides: Partial<RunMetadata> = {}): RunMetadata
       changelog_ref: 'CHANGELOG.md#v0.8.0',
     },
     corpus_sha256: 'a'.repeat(64),
+    evidence_snapshot_sha256: 'b'.repeat(64),
+    lootdrop_snapshot_sha256: null,
     ran_at: '2027-01-01T00:00:00Z',
     ...overrides,
   }
@@ -593,6 +595,37 @@ test('RunMetadataSchema validates provenance fields strictly', () => {
     RunMetadataSchema.safeParse(makeValidRunMetadata({ mode: 'offline' as never })).success,
     false,
   )
+  // Backtest requires non-null evidence_snapshot_sha256; live-search allows null.
+  assert.equal(
+    RunMetadataSchema.safeParse(
+      makeValidRunMetadata({ mode: 'backtest', evidence_snapshot_sha256: null }),
+    ).success,
+    false,
+  )
+  assert.equal(
+    RunMetadataSchema.safeParse(
+      makeValidRunMetadata({ mode: 'backtest', evidence_snapshot_sha256: undefined }),
+    ).success,
+    false,
+  )
+  assert.equal(
+    RunMetadataSchema.safeParse(
+      makeValidRunMetadata({ mode: 'live-search', evidence_snapshot_sha256: null }),
+    ).success,
+    true,
+  )
+  assert.equal(
+    RunMetadataSchema.safeParse(
+      makeValidRunMetadata({ mode: 'backtest', lootdrop_snapshot_sha256: 'c'.repeat(64) }),
+    ).success,
+    true,
+  )
+  assert.equal(
+    RunMetadataSchema.safeParse(
+      makeValidRunMetadata({ mode: 'backtest', lootdrop_snapshot_sha256: 'not-hex' }),
+    ).success,
+    false,
+  )
   assert.equal(
     RunMetadataSchema.safeParse(makeValidRunMetadata({ corpus_sha256: 'abc123' })).success,
     false,
@@ -654,6 +687,14 @@ test('ManifestSchema validates dataset manifests strictly', () => {
         controls: { path: 'controls.jsonl', sha256: '3'.repeat(64), count: -1 },
       },
     }).success,
+    false,
+  )
+  assert.equal(
+    ManifestSchema.safeParse({ ...manifest, evidence_snapshot_sha256: '4'.repeat(64) }).success,
+    true,
+  )
+  assert.equal(
+    ManifestSchema.safeParse({ ...manifest, evidence_snapshot_sha256: 'bad' }).success,
     false,
   )
   assert.equal(ManifestSchema.safeParse({ ...manifest, extra: true }).success, false)
@@ -733,5 +774,28 @@ test('CLI validates dataset directory and manifest hashes', () => {
     const symlinkOk = spawnSync(process.execPath, [symlinkPath, dir], { encoding: 'utf8' })
     assert.equal(symlinkOk.status, 0)
     assert.match(symlinkOk.stdout, /OK: dev=1, held_out=1, controls=1 \(manifest verified\)/)
+
+    // CLI must reject unhashed or tampered evidence/ directory
+    const evidenceDir = join(dir, 'evidence')
+    execFileSync('mkdir', ['-p', evidenceDir])
+    writeFileSync(join(evidenceDir, 'D1.txt'), 'frozen')
+    const unhashedEv = spawnSync(process.execPath, ['eval/schema/validate.ts', dir], {
+      encoding: 'utf8',
+    })
+    assert.equal(unhashedEv.status, 1)
+    assert.match(unhashedEv.stderr, /lacks evidence_snapshot_sha256/)
+    const validWithEv: Manifest = {
+      ...validManifest,
+      evidence_snapshot_sha256: sha256(`D1.txt:${sha256('frozen')}`),
+    }
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(validWithEv, null, 2))
+    const evOk = spawnSync(process.execPath, ['eval/schema/validate.ts', dir], { encoding: 'utf8' })
+    assert.equal(evOk.status, 0)
+    writeFileSync(join(evidenceDir, 'D1.txt'), 'tampered')
+    const evBad = spawnSync(process.execPath, ['eval/schema/validate.ts', dir], {
+      encoding: 'utf8',
+    })
+    assert.equal(evBad.status, 1)
+    assert.match(evBad.stderr, /evidence_snapshot_sha256 mismatch/)
   })
 })

@@ -1,5 +1,6 @@
 export { EXPERIMENT_MATRIX } from './types.ts'
 export type {
+  BlindedCase,
   BlindedEvalCase,
   ExperimentCaseOutput,
   ExperimentCaseScore,
@@ -25,9 +26,11 @@ export {
   buildRunMetadata,
   lookupGitProvenance,
   readPackageVersion,
+  verifyChangelogRef,
   verifyCorpusIntegrity,
+  verifyCorpusIntegrityDetails,
 } from './provenance.ts'
-export type { BuildRunMetadataInput } from './provenance.ts'
+export type { BuildRunMetadataInput, VerifiedCorpusIntegrity } from './provenance.ts'
 
 export { renderExperimentSummary, runExperiment, writeRunDir } from './run-experiment.ts'
 export { compareBaseline } from './compare-baseline.ts'

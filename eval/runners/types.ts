@@ -1,12 +1,16 @@
 import type {
   CauseLabel,
-  EvalCase,
   RunMetadata,
   RunMode,
   Split,
   SupportingSource,
 } from '../schema/validate.ts'
-import type { LabelMetrics, PredictedAttribution, TemporalLeakageResult } from '../scorers/index.ts'
+import type {
+  CitationValidityBreakdown,
+  LabelMetrics,
+  PredictedAttribution,
+  TemporalLeakageResult,
+} from '../scorers/index.ts'
 import type {
   CategoryBundle,
   CategoryBundleReader,
@@ -87,18 +91,19 @@ export interface SearchResult {
   reveals_outcome?: boolean
 }
 
-export interface BlindedEvalCase {
-  id: string
+export interface BlindedCase {
+  case_ref: string
   category: string
   idea_blinded: string
-  assessment_cutoff: string | null
-  externally_observable_signals: string[]
-  supporting_sources: SupportingSource[]
-  split: Split
+  assessment_cutoff?: string | null
+  supporting_sources?: SupportingSource[]
 }
 
+/** @deprecated Use BlindedCase with opaque case_ref and zero answer-key fields. */
+export type BlindedEvalCase = BlindedCase
+
 export interface HostInput {
-  evalCase: EvalCase | BlindedEvalCase
+  evalCase: BlindedCase
   experiment: ExperimentConfig
   mode: RunMode
   queries: string[]
@@ -114,10 +119,14 @@ export interface HostResponse {
   answers?: PrebuildAnswers
   abstained?: boolean
   rationale?: string
+  latencyMs?: number
+  inputTokens?: number
+  outputTokens?: number
+  costUsd?: number
 }
 
 export type SearchProvider = (params: {
-  evalCase: EvalCase | BlindedEvalCase
+  evalCase: BlindedCase
   queries: string[]
   allowedSources: SupportingSource[]
   mode: RunMode
@@ -138,6 +147,7 @@ export interface ExperimentCaseScore {
 
 export interface ExperimentCaseOutput {
   caseId: string
+  caseRef: string
   legacyId: string | null
   category: string
   split: Split
@@ -145,21 +155,29 @@ export interface ExperimentCaseOutput {
   queries: string[]
   allowedSourceIds: string[]
   lootDropCalled: boolean
+  lootDropExcludedReason: string | null
   statsSource: string | null
   searchResultCount: number
   comparableCompanies: string[]
   predictedCauses: PredictedAttribution[]
   citedSourceIds: string[]
   abstained: boolean
+  latencyMs: number | null
+  inputTokens: number | null
+  outputTokens: number | null
+  costUsd: number | null
   retrieval: {
     precisionAtK: number | null
     recallAtK: number | null
     ndcgAtK: number | null
     hits: number
     relevantCount: number
+    selfMatchCount: number
   }
   unsupportedAttributionRate: number | null
   citationValidity: number | null
+  citationBreakdown: CitationValidityBreakdown
+  entityNameLeak: boolean
   temporalLeakage: TemporalLeakageResult
   score: ExperimentCaseScore
   warnings: string[]
@@ -170,6 +188,7 @@ export interface ExperimentRunMetrics {
   caseCount: number
   abstainedCount: number
   lootDropCallCount: number
+  lootDropExcludedCount: number
   scoredCaseCount: number
   meanRiskScore: number | null
   retrieval: {
@@ -177,6 +196,7 @@ export interface ExperimentRunMetrics {
     meanPrecisionAtK: number | null
     meanRecallAtK: number | null
     meanNdcgAtK: number | null
+    selfMatchLeakCount: number
   }
   attribution: {
     macroF1: number | null
@@ -188,10 +208,24 @@ export interface ExperimentRunMetrics {
   temporal: {
     citationValidityEvaluatedCount: number
     meanCitationValidity: number | null
+    citationFailures: {
+      broken_url: number
+      unmatched_source: number
+      temporal_leak: number
+      outcome_leak: number
+    }
     leakageCaseCount: number
     postCutoffLeakCount: number
     outcomeRevealingLeakCount: number
     unknownCitationLeakCount: number
+    entityNameLeakCount: number
+  }
+  operational: {
+    totalLatencyMs: number | null
+    meanLatencyMs: number | null
+    totalInputTokens: number | null
+    totalOutputTokens: number | null
+    totalCostUsd: number | null
   }
   warningsCount: number
 }
@@ -203,6 +237,11 @@ export interface ExperimentRunOptions {
   split: Split
   datasetDir: string
   expectedCorpusSha256?: string
+  expectedEvidenceSnapshotSha256?: string
+  lootDropSnapshotDate?: string
+  lootDropSnapshotSha256?: string
+  confirmHeldOutMilestone?: boolean
+  verifyChangelogRefs?: boolean
   model: ModelPin
   promptPath?: string
   promptCommit?: string

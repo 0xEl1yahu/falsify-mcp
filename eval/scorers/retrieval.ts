@@ -5,6 +5,8 @@ export interface RetrievalCaseScore {
   predictedCount: number
   relevantCount: number
   hits: number
+  selfMatchCount: number
+  selfMatchLeak: boolean
   precisionAtK: number | null
   recallAtK: number | null
   ndcgAtK: number | null
@@ -136,20 +138,66 @@ export function scoreRetrievalCase(
   relevant: string[],
   relevanceByEntity?: Record<string, number>,
   k = 5,
+  targetCompany?: string,
 ): RetrievalCaseScore {
   assertValidK(k)
-  const normalizedPredicted = deduplicateNormalized(predicted)
-  const topK = normalizedPredicted.slice(0, k)
-  const normalizedRelevant = deduplicateNormalized(relevant)
+  const normalizedTarget = targetCompany ? normalizeEntityName(targetCompany) : ''
+  const rawUniquePredicted = deduplicateNormalized(predicted)
+  // Slice top-k BEFORE checking self-matches so a self-match consumes its slot
+  // (scoring 0) rather than promoting rank k+1 into the top-k window.
+  const rawTopK = rawUniquePredicted.slice(0, k)
+  let selfMatchCount = 0
+  for (const entity of rawUniquePredicted) {
+    if (normalizedTarget && entity === normalizedTarget) {
+      selfMatchCount += 1
+    }
+  }
+  const normalizedPredicted = rawUniquePredicted.filter(
+    (entity) => !normalizedTarget || entity !== normalizedTarget,
+  )
+  const topKWithoutSelf = rawTopK.filter(
+    (entity) => !normalizedTarget || entity !== normalizedTarget,
+  )
+  const normalizedRelevant = deduplicateNormalized(relevant).filter(
+    (entity) => !normalizedTarget || entity !== normalizedTarget,
+  )
   const relevantSet = new Set(normalizedRelevant)
-  const hits = countHits(topK, relevantSet)
+  const hits = countHits(topKWithoutSelf, relevantSet)
 
   const binaryPrecision = relevantSet.size === 0 ? null : hits / k
   const binaryRecall = relevantSet.size === 0 ? null : hits / relevantSet.size
 
-  const effectiveRelevance: Record<string, number> =
+  const baseRelevance: Record<string, number> =
     relevanceByEntity ?? Object.fromEntries(normalizedRelevant.map((entity) => [entity, 1]))
-  const ndcg = ndcgAtK(predicted, effectiveRelevance, k)
+  const effectiveRelevance: Record<string, number> = {}
+  for (const [entity, grade] of Object.entries(baseRelevance)) {
+    const key = normalizeEntityName(entity)
+    if (normalizedTarget && key === normalizedTarget) continue
+    effectiveRelevance[entity] = grade
+  }
+
+  // Compute nDCG over rawTopK positions so a self-match at rank 1 scores 0 gain
+  // without shifting rank 2 upward to rank 1.
+  const relevanceMap = normalizeRelevanceMap(effectiveRelevance)
+  const idealGrades = [...relevanceMap.values()]
+    .filter((grade) => grade > 0)
+    .sort((a, b) => b - a)
+    .slice(0, k)
+  let idcg = 0
+  for (let i = 0; i < idealGrades.length; i += 1) {
+    idcg += dcgGain(idealGrades[i], i)
+  }
+  let ndcg: number | null = null
+  if (idcg > 0) {
+    let dcg = 0
+    for (let i = 0; i < rawTopK.length; i += 1) {
+      const entity = rawTopK[i]
+      if (normalizedTarget && entity === normalizedTarget) continue
+      const grade = relevanceMap.get(entity) ?? 0
+      dcg += dcgGain(grade, i)
+    }
+    ndcg = dcg / idcg
+  }
 
   if (relevanceByEntity === undefined) {
     return {
@@ -157,6 +205,8 @@ export function scoreRetrievalCase(
       predictedCount: normalizedPredicted.length,
       relevantCount: relevantSet.size,
       hits,
+      selfMatchCount,
+      selfMatchLeak: selfMatchCount > 0,
       precisionAtK: binaryPrecision,
       recallAtK: binaryRecall,
       ndcgAtK: ndcg,
@@ -167,18 +217,19 @@ export function scoreRetrievalCase(
     }
   }
 
-  const relevanceMap = normalizeRelevanceMap(relevanceByEntity)
   const strictRelevantSet = new Set<string>()
   for (const [entity, grade] of relevanceMap.entries()) {
     if (grade >= 2) strictRelevantSet.add(entity)
   }
-  const strictHits = countHits(topK, strictRelevantSet)
+  const strictHits = countHits(topKWithoutSelf, strictRelevantSet)
 
   return {
     k,
     predictedCount: normalizedPredicted.length,
     relevantCount: relevantSet.size,
     hits,
+    selfMatchCount,
+    selfMatchLeak: selfMatchCount > 0,
     precisionAtK: binaryPrecision,
     recallAtK: binaryRecall,
     ndcgAtK: ndcg,

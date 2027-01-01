@@ -9,11 +9,11 @@ import type {
   PrebuildAnswers,
   PrebuildDimension,
 } from '../../src/domain/types.ts'
-import { validateJsonlFile } from '../schema/validate.ts'
+import { isValidCalendarDate, normalizeEntityName, validateJsonlFile } from '../schema/validate.ts'
 import type { EvalCase, Split, SupportingSource } from '../schema/validate.ts'
 import {
   checkTemporalLeakage,
-  citationValidity,
+  citationValidityBreakdown,
   filterBacktestSources,
   macroF1,
   scoreRetrievalCase,
@@ -22,7 +22,7 @@ import {
 import { assertValidRunId, buildRunMetadata } from './provenance.ts'
 import { EXPERIMENT_MATRIX } from './types.ts'
 import type {
-  BlindedEvalCase,
+  BlindedCase,
   ExperimentCaseOutput,
   ExperimentCaseScore,
   ExperimentRunMetrics,
@@ -44,19 +44,118 @@ function isValidRiskLevel(value: unknown): value is 0 | 1 | 2 {
   return value === 0 || value === 1 || value === 2
 }
 
-function createBlindedBacktestCase(
+function formatOpaqueCaseRef(index: number): string {
+  return `case_${String(index + 1).padStart(3, '0')}`
+}
+
+function createBlindedCase(
   evalCase: EvalCase,
+  caseRef: string,
+  mode: 'backtest' | 'live-search',
   allowedSources: SupportingSource[],
-): BlindedEvalCase {
+): BlindedCase {
+  if (mode === 'backtest') {
+    return {
+      case_ref: caseRef,
+      category: evalCase.category,
+      idea_blinded: evalCase.idea_blinded,
+      assessment_cutoff: evalCase.assessment_cutoff,
+      supporting_sources: allowedSources.map((source) => ({ ...source })),
+    }
+  }
   return {
-    id: evalCase.id,
+    case_ref: caseRef,
     category: evalCase.category,
     idea_blinded: evalCase.idea_blinded,
-    assessment_cutoff: evalCase.assessment_cutoff,
-    externally_observable_signals: evalCase.externally_observable_signals.slice(),
-    supporting_sources: allowedSources.map((source) => ({ ...source })),
-    split: evalCase.split,
   }
+}
+
+function matchesRawId(text: string, id: string | undefined): boolean {
+  if (!id) return false
+  const trimmed = id.trim()
+  if (trimmed.length < 2) return false
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(text)
+}
+
+function textMentionsTarget(text: string, evalCase: EvalCase): boolean {
+  if (!text) return false
+  const normalizedTarget = normalizeEntityName(evalCase.company)
+  if (normalizedTarget.length >= 2) {
+    const normalizedText = normalizeEntityName(text)
+    if (
+      normalizedText === normalizedTarget ||
+      ` ${normalizedText} `.includes(` ${normalizedTarget} `)
+    ) {
+      return true
+    }
+  }
+  if (matchesRawId(text, evalCase.id) || matchesRawId(text, evalCase.legacy_id)) {
+    return true
+  }
+  return false
+}
+
+function sanitizeLootDropBundleForBacktest(
+  data: CategoryBundle | CategoryStats,
+  cutoff: string,
+  explicitSnapshotDate?: string,
+  explicitSnapshotSha256?: string,
+): { data: CategoryBundle | CategoryStats | null; excludedReason: string | null } {
+  if (!explicitSnapshotSha256) {
+    return {
+      data: null,
+      excludedReason:
+        'Missing verified lootDropSnapshotSha256 required for backtest Loot Drop inclusion.',
+    }
+  }
+  if (isCategoryBundle(data)) {
+    if (!data.staticSnapshotDate || !isValidCalendarDate(data.staticSnapshotDate)) {
+      return {
+        data: null,
+        excludedReason:
+          'Missing or invalid Loot Drop staticSnapshotDate for backtest cutoff check.',
+      }
+    }
+    if (
+      explicitSnapshotDate !== undefined &&
+      (!isValidCalendarDate(explicitSnapshotDate) ||
+        explicitSnapshotDate !== data.staticSnapshotDate)
+    ) {
+      return {
+        data: null,
+        excludedReason: `Loot Drop staticSnapshotDate (${data.staticSnapshotDate}) does not match explicit lootDropSnapshotDate (${explicitSnapshotDate}).`,
+      }
+    }
+    if (data.staticSnapshotDate > cutoff) {
+      return {
+        data: null,
+        excludedReason: `Loot Drop snapshot date (${data.staticSnapshotDate}) is after assessment_cutoff (${cutoff}).`,
+      }
+    }
+    return {
+      data: {
+        ...data,
+        liveCount: null,
+        freshnessGap: null,
+      },
+      excludedReason: null,
+    }
+  }
+  if (!explicitSnapshotDate || !isValidCalendarDate(explicitSnapshotDate)) {
+    return {
+      data: null,
+      excludedReason:
+        'Direct CategoryStats lack verified pre-cutoff lootDropSnapshotDate for backtest mode.',
+    }
+  }
+  if (explicitSnapshotDate > cutoff) {
+    return {
+      data: null,
+      excludedReason: `Loot Drop snapshot date (${explicitSnapshotDate}) is after assessment_cutoff (${cutoff}).`,
+    }
+  }
+  return { data, excludedReason: null }
 }
 
 function normalizeSourceUrl(raw: string): string {
@@ -234,6 +333,17 @@ function deriveQueries(
   }
 }
 
+function sumOrNull(values: Array<number | null>): number | null {
+  let sum = 0
+  let count = 0
+  for (const v of values) {
+    if (v === null || !Number.isFinite(v)) continue
+    sum += v
+    count += 1
+  }
+  return count === 0 ? null : round4(sum)
+}
+
 function aggregateMetrics(
   results: ExperimentCaseOutput[],
   evalCasesById: Map<string, EvalCase>,
@@ -245,32 +355,52 @@ function aggregateMetrics(
   const unsupported = meanOrNull(results.map((r) => r.unsupportedAttributionRate))
   const citation = meanOrNull(results.map((r) => r.citationValidity))
   const riskScores = meanOrNull(results.map((r) => r.score.riskScore))
+  const latency = meanOrNull(results.map((r) => r.latencyMs))
 
-  const attributionCases = results.map((r) => {
-    const evalCase = evalCasesById.get(r.caseId)
-    return {
-      gold: (evalCase?.causes ?? []).map((c) => c.label),
-      predicted: r.predictedCauses.map((p) => p.label),
-    }
-  })
+  const attributionCases = results
+    .filter((r) => {
+      const outcome = evalCasesById.get(r.caseId)?.outcome
+      return outcome === 'dissolved' || outcome === 'shutdown'
+    })
+    .map((r) => {
+      const evalCase = evalCasesById.get(r.caseId)
+      return {
+        gold: (evalCase?.causes ?? []).map((c) => c.label),
+        predicted: r.predictedCauses.map((p) => p.label),
+      }
+    })
   const f1Result = macroF1(attributionCases)
 
   let leakageCaseCount = 0
   let postCutoffLeakCount = 0
   let outcomeRevealingLeakCount = 0
   let unknownCitationLeakCount = 0
+  let selfMatchLeakCount = 0
+  let entityNameLeakCount = 0
+  let brokenUrlCount = 0
+  let unmatchedSourceCount = 0
+  let temporalLeakFailCount = 0
+  let outcomeLeakFailCount = 0
   let warningsCount = 0
   let abstainedCount = 0
   let lootDropCallCount = 0
+  let lootDropExcludedCount = 0
 
   for (const r of results) {
     if (r.temporalLeakage.leaked) leakageCaseCount += 1
     postCutoffLeakCount += r.temporalLeakage.postCutoffIds.length
     outcomeRevealingLeakCount += r.temporalLeakage.outcomeRevealingIds.length
     unknownCitationLeakCount += r.temporalLeakage.unknownIds.length
+    selfMatchLeakCount += r.retrieval.selfMatchCount
+    if (r.entityNameLeak) entityNameLeakCount += 1
+    brokenUrlCount += r.citationBreakdown.broken_url
+    unmatchedSourceCount += r.citationBreakdown.unmatched_source
+    temporalLeakFailCount += r.citationBreakdown.temporal_leak
+    outcomeLeakFailCount += r.citationBreakdown.outcome_leak
     warningsCount += r.warnings.length
     if (r.abstained) abstainedCount += 1
     if (r.lootDropCalled) lootDropCallCount += 1
+    if (r.lootDropExcludedReason !== null) lootDropExcludedCount += 1
   }
 
   return {
@@ -278,6 +408,7 @@ function aggregateMetrics(
     caseCount: results.length,
     abstainedCount,
     lootDropCallCount,
+    lootDropExcludedCount,
     scoredCaseCount: riskScores.count,
     meanRiskScore: riskScores.mean,
     retrieval: {
@@ -285,6 +416,7 @@ function aggregateMetrics(
       meanPrecisionAtK: precision.mean,
       meanRecallAtK: recall.mean,
       meanNdcgAtK: ndcg.mean,
+      selfMatchLeakCount,
     },
     attribution: {
       macroF1: f1Result.macroF1 === null ? null : round4(f1Result.macroF1),
@@ -296,10 +428,24 @@ function aggregateMetrics(
     temporal: {
       citationValidityEvaluatedCount: citation.count,
       meanCitationValidity: citation.mean,
+      citationFailures: {
+        broken_url: brokenUrlCount,
+        unmatched_source: unmatchedSourceCount,
+        temporal_leak: temporalLeakFailCount,
+        outcome_leak: outcomeLeakFailCount,
+      },
       leakageCaseCount,
       postCutoffLeakCount,
       outcomeRevealingLeakCount,
       unknownCitationLeakCount,
+      entityNameLeakCount,
+    },
+    operational: {
+      totalLatencyMs: sumOrNull(results.map((r) => r.latencyMs)),
+      meanLatencyMs: latency.mean,
+      totalInputTokens: sumOrNull(results.map((r) => r.inputTokens)),
+      totalOutputTokens: sumOrNull(results.map((r) => r.outputTokens)),
+      totalCostUsd: sumOrNull(results.map((r) => r.costUsd)),
     },
     warningsCount,
   }
@@ -309,12 +455,19 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
   if (!Object.hasOwn(EXPERIMENT_MATRIX, options.experiment)) {
     throw new Error(`Unsupported experiment '${String(options.experiment)}' (expected E0–E4)`)
   }
+  if (options.split === 'held_out' && options.confirmHeldOutMilestone !== true) {
+    throw new Error(
+      "Refusing to execute against 'held_out' split without confirmHeldOutMilestone: true",
+    )
+  }
   const experimentConfig = EXPERIMENT_MATRIX[options.experiment]
   const k = options.k ?? 5
   if (!Number.isInteger(k) || k <= 0) {
     throw new RangeError(`k must be a positive integer, got ${String(k)}`)
   }
   const datasetDir = resolve(options.datasetDir)
+
+  const lootDropSnapshotSha = options.lootDropSnapshotSha256 ?? null
 
   const metadata = buildRunMetadata({
     runId: options.runId,
@@ -323,6 +476,9 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
     split: options.split,
     datasetDir,
     expectedCorpusSha256: options.expectedCorpusSha256,
+    expectedEvidenceSnapshotSha256: options.expectedEvidenceSnapshotSha256,
+    lootDropSnapshotSha256: lootDropSnapshotSha,
+    verifyChangelogRefs: options.verifyChangelogRefs,
     model: options.model,
     promptPath: options.promptPath,
     promptCommit: options.promptCommit,
@@ -343,7 +499,9 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
   const evalCasesById = new Map<string, EvalCase>()
   const results: ExperimentCaseOutput[] = []
 
-  for (const evalCase of evalCases) {
+  for (let caseIndex = 0; caseIndex < evalCases.length; caseIndex += 1) {
+    const evalCase = evalCases[caseIndex]
+    const caseRef = formatOpaqueCaseRef(caseIndex)
     if (evalCase.split !== options.split) {
       throw new Error(
         `Case '${evalCase.id}' in ${splitPath} has split '${evalCase.split}', expected '${options.split}'`,
@@ -351,6 +509,11 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
     }
     if (evalCasesById.has(evalCase.id)) {
       throw new Error(`Duplicate case id '${evalCase.id}' in ${splitPath}`)
+    }
+    if (options.mode === 'backtest' && evalCase.assessment_cutoff === null) {
+      throw new Error(
+        `Case '${evalCase.id}' has assessment_cutoff: null and is ineligible for fail-closed 'backtest' mode`,
+      )
     }
     evalCasesById.set(evalCase.id, evalCase)
 
@@ -360,16 +523,17 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
         ? filterBacktestSources(evalCase.supporting_sources)
         : evalCase.supporting_sources.slice()
 
-    const providerCase =
-      options.mode === 'backtest' ? createBlindedBacktestCase(evalCase, allowedSources) : evalCase
+    const allowedSourceById = new Map(allowedSources.map((s) => [s.id, s]))
+    // In live-search, never expose dataset supporting_sources (which may contain
+    // outcome-revealing URLs/flags) to providers; keep allowedSources strictly internal.
+    const providerAllowedSources = options.mode === 'backtest' ? allowedSources : []
+    const providerCase = createBlindedCase(evalCase, caseRef, options.mode, providerAllowedSources)
 
-    const disallowedSources = evalCase.supporting_sources.filter(
-      (s) => s.available_at_cutoff === false || s.reveals_outcome === true,
-    )
-    const disallowedSourceIds = new Set(disallowedSources.map((s) => s.id))
-    const disallowedSourceUrls = new Set(disallowedSources.map((s) => normalizeSourceUrl(s.url)))
-
-    const derived = deriveQueries(evalCase, options.termsByCaseId?.[evalCase.id])
+    // E0 (native baseline) must remain independent of Falsify's plan().
+    const derived =
+      options.experiment === 'E0'
+        ? { queries: [] as string[], warning: undefined }
+        : deriveQueries(evalCase, options.termsByCaseId?.[evalCase.id])
     const queries = derived.queries
     if (derived.warning !== undefined) {
       warnings.push(derived.warning)
@@ -380,17 +544,17 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
         ? await options.searchProvider({
             evalCase: structuredClone(providerCase),
             queries,
-            allowedSources: allowedSources.map((source) => ({ ...source })),
+            allowedSources: providerAllowedSources.map((source) => ({ ...source })),
             mode: options.mode,
           })
         : []
 
     let searchResults = rawSearchResults
     if (options.mode === 'backtest' && rawSearchResults.length > 0) {
+      // Fail-closed: require exact ID+URL match against the frozen pre-cutoff snapshot
+      // AND reject any provider-supplied post-cutoff / outcome-revealing flag.
       searchResults = rawSearchResults.filter((result) => {
         if (result.available_at_cutoff === false || result.reveals_outcome === true) return false
-        if (disallowedSourceIds.has(result.id)) return false
-        if (disallowedSourceUrls.has(normalizeSourceUrl(result.url))) return false
         if (
           evalCase.assessment_cutoff !== null &&
           typeof result.published_at === 'string' &&
@@ -399,43 +563,66 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
         ) {
           return false
         }
-        return true
+        const approved = allowedSourceById.get(result.id)
+        if (!approved) return false
+        return normalizeSourceUrl(result.url) === normalizeSourceUrl(approved.url)
       })
       const droppedCount = rawSearchResults.length - searchResults.length
       if (droppedCount > 0) {
         warnings.push(
-          `Dropped ${droppedCount} search result(s) in backtest mode due to cutoff or outcome leakage.`,
+          `Dropped ${droppedCount} search result(s) in backtest mode not matching verified frozen pre-cutoff snapshot.`,
         )
       }
     }
 
     let lootDropCalled = false
+    let lootDropExcludedReason: string | null = null
     let categoryData: CategoryBundle | CategoryStats | null = null
     let statsSource: string | null = null
 
     if (experimentConfig.useLootDrop && options.lootDropReader !== undefined) {
       lootDropCalled = true
       try {
-        categoryData = await options.lootDropReader(evalCase.category)
-        statsSource = isCategoryBundle(categoryData) ? categoryData.statsSource : 'direct'
-        if (isCategoryBundle(categoryData)) {
-          warnings.push(...categoryData.enrichmentWarnings)
+        const rawCategoryData = await options.lootDropReader(evalCase.category)
+        if (options.mode === 'backtest' && evalCase.assessment_cutoff !== null) {
+          const check = sanitizeLootDropBundleForBacktest(
+            rawCategoryData,
+            evalCase.assessment_cutoff,
+            options.lootDropSnapshotDate,
+            options.lootDropSnapshotSha256,
+          )
+          categoryData = check.data
+          lootDropExcludedReason = check.excludedReason
+          if (check.excludedReason !== null) {
+            warnings.push(`Loot Drop excluded in backtest mode: ${check.excludedReason}`)
+          }
+        } else {
+          categoryData = rawCategoryData
+        }
+        if (categoryData !== null) {
+          statsSource = isCategoryBundle(categoryData) ? categoryData.statsSource : 'direct'
+          if (isCategoryBundle(categoryData)) {
+            warnings.push(...categoryData.enrichmentWarnings)
+          }
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err)
+        lootDropExcludedReason = `Loot Drop lookup failed: ${msg}`
         warnings.push(`Loot Drop lookup failed for '${evalCase.category}': ${msg}`)
       }
     }
 
+    const hostStart = performance.now()
     const hostResponse = await options.hostProvider({
       evalCase: structuredClone(providerCase),
       experiment: experimentConfig,
       mode: options.mode,
       queries,
-      allowedSources: allowedSources.map((source) => ({ ...source })),
-      searchResults,
-      categoryData,
+      allowedSources: providerAllowedSources.map((source) => ({ ...source })),
+      searchResults: structuredClone(searchResults),
+      categoryData: categoryData === null ? null : structuredClone(categoryData),
     })
+    const hostLatencyMs = hostResponse.latencyMs ?? Math.round(performance.now() - hostStart)
 
     const comparableCompanies = hostResponse.comparableCompanies ?? []
     const predictedCauses = hostResponse.predictedCauses ?? []
@@ -451,20 +638,44 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
       evalCase.comparable_companies,
       undefined,
       k,
+      evalCase.company,
     )
     const allowedIdSet = new Set(allowedSources.map((s) => s.id))
     const unsupportedRate = unsupportedAttributionRate(predictedCauses, allowedIdSet)
-    const validity = citationValidity(citedSourceIds, evalCase.supporting_sources)
-    const temporalLeakage = checkTemporalLeakage(citedSourceIds, evalCase.supporting_sources)
-
-    const score = computeCaseScore(
-      experimentConfig.scoringMode,
-      answers,
-      extractStats(categoryData),
+    // Pass full supporting_sources so post-cutoff/outcome sources classify as
+    // temporal_leak/outcome_leak rather than generic unmatched_source.
+    const citationBreakdown = citationValidityBreakdown(
+      citedSourceIds,
+      evalCase.supporting_sources,
+      { enforceCutoff: options.mode === 'backtest' },
     )
+    const temporalLeakage = checkTemporalLeakage(citedSourceIds, evalCase.supporting_sources)
+    const answerEvidenceTexts = Object.values(answers)
+      .map((entry) => entry?.evidence ?? '')
+      .filter((text) => text.length > 0)
+    const entityNameLeak =
+      queries.some((q) => textMentionsTarget(q, evalCase)) ||
+      comparableCompanies.some((c) => textMentionsTarget(c, evalCase)) ||
+      (hostResponse.rationale ? textMentionsTarget(hostResponse.rationale, evalCase) : false) ||
+      answerEvidenceTexts.some((ev) => textMentionsTarget(ev, evalCase))
+
+    const score =
+      experimentConfig.useLootDrop && options.mode === 'backtest' && lootDropExcludedReason !== null
+        ? {
+            scoringMode: experimentConfig.scoringMode,
+            riskScore: null,
+            coveragePercent: null,
+            answeredDimensions: 0,
+            unweightedScore: null,
+            weightedScore: null,
+            weightsUsed: null,
+            reason: lootDropExcludedReason,
+          }
+        : computeCaseScore(experimentConfig.scoringMode, answers, extractStats(categoryData))
 
     results.push({
       caseId: evalCase.id,
+      caseRef,
       legacyId: evalCase.legacy_id ?? null,
       category: evalCase.category,
       split: evalCase.split,
@@ -472,31 +683,47 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
       queries,
       allowedSourceIds: allowedSources.map((s) => s.id),
       lootDropCalled,
+      lootDropExcludedReason,
       statsSource,
       searchResultCount: searchResults.length,
       comparableCompanies,
       predictedCauses,
       citedSourceIds,
       abstained,
+      latencyMs: hostLatencyMs,
+      inputTokens: hostResponse.inputTokens ?? null,
+      outputTokens: hostResponse.outputTokens ?? null,
+      costUsd: hostResponse.costUsd ?? null,
       retrieval: {
         precisionAtK: retrievalScore.precisionAtK,
         recallAtK: retrievalScore.recallAtK,
         ndcgAtK: retrievalScore.ndcgAtK,
         hits: retrievalScore.hits,
         relevantCount: retrievalScore.relevantCount,
+        selfMatchCount: retrievalScore.selfMatchCount,
       },
       unsupportedAttributionRate: unsupportedRate,
-      citationValidity: validity,
+      citationValidity: citationBreakdown.validity,
+      citationBreakdown,
+      entityNameLeak,
       temporalLeakage,
       score,
       warnings,
     })
   }
 
+  const metrics = aggregateMetrics(results, evalCasesById, k)
+  const finalMetadata =
+    !experimentConfig.useLootDrop ||
+    results.length === 0 ||
+    (options.mode === 'backtest' && metrics.lootDropExcludedCount > 0)
+      ? { ...metadata, lootdrop_snapshot_sha256: null }
+      : metadata
+
   return {
-    metadata,
+    metadata: finalMetadata,
     experimentConfig,
-    metrics: aggregateMetrics(results, evalCasesById, k),
+    metrics,
     results,
   }
 }
@@ -521,18 +748,24 @@ export function renderExperimentSummary(report: ExperimentRunReport): string {
     `| Cases | ${metrics.caseCount} |`,
     `| Abstained | ${metrics.abstainedCount} |`,
     `| Loot Drop calls | ${metrics.lootDropCallCount} |`,
+    `| Loot Drop excluded (backtest) | ${metrics.lootDropExcludedCount} |`,
     `| Scored cases | ${metrics.scoredCaseCount} |`,
     `| Mean risk score | ${fmt(metrics.meanRiskScore)} |`,
     `| Mean Precision@${metrics.k} | ${fmt(metrics.retrieval.meanPrecisionAtK)} |`,
     `| Mean Recall@${metrics.k} | ${fmt(metrics.retrieval.meanRecallAtK)} |`,
     `| Mean nDCG@${metrics.k} | ${fmt(metrics.retrieval.meanNdcgAtK)} |`,
+    `| Self-match leaks | ${metrics.retrieval.selfMatchLeakCount} |`,
     `| Attribution Macro F1 | ${fmt(metrics.attribution.macroF1)} |`,
     `| Mean unsupported attribution rate | ${fmt(metrics.attribution.meanUnsupportedAttributionRate)} |`,
     `| Mean citation validity | ${fmt(metrics.temporal.meanCitationValidity)} |`,
+    `| Citation failures (broken/unmatched/temporal/outcome) | ${metrics.temporal.citationFailures.broken_url}/${metrics.temporal.citationFailures.unmatched_source}/${metrics.temporal.citationFailures.temporal_leak}/${metrics.temporal.citationFailures.outcome_leak} |`,
     `| Temporal leakage cases | ${metrics.temporal.leakageCaseCount} |`,
     `| Post-cutoff citation leaks | ${metrics.temporal.postCutoffLeakCount} |`,
     `| Outcome-revealing citation leaks | ${metrics.temporal.outcomeRevealingLeakCount} |`,
     `| Unknown citation leaks | ${metrics.temporal.unknownCitationLeakCount} |`,
+    `| Entity-name / ID leaks | ${metrics.temporal.entityNameLeakCount} |`,
+    `| Mean latency (ms) | ${fmt(metrics.operational.meanLatencyMs)} |`,
+    `| Total cost (USD) | ${fmt(metrics.operational.totalCostUsd)} |`,
     `| Warnings | ${metrics.warningsCount} |`,
     '',
   ].join('\n')

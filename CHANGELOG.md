@@ -5,6 +5,8 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(eval): harden opaque blinding, fail-closed backtest snapshots, and provenance hashes ([`e8843a4`](https://github.com/0xEl1yahu/falsify-mcp/commit/e8843a455c829f250e8c96c161d028d9d8b316bc))
+- Merge pull request #16 from 0xEl1yahu/docs/eval-v2-phase2-plan ([`2cbc77c`](https://github.com/0xEl1yahu/falsify-mcp/commit/2cbc77c4a0519c42d3d79d0a5f137b7259377050), PR [#16](https://github.com/0xEl1yahu/falsify-mcp/pull/16))
 - docs: simplify Phase 2 plan to 3-PR baseline-first execution ([`6d3c9ed`](https://github.com/0xEl1yahu/falsify-mcp/commit/6d3c9ed867304465734e6a050f77e86a039450db))
 - docs: add Phase 2 eval plan, RTM, and traceability/governance principles ([`5a030f5`](https://github.com/0xEl1yahu/falsify-mcp/commit/5a030f56334b6f0639f3bd45cb7c1e75fd576428))
 - Merge pull request #15 from 0xEl1yahu/feat/eval-v2-runners ([`901481d`](https://github.com/0xEl1yahu/falsify-mcp/commit/901481dcb50f9ea3ed8f7cf021041bcaf418f6e0), PR [#15](https://github.com/0xEl1yahu/falsify-mcp/pull/15))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -8,7 +8,9 @@ import {
   buildManifest,
   checkTemporalLeakage,
   citationValidity,
+  citationValidityBreakdown,
   computeCorpusSha256,
+  computeEvidenceSnapshotSha256,
   countJsonlRecords,
   filterBacktestSources,
   isValidHttpUrl,
@@ -416,6 +418,96 @@ test('temporal citationValidity validates existence and http(s) URLs', () => {
     makeSource({ id: 'DUP', url: 'https://example.com/clean' }),
   ]
   assert.equal(citationValidity(['DUP'], duplicateUrlSources), 0)
+
+  // Mode-aware cutoff/outcome enforcement and breakdown
+  const mixedSources: SupportingSource[] = [
+    makeSource({ id: 'CLEAN', available_at_cutoff: true, reveals_outcome: false }),
+    makeSource({ id: 'POST', available_at_cutoff: false, reveals_outcome: false }),
+    makeSource({ id: 'OUTCOME', available_at_cutoff: true, reveals_outcome: true }),
+    makeSource({
+      id: 'BAD',
+      url: 'javascript:alert(1)',
+      available_at_cutoff: true,
+      reveals_outcome: false,
+    }),
+  ]
+  const breakdown = citationValidityBreakdown(
+    ['CLEAN', 'POST', 'OUTCOME', 'BAD', 'MISSING'],
+    mixedSources,
+    { enforceCutoff: true },
+  )
+  assert.deepEqual(breakdown, {
+    validity: 1 / 5,
+    total: 5,
+    valid: 1,
+    broken_url: 1,
+    unmatched_source: 1,
+    temporal_leak: 1,
+    outcome_leak: 1,
+  })
+  assertClose(
+    citationValidity(['CLEAN', 'POST', 'OUTCOME'], mixedSources, { enforceCutoff: true }),
+    1 / 3,
+  )
+})
+
+test('scoreRetrievalCase excludes target company self-matches and tracks selfMatchCount', () => {
+  const res = scoreRetrievalCase(
+    ['Acme, Inc.', 'Beta', 'ACME L.L.C.'],
+    ['Acme Corp', 'Beta', 'Gamma'],
+    undefined,
+    5,
+    'Acme',
+  )
+  assert.equal(res.selfMatchCount, 1)
+  assert.equal(res.selfMatchLeak, true)
+  assert.equal(res.hits, 1)
+  assert.equal(res.relevantCount, 2)
+  assertClose(res.precisionAtK, 1 / 5)
+  assertClose(res.recallAtK, 1 / 2)
+
+  // Self-match at rank 1 must consume its slot and NOT promote rank k+1 into top-k.
+  const noPromote = scoreRetrievalCase(
+    ['Acme', 'X1', 'X2', 'X3', 'X4', 'Datadog'],
+    ['Datadog'],
+    undefined,
+    5,
+    'Acme',
+  )
+  assert.equal(noPromote.selfMatchCount, 1)
+  assert.equal(noPromote.hits, 0)
+  assert.equal(noPromote.precisionAtK, 0)
+  assert.equal(noPromote.recallAtK, 0)
+  assert.equal(noPromote.ndcgAtK, 0)
+})
+
+test('manifest hashes frozen evidence/ directory and detects tampering', () => {
+  withTempDir((dir) => {
+    writeFileSync(join(dir, 'dev.jsonl'), '{"id":"D1"}\n')
+    writeFileSync(join(dir, 'held_out.jsonl'), '')
+    writeFileSync(join(dir, 'controls.jsonl'), '')
+    mkdirSync(join(dir, 'evidence'))
+    writeFileSync(join(dir, 'evidence', 'D1.txt'), 'Pre-cutoff excerpt')
+
+    const built = buildManifest(dir, { version: 'v3-baseline', createdAt: '2027-01-01' })
+    assert.ok(built.evidence_snapshot_sha256)
+    assert.equal(built.manifest.evidence_snapshot_sha256, built.evidence_snapshot_sha256)
+    assert.equal(built.evidence_snapshot_sha256, computeEvidenceSnapshotSha256(dir))
+
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(built.manifest, null, 2))
+    assert.equal(verifyManifest(dir).ok, true)
+
+    writeFileSync(join(dir, 'evidence', 'D1.txt'), 'Tampered excerpt')
+    const failed = verifyManifest(dir)
+    assert.equal(failed.ok, false)
+    assert.ok(failed.errors.some((e) => e.includes('evidence_snapshot_sha256 mismatch')))
+  })
+
+  // Dangling symlink at evidence/ must throw instead of silently returning null.
+  withTempDir((dir) => {
+    symlinkSync('/nonexistent-target-xyz', join(dir, 'evidence'))
+    assert.throws(() => computeEvidenceSnapshotSha256(dir), /Invalid evidence directory/)
+  })
 })
 
 test('manifest helpers hash, count records, build, and verify manifests', () => {

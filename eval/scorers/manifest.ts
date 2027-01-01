@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
 import { ManifestSchema } from '../schema/validate.ts'
 import type { Manifest } from '../schema/validate.ts'
 
@@ -19,10 +19,12 @@ export interface BuildManifestOptions {
 export interface BuiltManifest {
   manifest: Manifest
   corpus_sha256: string
+  evidence_snapshot_sha256: string | null
 }
 
 export interface VerifyManifestOptions {
   expectedCorpusSha256?: string
+  expectedEvidenceSnapshotSha256?: string
 }
 
 export interface ManifestVerificationResult {
@@ -30,6 +32,7 @@ export interface ManifestVerificationResult {
   errors: string[]
   manifest?: Manifest
   corpus_sha256?: string
+  evidence_snapshot_sha256?: string | null
 }
 
 export function sha256Hex(content: string | Buffer): string {
@@ -53,6 +56,48 @@ export function computeCorpusSha256(files: Manifest['files']): string {
   return sha256Hex(canonical)
 }
 
+function listFilesSorted(rootDir: string, currentDir: string, out: string[]): void {
+  const entries = readdirSync(currentDir).sort()
+  for (const name of entries) {
+    const fullPath = join(currentDir, name)
+    const stat = lstatSync(fullPath)
+    if (stat.isSymbolicLink()) {
+      throw new Error(`Refusing to hash symlink inside evidence directory: ${fullPath}`)
+    }
+    if (stat.isDirectory()) {
+      listFilesSorted(rootDir, fullPath, out)
+    } else if (stat.isFile()) {
+      out.push(relative(rootDir, fullPath).split(sep).join('/'))
+    } else {
+      throw new Error(`Refusing to skip non-regular entry inside evidence directory: ${fullPath}`)
+    }
+  }
+}
+
+export function computeEvidenceSnapshotSha256(datasetDir: string): string | null {
+  const evidenceDir = join(datasetDir, 'evidence')
+  let stat: ReturnType<typeof lstatSync>
+  try {
+    stat = lstatSync(evidenceDir)
+  } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT') {
+      return null
+    }
+    throw err
+  }
+  if (stat.isSymbolicLink() || !stat.isDirectory()) {
+    throw new Error(`Invalid evidence directory (must be a non-symlink directory): ${evidenceDir}`)
+  }
+  const relPaths: string[] = []
+  listFilesSorted(evidenceDir, evidenceDir, relPaths)
+  if (relPaths.length === 0) return null
+  const lines = relPaths.map((relPath) => {
+    const content = readFileSync(join(evidenceDir, relPath))
+    return `${relPath}:${sha256Hex(content)}`
+  })
+  return sha256Hex(lines.join('\n'))
+}
+
 export function buildManifest(datasetDir: string, options: BuildManifestOptions): BuiltManifest {
   const entries: Record<(typeof SPLIT_FILES)[number]['key'], Manifest['files']['dev']> = {
     dev: { path: 'dev.jsonl', sha256: '', count: 0 },
@@ -70,10 +115,14 @@ export function buildManifest(datasetDir: string, options: BuildManifestOptions)
     }
   }
 
+  const evidenceSnapshotSha256 = computeEvidenceSnapshotSha256(datasetDir)
   const candidate = {
     version: options.version,
     created_at: options.createdAt,
     files: entries,
+    ...(evidenceSnapshotSha256 !== null
+      ? { evidence_snapshot_sha256: evidenceSnapshotSha256 }
+      : {}),
     ...(options.notes !== undefined ? { notes: options.notes } : {}),
   }
 
@@ -81,6 +130,7 @@ export function buildManifest(datasetDir: string, options: BuildManifestOptions)
   return {
     manifest,
     corpus_sha256: computeCorpusSha256(manifest.files),
+    evidence_snapshot_sha256: evidenceSnapshotSha256,
   }
 }
 
@@ -169,10 +219,46 @@ export function verifyManifest(
     }
   }
 
+  let actualEvidenceSnapshotSha256: string | null = null
+  try {
+    actualEvidenceSnapshotSha256 = computeEvidenceSnapshotSha256(datasetDir)
+  } catch (err) {
+    errors.push(err instanceof Error ? err.message : String(err))
+  }
+
+  const declaredEvidenceSha = manifest.evidence_snapshot_sha256?.toLowerCase() ?? null
+  if (declaredEvidenceSha !== null && actualEvidenceSnapshotSha256 === null) {
+    errors.push(
+      `manifest.json evidence_snapshot_sha256 declared (${declaredEvidenceSha}) but no evidence files found`,
+    )
+  } else if (declaredEvidenceSha === null && actualEvidenceSnapshotSha256 !== null) {
+    errors.push(
+      `evidence/ directory exists (sha256 ${actualEvidenceSnapshotSha256}) but manifest.json lacks evidence_snapshot_sha256`,
+    )
+  } else if (
+    declaredEvidenceSha !== null &&
+    actualEvidenceSnapshotSha256 !== null &&
+    declaredEvidenceSha !== actualEvidenceSnapshotSha256
+  ) {
+    errors.push(
+      `manifest.json evidence_snapshot_sha256 mismatch (expected ${declaredEvidenceSha}, got ${actualEvidenceSnapshotSha256})`,
+    )
+  }
+
+  if (
+    options?.expectedEvidenceSnapshotSha256 !== undefined &&
+    actualEvidenceSnapshotSha256 !== options.expectedEvidenceSnapshotSha256.toLowerCase()
+  ) {
+    errors.push(
+      `evidence_snapshot_sha256 mismatch against expected digest (expected ${options.expectedEvidenceSnapshotSha256}, got ${String(actualEvidenceSnapshotSha256)})`,
+    )
+  }
+
   return {
     ok: errors.length === 0,
     errors,
     manifest,
     ...(actualCorpusSha256 !== undefined ? { corpus_sha256: actualCorpusSha256 } : {}),
+    evidence_snapshot_sha256: actualEvidenceSnapshotSha256,
   }
 }

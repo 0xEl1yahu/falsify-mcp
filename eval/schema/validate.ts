@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 
@@ -59,7 +59,7 @@ const nonEmptyString = z
   .string()
   .regex(NO_EDGE_WHITESPACE_RE, 'Must be a non-empty string without leading or trailing whitespace')
 
-function isValidCalendarDate(value: string): boolean {
+export function isValidCalendarDate(value: string): boolean {
   if (!CALENDAR_DATE_RE.test(value)) return false
   const [yearStr, monthStr, dayStr] = value.split('-')
   const year = Number(yearStr)
@@ -290,9 +290,23 @@ export const RunMetadataSchema = z
       })
       .strict(),
     corpus_sha256: sha256Schema,
+    evidence_snapshot_sha256: sha256Schema.nullable().optional(),
+    lootdrop_snapshot_sha256: sha256Schema.nullable().optional(),
     ran_at: isoDateTimeSchema,
   })
   .strict()
+  .superRefine((meta, ctx) => {
+    if (
+      meta.mode === 'backtest' &&
+      (meta.evidence_snapshot_sha256 === undefined || meta.evidence_snapshot_sha256 === null)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['evidence_snapshot_sha256'],
+        message: "evidence_snapshot_sha256 is required and cannot be null in 'backtest' mode",
+      })
+    }
+  })
 
 export const ManifestFileEntrySchema = z
   .object({
@@ -313,6 +327,7 @@ export const ManifestSchema = z
         controls: ManifestFileEntrySchema,
       })
       .strict(),
+    evidence_snapshot_sha256: sha256Schema.optional(),
     notes: z.string().optional(),
   })
   .strict()
@@ -468,6 +483,42 @@ function sha256File(filePath: string): string {
   return createHash('sha256').update(readFileSync(filePath)).digest('hex')
 }
 
+function hashEvidenceDir(datasetDir: string): string | null {
+  const evidenceDir = join(datasetDir, 'evidence')
+  let stat: ReturnType<typeof lstatSync>
+  try {
+    stat = lstatSync(evidenceDir)
+  } catch (err) {
+    if (err && typeof err === 'object' && 'code' in err && err.code === 'ENOENT') {
+      return null
+    }
+    throw err
+  }
+  if (stat.isSymbolicLink() || !stat.isDirectory()) {
+    throw new Error(`Invalid evidence directory (must be a non-symlink directory): ${evidenceDir}`)
+  }
+  const relPaths: string[] = []
+  const walk = (currentDir: string) => {
+    for (const name of readdirSync(currentDir).sort()) {
+      const fullPath = join(currentDir, name)
+      const entryStat = lstatSync(fullPath)
+      if (entryStat.isSymbolicLink()) {
+        throw new Error(`Refusing to hash symlink inside evidence directory: ${fullPath}`)
+      }
+      if (entryStat.isDirectory()) walk(fullPath)
+      else if (entryStat.isFile())
+        relPaths.push(relative(evidenceDir, fullPath).split(sep).join('/'))
+      else {
+        throw new Error(`Refusing to skip non-regular entry inside evidence directory: ${fullPath}`)
+      }
+    }
+  }
+  walk(evidenceDir)
+  if (relPaths.length === 0) return null
+  const lines = relPaths.map((relPath) => `${relPath}:${sha256File(join(evidenceDir, relPath))}`)
+  return createHash('sha256').update(lines.join('\n')).digest('hex')
+}
+
 function runCli(datasetDir: string): number {
   const dir = resolve(datasetDir)
   const devPath = join(dir, 'dev.jsonl')
@@ -564,6 +615,31 @@ function runCli(datasetDir: string): number {
               `manifest.json files.${check.entryName}.count mismatch (expected ${entry.count}, got ${check.actualCount})`,
             )
           }
+        }
+
+        let actualEvidenceSha: string | null = null
+        try {
+          actualEvidenceSha = hashEvidenceDir(dir)
+        } catch (err) {
+          errors.push(err instanceof Error ? err.message : String(err))
+        }
+        const declaredEvidenceSha = parsed.data.evidence_snapshot_sha256?.toLowerCase() ?? null
+        if (declaredEvidenceSha !== null && actualEvidenceSha === null) {
+          errors.push(
+            `manifest.json evidence_snapshot_sha256 declared (${declaredEvidenceSha}) but no evidence files found`,
+          )
+        } else if (declaredEvidenceSha === null && actualEvidenceSha !== null) {
+          errors.push(
+            `evidence/ directory exists (sha256 ${actualEvidenceSha}) but manifest.json lacks evidence_snapshot_sha256`,
+          )
+        } else if (
+          declaredEvidenceSha !== null &&
+          actualEvidenceSha !== null &&
+          declaredEvidenceSha !== actualEvidenceSha
+        ) {
+          errors.push(
+            `manifest.json evidence_snapshot_sha256 mismatch (expected ${declaredEvidenceSha}, got ${actualEvidenceSha})`,
+          )
         }
       }
     } catch (err) {
