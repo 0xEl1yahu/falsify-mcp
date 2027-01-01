@@ -8,20 +8,26 @@ import type { GitProvenance, ModelPin } from './types.ts'
 
 const FLOATING_MODEL_ALIASES = new Set([
   'latest',
-  'current',
-  'default',
-  'stable',
+  'preview',
+  'main',
+  'master',
   'head',
+  'canary',
   'nightly',
   'beta',
   'alpha',
-  'preview',
-  'auto',
-  'canary',
   'edge',
+  'stable',
+  'default',
+  'current',
+  'next',
+  'dev',
+  'prod',
+  'auto',
 ])
 
-const FLOATING_ALIAS_SUFFIX_RE = /(?:^|[-_.:/])(latest|current|nightly|canary|auto)$/i
+const RELEASE_TOKEN_SPLIT_RE = /[-_./:]+/
+const SAFE_RUN_ID_RE = /^[A-Za-z0-9._-]+$/
 
 export interface BuildRunMetadataInput {
   runId: string
@@ -41,6 +47,21 @@ export interface BuildRunMetadataInput {
   ranAt?: string
 }
 
+export function assertValidRunId(runId: string): string {
+  if (
+    !runId ||
+    !SAFE_RUN_ID_RE.test(runId) ||
+    runId === '.' ||
+    runId === '..' ||
+    runId.includes('..')
+  ) {
+    throw new Error(
+      `Invalid run_id '${runId}'; must match /^[A-Za-z0-9._-]+$/ without path separators or '..'`,
+    )
+  }
+  return runId
+}
+
 export function assertPinnedModel(model: ModelPin): ModelPin {
   const provider = model.provider.trim()
   const name = model.name.trim()
@@ -55,9 +76,13 @@ export function assertPinnedModel(model: ModelPin): ModelPin {
     throw new Error('model.release must be pinned to a concrete version or snapshot date')
   }
   const lower = release.toLowerCase()
-  if (FLOATING_MODEL_ALIASES.has(lower) || FLOATING_ALIAS_SUFFIX_RE.test(lower)) {
+  const tokens = lower.split(RELEASE_TOKEN_SPLIT_RE).filter((token) => token.length > 0)
+  if (
+    FLOATING_MODEL_ALIASES.has(lower) ||
+    tokens.some((token) => FLOATING_MODEL_ALIASES.has(token))
+  ) {
     throw new Error(
-      `model.release '${release}' is a floating alias; pin an exact release or snapshot date`,
+      `model.release '${release}' contains a floating alias; pin an exact release or snapshot date`,
     )
   }
   if (model.provider !== provider || model.name !== name || model.release !== release) {
@@ -124,6 +149,7 @@ export function verifyCorpusIntegrity(datasetDir: string, expectedCorpusSha256?:
 }
 
 export function buildRunMetadata(input: BuildRunMetadataInput): RunMetadata {
+  const runId = assertValidRunId(input.runId)
   const model = assertPinnedModel(input.model)
   const corpusSha256 = verifyCorpusIntegrity(input.datasetDir, input.expectedCorpusSha256)
   const repoRoot = input.repoRoot ?? process.cwd()
@@ -139,7 +165,7 @@ export function buildRunMetadata(input: BuildRunMetadataInput): RunMetadata {
   const ranAt = input.ranAt ?? new Date().toISOString()
 
   const candidate = {
-    run_id: input.runId,
+    run_id: runId,
     experiment: input.experiment,
     mode: input.mode,
     split: input.split,

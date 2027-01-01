@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, relative, resolve } from 'node:path'
 import { prebuildRiskIndex } from '../../src/domain/prebuild-scoring.ts'
 import { plan } from '../../src/domain/research.ts'
 import { PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
@@ -10,7 +10,7 @@ import type {
   PrebuildDimension,
 } from '../../src/domain/types.ts'
 import { validateJsonlFile } from '../schema/validate.ts'
-import type { EvalCase, Split } from '../schema/validate.ts'
+import type { EvalCase, Split, SupportingSource } from '../schema/validate.ts'
 import {
   checkTemporalLeakage,
   citationValidity,
@@ -19,9 +19,10 @@ import {
   scoreRetrievalCase,
   unsupportedAttributionRate,
 } from '../scorers/index.ts'
-import { buildRunMetadata } from './provenance.ts'
+import { assertValidRunId, buildRunMetadata } from './provenance.ts'
 import { EXPERIMENT_MATRIX } from './types.ts'
 import type {
+  BlindedEvalCase,
   ExperimentCaseOutput,
   ExperimentCaseScore,
   ExperimentRunMetrics,
@@ -36,16 +37,50 @@ const SPLIT_FILENAME: Record<Split, string> = {
   control: 'controls.jsonl',
 }
 
-const EQUAL_WEIGHTS: Record<PrebuildDimension, number> = {
-  'Market Crowding & Differentiation': 0.2,
-  'Buyer Pain & Switching Urgency': 0.2,
-  'Structural Unit Economics': 0.2,
-  'Technical & Distribution Feasibility': 0.2,
-  'Legal & Regulatory Exposure': 0.2,
-}
-
 const round2 = (value: number): number => Math.round(value * 100) / 100
 const round4 = (value: number): number => Math.round(value * 10000) / 10000
+
+function isValidRiskLevel(value: unknown): value is 0 | 1 | 2 {
+  return value === 0 || value === 1 || value === 2
+}
+
+function createBlindedBacktestCase(
+  evalCase: EvalCase,
+  allowedSources: SupportingSource[],
+): BlindedEvalCase {
+  return {
+    id: evalCase.id,
+    category: evalCase.category,
+    idea_blinded: evalCase.idea_blinded,
+    assessment_cutoff: evalCase.assessment_cutoff,
+    externally_observable_signals: evalCase.externally_observable_signals.slice(),
+    supporting_sources: allowedSources.map((source) => ({ ...source })),
+    split: evalCase.split,
+  }
+}
+
+function collectAllCitedSourceIds(
+  citedSourceIds: string[],
+  predictedCauses: Array<{ source_ids: string[] }>,
+): string[] {
+  const seen = new Set<string>()
+  const merged: string[] = []
+  for (const id of citedSourceIds) {
+    if (!seen.has(id)) {
+      seen.add(id)
+      merged.push(id)
+    }
+  }
+  for (const cause of predictedCauses) {
+    for (const id of cause.source_ids) {
+      if (!seen.has(id)) {
+        seen.add(id)
+        merged.push(id)
+      }
+    }
+  }
+  return merged
+}
 
 function meanOrNull(values: Array<number | null>): { mean: number | null; count: number } {
   let sum = 0
@@ -95,6 +130,22 @@ function computeCaseScore(
   }
 
   if (scoringMode === 'equal') {
+    for (const dim of PREBUILD_DIMENSIONS) {
+      const rawLevel = answers[dim]?.level
+      if (rawLevel !== undefined && rawLevel !== null && !isValidRiskLevel(rawLevel)) {
+        throw new RangeError(
+          `Invalid risk level for '${dim}': expected 0, 1, 2, or null, got ${String(rawLevel)}`,
+        )
+      }
+    }
+    const answeredSet = new Set<PrebuildDimension>(answered)
+    const effectiveWeight = answeredDimensions > 0 ? 1 / answeredDimensions : 0
+    const weightsUsed =
+      answeredDimensions > 0
+        ? (Object.fromEntries(
+            PREBUILD_DIMENSIONS.map((dim) => [dim, answeredSet.has(dim) ? effectiveWeight : 0]),
+          ) as Record<PrebuildDimension, number>)
+        : null
     const unweightedScore =
       answeredDimensions > 0
         ? round2(
@@ -110,7 +161,7 @@ function computeCaseScore(
       answeredDimensions,
       unweightedScore,
       weightedScore: null,
-      weightsUsed: { ...EQUAL_WEIGHTS },
+      weightsUsed,
       reason:
         answeredDimensions === 0 ? 'No externally verifiable dimensions were answered.' : null,
     }
@@ -129,15 +180,24 @@ function computeCaseScore(
   }
 }
 
-function deriveQueries(evalCase: EvalCase, termsOverride?: string[]): string[] {
+function deriveQueries(
+  evalCase: EvalCase,
+  termsOverride?: string[],
+): { queries: string[]; warning?: string } {
   try {
-    return plan({
-      idea: evalCase.idea_blinded,
-      category: evalCase.category,
-      terms: termsOverride,
-    }).queries
-  } catch {
-    return []
+    return {
+      queries: plan({
+        idea: evalCase.idea_blinded,
+        category: evalCase.category,
+        terms: termsOverride,
+      }).queries,
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    return {
+      queries: [],
+      warning: `plan() failed for '${evalCase.id}': ${msg}`,
+    }
   }
 }
 
@@ -218,6 +278,9 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
     throw new Error(`Unsupported experiment '${String(options.experiment)}' (expected E0–E4)`)
   }
   const k = options.k ?? 5
+  if (!Number.isInteger(k) || k <= 0) {
+    throw new RangeError(`k must be a positive integer, got ${String(k)}`)
+  }
   const datasetDir = resolve(options.datasetDir)
 
   const metadata = buildRunMetadata({
@@ -253,6 +316,9 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
         `Case '${evalCase.id}' in ${splitPath} has split '${evalCase.split}', expected '${options.split}'`,
       )
     }
+    if (evalCasesById.has(evalCase.id)) {
+      throw new Error(`Duplicate case id '${evalCase.id}' in ${splitPath}`)
+    }
     evalCasesById.set(evalCase.id, evalCase)
 
     const warnings: string[] = []
@@ -261,16 +327,46 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
         ? filterBacktestSources(evalCase.supporting_sources)
         : evalCase.supporting_sources.slice()
 
-    const queries = deriveQueries(evalCase, options.termsByCaseId?.[evalCase.id])
-    const searchResults =
+    const providerCase =
+      options.mode === 'backtest' ? createBlindedBacktestCase(evalCase, allowedSources) : evalCase
+
+    const disallowedSourceIds = new Set(
+      evalCase.supporting_sources
+        .filter((s) => s.available_at_cutoff === false || s.reveals_outcome === true)
+        .map((s) => s.id),
+    )
+
+    const derived = deriveQueries(evalCase, options.termsByCaseId?.[evalCase.id])
+    const queries = derived.queries
+    if (derived.warning !== undefined) {
+      warnings.push(derived.warning)
+    }
+
+    const rawSearchResults =
       experimentConfig.useWebSearch && options.searchProvider !== undefined
         ? await options.searchProvider({
-            evalCase,
+            evalCase: providerCase,
             queries,
-            allowedSources,
+            allowedSources: allowedSources.map((source) => ({ ...source })),
             mode: options.mode,
           })
         : []
+
+    let searchResults = rawSearchResults
+    if (options.mode === 'backtest' && rawSearchResults.length > 0) {
+      searchResults = rawSearchResults.filter(
+        (result) =>
+          result.available_at_cutoff !== false &&
+          result.reveals_outcome !== true &&
+          !disallowedSourceIds.has(result.id),
+      )
+      const droppedCount = rawSearchResults.length - searchResults.length
+      if (droppedCount > 0) {
+        warnings.push(
+          `Dropped ${droppedCount} search result(s) in backtest mode due to cutoff or outcome leakage.`,
+        )
+      }
+    }
 
     let lootDropCalled = false
     let categoryData: CategoryBundle | CategoryStats | null = null
@@ -291,18 +387,21 @@ export async function runExperiment(options: ExperimentRunOptions): Promise<Expe
     }
 
     const hostResponse = await options.hostProvider({
-      evalCase,
+      evalCase: providerCase,
       experiment: experimentConfig,
       mode: options.mode,
       queries,
-      allowedSources,
+      allowedSources: allowedSources.map((source) => ({ ...source })),
       searchResults,
       categoryData,
     })
 
     const comparableCompanies = hostResponse.comparableCompanies ?? []
     const predictedCauses = hostResponse.predictedCauses ?? []
-    const citedSourceIds = hostResponse.citedSourceIds ?? []
+    const citedSourceIds = collectAllCitedSourceIds(
+      hostResponse.citedSourceIds ?? [],
+      predictedCauses,
+    )
     const answers = hostResponse.answers ?? {}
     const abstained = hostResponse.abstained ?? false
 
@@ -398,8 +497,20 @@ export function renderExperimentSummary(report: ExperimentRunReport): string {
   ].join('\n')
 }
 
-export function writeRunDir(outputDir: string, report: ExperimentRunReport): string {
+export function writeRunDir(
+  outputDir: string,
+  report: ExperimentRunReport,
+  options?: { baseDir?: string },
+): string {
+  assertValidRunId(report.metadata.run_id)
   const dir = resolve(outputDir)
+  if (options?.baseDir !== undefined) {
+    const base = resolve(options.baseDir)
+    const rel = relative(base, dir)
+    if (!rel || rel.startsWith('..') || isAbsolute(rel)) {
+      throw new Error(`Refusing to write run directory '${dir}' outside baseDir '${base}'`)
+    }
+  }
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'metadata.json'), `${JSON.stringify(report.metadata, null, 2)}\n`)
   writeFileSync(join(dir, 'metrics.json'), `${JSON.stringify(report.metrics, null, 2)}\n`)

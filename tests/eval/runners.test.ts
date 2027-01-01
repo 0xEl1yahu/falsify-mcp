@@ -6,12 +6,14 @@ import { describe, it } from 'node:test'
 import {
   EXPERIMENT_MATRIX,
   assertPinnedModel,
+  assertValidRunId,
   buildRunMetadata,
   lookupGitProvenance,
   runExperiment,
   writeRunDir,
 } from '../../eval/runners/index.ts'
-import type { ExperimentId } from '../../eval/runners/index.ts'
+import type { ExperimentId, SearchResult } from '../../eval/runners/index.ts'
+import type { RiskLevel } from '../../src/domain/types.ts'
 import { RunMetadataSchema } from '../../eval/schema/validate.ts'
 import type { EvalCase } from '../../eval/schema/validate.ts'
 import { buildManifest, verifyManifest } from '../../eval/scorers/manifest.ts'
@@ -166,7 +168,32 @@ describe('eval/runners provenance', () => {
     assert.equal(RunMetadataSchema.safeParse(metadata).success, true)
     assert.equal(metadata.corpus_sha256, verifyManifest(V2_DATASET_DIR).corpus_sha256)
 
-    for (const badRelease of ['', '   ', 'latest', 'Preview', 'claude-sonnet-latest']) {
+    for (const badRelease of [
+      '',
+      '   ',
+      'latest',
+      'Preview',
+      'main',
+      'master',
+      'head',
+      'canary',
+      'nightly',
+      'beta',
+      'alpha',
+      'edge',
+      'stable',
+      'default',
+      'current',
+      'next',
+      'dev',
+      'prod',
+      'claude-sonnet-latest',
+      'claude-sonnet-preview',
+      'gpt-4o-beta',
+      'model-main',
+      'model_nightly',
+      'v1.0.beta',
+    ]) {
       assert.throws(
         () =>
           assertPinnedModel({
@@ -175,6 +202,53 @@ describe('eval/runners provenance', () => {
             release: badRelease,
           }),
         /model\.release/,
+      )
+    }
+
+    for (const goodRelease of [
+      '2026-12-01',
+      '20250514',
+      'v1.2.3',
+      'claude-sonnet-4-20250514',
+      'gpt-4.1-2025-04-14',
+    ]) {
+      assert.equal(
+        assertPinnedModel({
+          provider: 'example',
+          name: 'model',
+          release: goodRelease,
+        }).release,
+        goodRelease,
+      )
+    }
+
+    for (const badRunId of [
+      '',
+      '.',
+      '..',
+      '../escape',
+      'foo/bar',
+      'foo\\bar',
+      'bad\0id',
+      'run..id',
+      'has space',
+    ]) {
+      assert.throws(() => assertValidRunId(badRunId), /Invalid run_id/)
+      assert.throws(
+        () =>
+          buildRunMetadata({
+            runId: badRunId,
+            experiment: 'E0',
+            mode: 'backtest',
+            split: 'dev',
+            datasetDir: V2_DATASET_DIR,
+            model: FIXED_MODEL,
+            promptCommit: 'aaaaaaa',
+            scoringCommit: 'bbbbbbb',
+            scoringVersion: '0.8.0',
+            ranAt: '2027-01-01T00:00:00Z',
+          }),
+        /Invalid run_id/,
       )
     }
 
@@ -314,16 +388,24 @@ describe('eval/runners controlled experiment execution', () => {
       assert.equal(JSON.parse(readFileSync(join(outDir, 'metrics.json'), 'utf8')).caseCount, 1)
       assert.equal(JSON.parse(readFileSync(join(outDir, 'results.json'), 'utf8')).length, 1)
       assert.match(readFileSync(join(outDir, 'summary.md'), 'utf8'), /test-e3-dev/)
+
+      assert.throws(
+        () => writeRunDir(join(dir, '..', 'escape-out'), e3.report, { baseDir: dir }),
+        /outside baseDir/,
+      )
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
   })
 
-  it('filters backtest sources strictly and flags leaked citations', async () => {
+  it('filters backtest sources strictly, blinds provider cases, filters searchResults, and flags leaked citations', async () => {
     const { dir } = createTempDataset([SAMPLE_CASE])
     try {
       let seenSearchSourceIds: string[] = []
       let seenHostSourceIds: string[] = []
+      let seenSearchCaseKeys: string[] = []
+      let seenHostCaseKeys: string[] = []
+      let seenHostSearchIds: string[] = []
 
       const report = await runExperiment({
         runId: 'test-backtest-leak',
@@ -336,20 +418,42 @@ describe('eval/runners controlled experiment execution', () => {
         scoringCommit: 'bbbbbbb',
         scoringVersion: '0.8.0',
         ranAt: '2027-01-01T00:00:00Z',
-        searchProvider: ({ allowedSources }) => {
+        searchProvider: ({ evalCase, allowedSources }) => {
           seenSearchSourceIds = allowedSources.map((s) => s.id)
-          return allowedSources.map((s) => ({
-            id: s.id,
-            url: s.url,
-            published_at: s.published_at,
-            available_at_cutoff: s.available_at_cutoff,
-            reveals_outcome: s.reveals_outcome,
-          }))
+          seenSearchCaseKeys = Object.keys(evalCase)
+          const results: SearchResult[] = [
+            {
+              id: 'S1',
+              url: 'https://example.com/pre-cutoff',
+              available_at_cutoff: true,
+              reveals_outcome: false,
+            },
+            {
+              id: 'S2',
+              url: 'https://example.com/postmortem',
+            },
+            {
+              id: 'S_FLAGGED_POST',
+              url: 'https://example.com/post',
+              available_at_cutoff: false,
+              reveals_outcome: false,
+            },
+            {
+              id: 'S_FLAGGED_OUTCOME',
+              url: 'https://example.com/outcome',
+              available_at_cutoff: true,
+              reveals_outcome: true,
+            },
+          ]
+          return results
         },
-        hostProvider: ({ allowedSources }) => {
+        hostProvider: ({ evalCase, allowedSources, searchResults }) => {
           seenHostSourceIds = allowedSources.map((s) => s.id)
+          seenHostCaseKeys = Object.keys(evalCase)
+          seenHostSearchIds = searchResults.map((r) => r.id)
           return {
-            citedSourceIds: ['S1', 'S2', 'S3', 'S999'],
+            citedSourceIds: ['S1', 'S3', 'S999'],
+            // S2 is hidden ONLY inside predictedCauses[].source_ids.
             predictedCauses: [{ label: 'competition', source_ids: ['S2'] }],
           }
         },
@@ -357,11 +461,28 @@ describe('eval/runners controlled experiment execution', () => {
 
       assert.deepEqual(seenSearchSourceIds, ['S1'])
       assert.deepEqual(seenHostSourceIds, ['S1'])
+      assert.deepEqual(seenHostSearchIds, ['S1'])
+      assert.ok(report.results[0].warnings.some((w) => w.includes('Dropped 3 search result(s)')))
+
+      const forbiddenKeys = [
+        'outcome',
+        'causes',
+        'company',
+        'internal_only_signals',
+        'comparable_companies',
+        'changed_conditions',
+        'notes',
+        'legacy_id',
+      ]
+      for (const key of forbiddenKeys) {
+        assert.equal(seenSearchCaseKeys.includes(key), false, `searchProvider saw '${key}'`)
+        assert.equal(seenHostCaseKeys.includes(key), false, `hostProvider saw '${key}'`)
+      }
 
       const leak = report.results[0].temporalLeakage
       assert.equal(leak.leaked, true)
       assert.deepEqual(leak.postCutoffIds, ['S2'])
-      assert.deepEqual(leak.outcomeRevealingIds, ['S2', 'S3'])
+      assert.deepEqual(leak.outcomeRevealingIds, ['S3', 'S2'])
       assert.deepEqual(leak.unknownIds, ['S999'])
       assert.equal(report.metrics.temporal.leakageCaseCount, 1)
       assert.equal(report.metrics.temporal.postCutoffLeakCount, 1)
@@ -370,6 +491,154 @@ describe('eval/runners controlled experiment execution', () => {
       assert.equal(report.results[0].unsupportedAttributionRate, 1)
     } finally {
       rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('computes normalized effective weights in E4 and rejects invalid risk levels', async () => {
+    const { dir } = createTempDataset([SAMPLE_CASE])
+    try {
+      const partialReport = await runExperiment({
+        runId: 'test-e4-partial',
+        experiment: 'E4',
+        mode: 'backtest',
+        split: 'dev',
+        datasetDir: dir,
+        model: FIXED_MODEL,
+        promptCommit: 'aaaaaaa',
+        scoringCommit: 'bbbbbbb',
+        scoringVersion: '0.8.0',
+        ranAt: '2027-01-01T00:00:00Z',
+        lootDropReader: async () => SKEWED_STATS,
+        hostProvider: () => ({
+          answers: {
+            'Market Crowding & Differentiation': { level: 2, evidence: 'Crowded' },
+            'Buyer Pain & Switching Urgency': { level: 0, evidence: 'Strong pain' },
+          },
+        }),
+      })
+      assert.equal(partialReport.results[0].score.riskScore, 50)
+      assert.equal(partialReport.results[0].score.coveragePercent, 40)
+      assert.deepEqual(partialReport.results[0].score.weightsUsed, {
+        'Market Crowding & Differentiation': 0.5,
+        'Buyer Pain & Switching Urgency': 0.5,
+        'Structural Unit Economics': 0,
+        'Technical & Distribution Feasibility': 0,
+        'Legal & Regulatory Exposure': 0,
+      })
+
+      const emptyReport = await runExperiment({
+        runId: 'test-e4-empty',
+        experiment: 'E4',
+        mode: 'backtest',
+        split: 'dev',
+        datasetDir: dir,
+        model: FIXED_MODEL,
+        promptCommit: 'aaaaaaa',
+        scoringCommit: 'bbbbbbb',
+        scoringVersion: '0.8.0',
+        ranAt: '2027-01-01T00:00:00Z',
+        lootDropReader: async () => SKEWED_STATS,
+        hostProvider: () => ({ answers: {} }),
+      })
+      assert.equal(emptyReport.results[0].score.riskScore, null)
+      assert.equal(emptyReport.results[0].score.weightsUsed, null)
+
+      for (const badLevel of [99, Number.NaN]) {
+        await assert.rejects(
+          () =>
+            runExperiment({
+              runId: 'test-e4-bad-level',
+              experiment: 'E4',
+              mode: 'backtest',
+              split: 'dev',
+              datasetDir: dir,
+              model: FIXED_MODEL,
+              promptCommit: 'aaaaaaa',
+              scoringCommit: 'bbbbbbb',
+              scoringVersion: '0.8.0',
+              ranAt: '2027-01-01T00:00:00Z',
+              lootDropReader: async () => SKEWED_STATS,
+              hostProvider: () => ({
+                answers: {
+                  'Market Crowding & Differentiation': {
+                    level: badLevel as unknown as RiskLevel,
+                    evidence: 'Invalid',
+                  },
+                },
+              }),
+            }),
+          RangeError,
+        )
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('rejects duplicate case IDs, invalid k on empty splits, and warns when plan() throws', async () => {
+    const { dir } = createTempDataset([SAMPLE_CASE, { ...SAMPLE_CASE, company: 'Other Co' }])
+    try {
+      await assert.rejects(
+        () =>
+          runExperiment({
+            runId: 'test-dup-id',
+            experiment: 'E0',
+            mode: 'backtest',
+            split: 'dev',
+            datasetDir: dir,
+            model: FIXED_MODEL,
+            promptCommit: 'aaaaaaa',
+            scoringCommit: 'bbbbbbb',
+            scoringVersion: '0.8.0',
+            ranAt: '2027-01-01T00:00:00Z',
+            hostProvider: () => ({}),
+          }),
+        /Duplicate case id 'T01'/,
+      )
+
+      for (const badK of [-1, 0, 1.5, Number.NaN]) {
+        await assert.rejects(
+          () =>
+            runExperiment({
+              runId: 'test-bad-k',
+              experiment: 'E0',
+              mode: 'backtest',
+              split: 'control',
+              k: badK,
+              datasetDir: dir,
+              model: FIXED_MODEL,
+              promptCommit: 'aaaaaaa',
+              scoringCommit: 'bbbbbbb',
+              scoringVersion: '0.8.0',
+              ranAt: '2027-01-01T00:00:00Z',
+              hostProvider: () => ({}),
+            }),
+          RangeError,
+        )
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+
+    const { dir: warnDir } = createTempDataset([{ ...SAMPLE_CASE, idea_blinded: '---' }])
+    try {
+      const report = await runExperiment({
+        runId: 'test-plan-warning',
+        experiment: 'E0',
+        mode: 'backtest',
+        split: 'dev',
+        datasetDir: warnDir,
+        model: FIXED_MODEL,
+        promptCommit: 'aaaaaaa',
+        scoringCommit: 'bbbbbbb',
+        scoringVersion: '0.8.0',
+        ranAt: '2027-01-01T00:00:00Z',
+        hostProvider: () => ({}),
+      })
+      assert.deepEqual(report.results[0].queries, [])
+      assert.ok(report.results[0].warnings.some((w) => w.includes("plan() failed for 'T01'")))
+    } finally {
+      rmSync(warnDir, { recursive: true, force: true })
     }
   })
 })

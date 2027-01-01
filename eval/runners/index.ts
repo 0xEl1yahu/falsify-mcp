@@ -1,5 +1,6 @@
 export { EXPERIMENT_MATRIX } from './types.ts'
 export type {
+  BlindedEvalCase,
   ExperimentCaseOutput,
   ExperimentCaseScore,
   ExperimentConfig,
@@ -20,6 +21,7 @@ export type {
 
 export {
   assertPinnedModel,
+  assertValidRunId,
   buildRunMetadata,
   lookupGitProvenance,
   readPackageVersion,

@@ -87,8 +87,18 @@ export interface SearchResult {
   reveals_outcome?: boolean
 }
 
+export interface BlindedEvalCase {
+  id: string
+  category: string
+  idea_blinded: string
+  assessment_cutoff: string | null
+  externally_observable_signals: string[]
+  supporting_sources: SupportingSource[]
+  split: Split
+}
+
 export interface HostInput {
-  evalCase: EvalCase
+  evalCase: EvalCase | BlindedEvalCase
   experiment: ExperimentConfig
   mode: RunMode
   queries: string[]
@@ -107,7 +117,7 @@ export interface HostResponse {
 }
 
 export type SearchProvider = (params: {
-  evalCase: EvalCase
+  evalCase: EvalCase | BlindedEvalCase
   queries: string[]
   allowedSources: SupportingSource[]
   mode: RunMode
