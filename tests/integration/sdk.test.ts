@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { createFalsifyServer } from '../src/mcp.ts'
-import { INTERNAL_ONLY_CAUSES, PREBUILD_DIMENSIONS } from '../src/types.ts'
-import type { CategoryStats } from '../src/types.ts'
+import { createFalsifyServer } from '../../src/mcp/mcp.ts'
+import { INTERNAL_ONLY_CAUSES, PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
+import type { CategoryStats } from '../../src/domain/types.ts'
 
 const stats: CategoryStats = {
   url: 'https://www.loot-drop.io/deep-dive/energy',

@@ -11,10 +11,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test:core": "node --test tests/core.test.ts",
-    "test:sdk": "node --test tests/sdk.test.ts",
-    "test:harness": "node --test tests/harness.test.ts",
-    "test": "npm run typecheck && node --test tests/*.test.ts",
+    "lint": "eslint .",
+    "changelog": "node scripts/generate-changelogs.mjs",
+    "changelog:check": "node scripts/generate-changelogs.mjs --check",
+    "test:unit": "node --test 'tests/unit/*.test.ts'",
+    "test:integration": "node --test 'tests/integration/*.test.ts'",
+    "test:api": "node --test 'tests/api/*.test.ts'",
+    "test:eval": "node --test 'tests/eval/*.test.ts'",
+    "test:scaffold": "node --test 'tests/scaffold/*.test.ts'",
+    "test": "npm run typecheck && node --test 'tests/unit/*.test.ts' 'tests/integration/*.test.ts' 'tests/api/*.test.ts' 'tests/eval/*.test.ts'",
     "test:live": "node tests/live.ts"
   },
   "dependencies": {
@@ -22,8 +27,12 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.18.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "prettier": "3.10.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

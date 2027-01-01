@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
-import { createFalsifyServer } from './mcp.ts'
+import { createFalsifyServer } from './mcp/mcp.ts'
 
 if (process.argv.includes('--http')) {
   const port = Number(process.env.PORT || 8765)

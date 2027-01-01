@@ -1,12 +1,58 @@
-# Falsify • idea investigation MCP v0.8
+# Falsify • v0.8
 
-Node 22.18 or newer. From a permanent checkout run `npm install` and `npm test`. The official MCP TypeScript SDK handles protocol negotiation, validation and transports; Node runs the erasable TypeScript directly. The stdio server starts on demand. No background process is needed.
+**An evidence-first pre-build falsification server for product and feature ideas.**
+
+Falsify helps founders, PMs, and coding agents answer one question before writing code: *what evidence would prove this idea is worth narrowing, testing, building, or walking away from?* It pairs historical startup-failure base rates from [Loot Drop](https://www.loot-drop.io) with live web research performed by your MCP host to produce calibrated `stop` / `narrow` / `test` / `build` verdicts.
+
+Falsify does **not** predict failure probabilities, fabricate internal operating metrics, or crawl rebuild pitches. Historical category shares guide *what to look at first*; current public evidence decides the verdict.
+
+## How it works
+
+```text
+1. research_idea(idea, kind, terms, category)
+      │  returns 5 pre-build dimensions, advisory Loot Drop weights,
+      │  playbook context, freshness/small-sample warnings & public queries
+      ▼
+2. Host web search (Codex, Claude, Antigravity, …)
+      │  checks buyer pain, paid/OSS/DIY alternatives, pricing, and at least
+      │  one dedicated incumbent shutdown / post-mortem search
+      ▼
+3. score_assessment(category, answers, opportunity?, unitCost?)
+      │  scores supplied evidence (0, 1, 2, or null) across the 5 dimensions
+      ▼
+   Weighted + unweighted diagnostic, coverage range & calibrated verdict
+```
+
+The five externally verifiable pre-build dimensions are:
+
+1. `Market Crowding & Differentiation` (Competition)
+2. `Buyer Pain & Switching Urgency` (No Market Need)
+3. `Structural Unit Economics` (Unit Economics)
+4. `Technical & Distribution Feasibility` (Product/Tech Failure)
+5. `Legal & Regulatory Exposure` (Legal/Regulatory)
+
+Internal-only failure causes (`Ran Out of Cash` and `Team/Founder Conflict`) cannot be inferred from public category rates and are always reported as unassessed internal risks requiring founder-supplied operating metrics.
+
+- **Research method:** [`prompt.md`](prompt.md) (versioned in [`PROMPT_CHANGELOG.md`](PROMPT_CHANGELOG.md))
+- **Fallback when direct Loot Drop access fails:** the host can open the returned `categoryUrl`, copy the failure count and percentage rows into `categoryEvidence` (`url` + `excerpt`), and retry. Host-supplied excerpts are validated and labeled `host-excerpt`. If both paths fail, continue the web investigation unweighted.
+- **Calibrated verdicts:** `stop` requires a direct precedent that shut down for structural reasons with no differentiating wedge; profitable indie/bootstrapped niches can still warrant `test` or `build` even when incumbents exist.
+
+## Requirements & Setup
+
+Node.js **22.18+**. From a permanent checkout run:
+
+```sh
+npm install
+npm test
+```
+
+The official MCP TypeScript SDK handles protocol negotiation, Zod validation, and transports; Node executes the erasable TypeScript directly with no build step. The stdio server starts on demand—no background process is needed.
 
 ## Connect
 
-For one workspace run `node setup.mjs` in this directory. It writes three project configurations with absolute paths for this machine. Open this folder in a trusted client and approve the local server when prompted. It refuses to overwrite different configurations.
+**Single workspace:** run `node setup.mjs` in this directory to write project configs with absolute paths for this machine (refuses to overwrite conflicting entries).
 
-For use across projects, run the desired lines from this directory. Check for an existing server named falsify first, since some clients replace an existing registration. Use one scope per client.
+**Across projects (user scope):** run the desired commands from this directory after checking for any existing `falsify` entry:
 
 ```sh
 sh connect.sh claude
@@ -14,36 +60,68 @@ sh connect.sh codex
 sh connect.sh antigravity
 ```
 
-Restart the clients. Verify with `claude mcp get falsify`, `codex mcp get falsify` and Antigravity's `/mcp`. Claude Code uses the first command. For Claude Desktop, merge the falsify entry printed by setup.mjs into mcpServers in the desktop app's developer configuration. For Antigravity IDE builds using a separate settings file, use Manage MCP Servers and merge the same entry. Keep other entries. Codex and compatible ChatGPT desktop builds use the shared Codex configuration. Availability depends on client version, workspace trust and policy.
+Restart clients and verify with `claude mcp get falsify`, `codex mcp get falsify`, and Antigravity's `/mcp`.
 
-For ChatGPT web, local stdio entries do not connect directly. Run `npm test` then `node server.mjs --http` on a machine that allows loopback listeners. This provides a stateless Streamable HTTP JSON POST endpoint at http://127.0.0.1:8765/mcp. Connect via a supported private OpenAI Secure MCP Tunnel or access-controlled gateway with a private upstream, and configure that endpoint in the account. No tunnel, OAuth or public exposure is included. Never publish this unauthenticated listener. It accepts loopback Host values and no Origin header.  Ctrl-C stops HTTP.
+- **Claude Desktop / Antigravity IDE:** merge the `falsify` entry printed by `setup.mjs` into `mcpServers` in your developer/MCP settings without removing existing entries.
+- **ChatGPT Desktop / Codex:** share the Codex configuration.
+- **ChatGPT web (loopback HTTP):** run `node server.mjs --http` (respects `PORT`, defaults to `http://127.0.0.1:8765/mcp`). This exposes a stateless Streamable HTTP JSON POST endpoint accepting only loopback `Host` values and no `Origin` header. Connect through a private OpenAI Secure MCP Tunnel or access-controlled gateway; never expose this unauthenticated listener publicly. `Ctrl-C` stops HTTP.
 
-## Research a product or feature
+**One-step macOS registration:** `sh install.command` registers user-scoped stdio entries with `claude`, `codex`, and `agy` on `PATH` and merges the Claude Desktop entry with a local backup (skipping matching entries and refusing conflicts).
 
-Use the optional `falsify_assessment` MCP prompt or ask the host to follow `prompt.md`.
+**Remove registrations:** `claude mcp remove falsify -s user`, `codex mcp remove falsify`, and `agy mcp remove falsify`.
 
-The host (e.g. Codex) uses its own web search to investigate buyer behaviour, alternatives, documented failures and reasons to walk away. The MCP supplies the research method and Loot Drop's advisory risk context. A web-enabled host is required for market research.
+Docs: [Claude](https://code.claude.com/docs/en/mcp) · [Codex/ChatGPT](https://developers.openai.com/codex/mcp/) · [Antigravity](https://antigravity.google/docs/mcp/?tab=cli) · [Private tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
 
-Call `research_idea` with a description and optional `kind` (`product` or `feature`), `proposalName`, up to four public `terms`, and a generic `category`. Only the category slug goes to Loot Drop. When available, structured Loot Drop JSON enrichment adds the category playbook, red flags, global baseline, freshness gap, and small-sample warnings, falling back to HTML parsing when JSON is unavailable. Missing shares stay null. The server no longer crawls or ranks rebuilds.
+## Repository Layout
 
-If direct access fails (including DNS errors), the tool still returns guidance and warnings. The host can open the returned `categoryUrl` and repeat the call with `categoryEvidence` containing `url` and `excerpt` (the published failure count and percentage rows, one per line). Falsify checks the URL against the category and validates the distribution. Host excerpts are labelled `host-excerpt` and their authenticity depends on the host. If both paths fail, continue the web investigation without weights.
+```text
+server.mjs               Entry point (stdio default, --http for loopback Streamable HTTP)
+prompt.md                MCP prompt / research methodology
+src/
+  server.ts              Process startup, local access checks & transport dispatch
+  domain/                Core types, pre-build & legacy scoring, research workflow
+  loot-drop/             Loot Drop JSON client, HTML fallback & 15m TTL cache
+  mcp/                   MCP server, tool/prompt registration & Zod schemas
+  rest/                  In-progress REST API layer & routes/ scaffolding
+tests/
+  unit/                  Domain, Loot Drop parser, prompt & harness tests
+  integration/           MCP SDK end-to-end tests
+  api/                   Dedicated folder for upcoming REST API endpoint tests
+  eval/                  Offline v0.8 evaluation regression gate
+  scaffold/              Intentional starter tests for learning exercises (excluded from npm test)
+  live.ts                Manual live stdio smoke check
+scripts/
+  generate-changelogs.mjs  Deterministic git-history changelog generator
+experiments/             Corpus, fixtures, scripts & evaluation artifacts
+docs/superpowers/        Design specs and implementation plans
+```
 
-Evaluation uses a clean break at the MCP boundary around five externally verifiable pre-build dimensions (`Market Crowding & Differentiation`, `Buyer Pain & Switching Urgency`, `Structural Unit Economics`, `Technical & Distribution Feasibility`, and `Legal & Regulatory Exposure`). Internal-only failure causes (`Ran Out of Cash` and `Team/Founder Conflict`) cannot be inferred from public category base rates and are flagged as unassessed internal risks requiring founder-supplied operating metrics.
+## Development & Checks
 
-The research prompt requires a dedicated incumbent shutdown search (checking whether direct incumbents or named rivals shut down, wound down, became inactive, or published a post-mortem) and applies calibrated `stop` / `narrow` / `test` / `build` verdicts—recognizing that profitable indie or bootstrapped niches can warrant a `build` verdict even when incumbents exist.
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Typecheck (`tsc --noEmit`) + `unit`, `integration`, `api`, and `eval` suites |
+| `npm run test:unit` | Run `tests/unit` |
+| `npm run test:integration` | Run `tests/integration` |
+| `npm run test:api` | Run `tests/api` |
+| `npm run test:eval` | Run `tests/eval` |
+| `npm run test:scaffold` | Run starter exercise tests in `tests/scaffold` (expected to fail until completed) |
+| `npm run test:live --silent` | Pipe a JSON input object for a live stdio `research_idea` check |
+| `npm run typecheck` | Run TypeScript typechecking |
+| `npm run lint` | Run ESLint across the repository |
+| `npm run format:check` / `format` | Check or apply Prettier formatting |
+| `npm run changelog` | Regenerate `CHANGELOG.md` and `PROMPT_CHANGELOG.md` from git history |
+| `npm run changelog:check` | Verify generated changelogs match git history (enforced in CI) |
 
-After completing the web investigation, call `score_assessment` with the same category inputs and evidence-backed answers (`0`, `1`, `2` or `null`) across the five pre-build dimensions to produce the weighted diagnostic. Missing evidence limits coverage. Historical shares cannot predict failure.
+### Automated changelogs
 
-`npm test` typechecks the server and runs offline core and SDK tests. Pipe a JSON object into `npm run test:live --silent` for a live stdio research call. The host conducts the subsequent searches.
+[`CHANGELOG.md`](CHANGELOG.md) and [`PROMPT_CHANGELOG.md`](PROMPT_CHANGELOG.md) are generated deterministically from git history with links to commits and PRs—never edited by hand. Before opening or updating a PR, run `npm run changelog` and commit the updated files. To check automatically before every push, enable the repo hook once:
 
-Remove registrations with `claude mcp remove falsify -s user`, `codex mcp remove falsify` and `agy mcp remove falsify`. Remove only the falsify entry from project or desktop configs if used.
-
-[Claude](https://code.claude.com/docs/en/mcp) · [Codex/ChatGPT](https://developers.openai.com/codex/mcp/) · [Antigravity](https://antigravity.google/docs/mcp/?tab=cli) · [Private tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
-
-## One-step macOS registration
-
-From a permanent checkout run `sh install.command`. Requires Node 22.18+, installed npm dependencies, claude, codex and agy on PATH. It registers user-scoped stdio servers with the CLIs and merges the Claude Desktop JSON entry with a local backup. It skips matching entries and refuses conflicting names. Compatible ChatGPT desktop clients use the Codex entry. This does not provision a ChatGPT web connection.
+```sh
+git config core.hooksPath .githooks
+```
 
 ## Roadmap
 
-Future work may evaluate a separate optional `diagnose_operating` MCP tool for post-launch companies with user-supplied internal operating metrics (P&L, unit costs, lost-deal history, and team/runway data).
+- **Local REST API v1 (in progress):** Expose the rubric, stateless research plans, and evidence assessments as plain JSON over loopback HTTP alongside MCP. See the [design spec](docs/superpowers/specs/2026-12-30-falsify-rest-api-design.md) and [implementation plan](docs/superpowers/plans/2026-12-30-falsify-rest-api.md). The `/v1/*` routes are not live yet.
+- **Post-launch diagnostics (`diagnose_operating`):** Future work may evaluate a separate optional `diagnose_operating` MCP tool for post-launch companies with user-supplied internal operating metrics (P&L, unit costs, lost-deal history, and team/runway data).

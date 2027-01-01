@@ -5,8 +5,8 @@ import {
   fetchSiteJson,
   parseCanonicalGlobalBaseline,
   readCategoryBundle,
-} from '../src/site-json.ts'
-import type { CategoryStats } from '../src/types.ts'
+} from '../../src/loot-drop/site-json.ts'
+import type { CategoryStats } from '../../src/domain/types.ts'
 
 const origin = 'https://www.loot-drop.io'
 const articlesUrl = origin + '/data/product-type-articles.json'

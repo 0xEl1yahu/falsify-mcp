@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { internalReadinessSummary } from '../src/prebuild-scoring.ts'
-import type { CategoryStats, PrebuildAnswers } from '../src/types.ts'
+import { internalReadinessSummary } from '../../src/domain/prebuild-scoring.ts'
+import type { CategoryStats, PrebuildAnswers } from '../../src/domain/types.ts'
 import { REGRESSION_SLICE, V08_THRESHOLDS, evaluateRegression } from './eval-regression.ts'
 import type { RegressionRun, RegressionTruth } from './eval-regression.ts'
 
@@ -102,7 +102,11 @@ test('fails when average prebuild coverage is below threshold', () => {
 })
 
 test('falls back to 0 coverage when neither coveragePercent nor weighted coverage is available', () => {
-  const runs = makePassingCohort().map(({ coveragePercent: _omitted, ...run }) => run)
+  const runs = makePassingCohort().map((run) => {
+    const next = { ...run }
+    delete next.coveragePercent
+    return next
+  })
   const report = evaluateRegression(runs, truthById, statsByCategory)
   assert.equal(report.passed, false)
   assert.equal(report.metrics.avgPrebuildCoveragePct, 0)

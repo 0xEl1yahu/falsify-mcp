@@ -1,5 +1,5 @@
-import { CAUSES } from './types.ts'
-import type { CategoryStats, Cause, HttpReader } from './types.ts'
+import { CAUSES } from '../domain/types.ts'
+import type { CategoryStats, Cause, HttpReader } from '../domain/types.ts'
 
 export const origin = 'https://www.loot-drop.io'
 const maxResponse = 4_000_000
@@ -79,7 +79,7 @@ export function httpReader(fetcher: typeof fetch = fetch): HttpReader {
         headers: { accept: 'text/html, application/xml, text/xml, text/plain' },
       })
     } catch (e) {
-      throw Error('Loot Drop HTTP request failed: ' + errorMessage(e))
+      throw Error('Loot Drop HTTP request failed: ' + errorMessage(e), { cause: e })
     }
     if (!res.ok) throw Error('Loot Drop HTTP ' + res.status)
     if (!res.body) throw Error('Empty HTTP response')

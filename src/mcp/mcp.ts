@@ -1,11 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { readFileSync } from 'node:fs'
-import { PREBUILD_DIMENSIONS } from './types.ts'
-import type { CategoryBundleReader, CategoryReader, PrebuildDimension } from './types.ts'
-import { research, assess } from './research.ts'
+import { PREBUILD_DIMENSIONS } from '../domain/types.ts'
+import type { CategoryBundleReader, CategoryReader, PrebuildDimension } from '../domain/types.ts'
+import { research, assess } from '../domain/research.ts'
 
-const method = readFileSync(new URL('../prompt.md', import.meta.url), 'utf8')
+const method = readFileSync(new URL('../../prompt.md', import.meta.url), 'utf8')
 const text = z.string().trim().min(1).max(6000)
 const reason = z.string().trim().min(1).max(2000)
 const category = z.string().trim().min(1).max(80)
