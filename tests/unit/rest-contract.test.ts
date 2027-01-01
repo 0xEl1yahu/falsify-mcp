@@ -6,11 +6,13 @@ import { PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
 import {
   InputError,
   REST_NEXT_STEP,
+  assessment,
   dimensionIds,
   researchPlan,
   restAssessmentSchema,
   restFramework,
 } from '../../src/rest/contract.ts'
+import { opportunityPoints } from '../../src/domain/scoring.ts'
 import type { CategoryBundle } from '../../src/domain/types.ts'
 
 test('framework maps each ID to one rubric', () => {
@@ -240,4 +242,142 @@ test('partial guidance stays usable', async () => {
     async () => makeBundle(40),
   )
   assert.equal(large.smallSampleWarning, false)
+})
+
+const syntheticExcerpt = {
+  url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+  excerpt:
+    '100 failures\nCompetition 40%\nNo Market Need 20%\nUnit Economics 20%\nRan Out of Cash 20%',
+}
+
+test('synthetic excerpt reproduces 75 percent coverage', async () => {
+  const result = await assessment({
+    category: 'Developer Tools',
+    categoryEvidence: syntheticExcerpt,
+    answers: {
+      market_crowding: { level: 1, evidence: 'Two paid rivals offer similar features.' },
+      buyer_pain: { level: 0, evidence: 'Three teams paid to replace manual triage.' },
+    },
+    unitCost: 100,
+  })
+  assert.equal(result.status, 'ok')
+  assert.equal(result.statsSource, 'host-excerpt')
+  assert.equal(result.risk.answeredDimensions, 2)
+  assert.equal(result.risk.unweightedScore, 25)
+  assert.ok(result.risk.weighted)
+  assert.equal(result.risk.weighted.coveragePercent, 75)
+  assert.equal(result.risk.weighted.excludedInternalWeightPercent, 20)
+  assert.equal(result.risk.weighted.score, null)
+  assert.deepEqual(result.risk.weighted.possibleRange, [25, 50])
+  assert.deepEqual(result.risk.weighted.omittedDimensions, ['feasibility', 'regulatory'])
+  assert.equal(result.requiredPriceFor20PercentGrossMarginAfter25PercentCostReduction, 93.75)
+  assert.deepEqual(
+    result.risk.vector.map((v) => v.dimension),
+    Object.keys(restFramework),
+  )
+  assert.deepEqual(Object.keys(result.risk.weighted.weights), Object.keys(restFramework))
+
+  const complete = await assessment({
+    category: 'Developer Tools',
+    categoryEvidence: syntheticExcerpt,
+    answers: {
+      market_crowding: { level: 1, evidence: 'Two paid rivals offer similar features.' },
+      buyer_pain: { level: 0, evidence: 'Three teams paid to replace manual triage.' },
+      unit_economics: { level: 2, evidence: 'Negative gross margin on public pricing.' },
+    },
+  })
+  assert.ok(complete.risk.weighted)
+  assert.equal(complete.risk.weighted.coveragePercent, 100)
+  assert.equal(complete.risk.weighted.score, 50)
+  assert.deepEqual(complete.risk.weighted.possibleRange, [50, 50])
+})
+
+test('zero is evidence and null is unknown', async () => {
+  const result = await assessment({
+    answers: {
+      market_crowding: { level: 0, evidence: 'Underserved niche.' },
+      buyer_pain: { level: null, evidence: 'No pricing data yet.' },
+    },
+    unitCost: 0,
+    opportunity: {
+      market: { value: 'high', evidence: 'Large market.' },
+      scalability: { value: 4, evidence: 'Strong automation.' },
+      difficulty: { value: 'medium', evidence: 'Moderate integration.' },
+    },
+  })
+  assert.equal(result.risk.answeredDimensions, 1)
+  assert.equal(result.risk.unweightedScore, 0)
+  const painEntry = result.risk.vector.find((v) => v.dimension === 'buyer_pain')
+  assert.equal(painEntry?.level, null)
+  assert.equal(painEntry?.evidence, 'No pricing data yet.')
+  assert.equal(result.requiredPriceFor20PercentGrossMarginAfter25PercentCostReduction, 0)
+  assert.deepEqual(
+    result.opportunity?.points,
+    opportunityPoints({ market: 'high', scalability: 4, difficulty: 'medium' }),
+  )
+
+  const empty = await assessment({ answers: {} })
+  assert.equal(empty.risk.answeredDimensions, 0)
+  assert.equal(empty.risk.unweightedScore, null)
+  assert.equal(empty.risk.weighted, null)
+  assert.ok(empty.risk.reason)
+  assert.equal('requiredPriceFor20PercentGrossMarginAfter25PercentCostReduction' in empty, false)
+})
+
+test('assessment distinguishes unavailable data from invalid inputs', async () => {
+  let calls = 0
+  const countingReader = async () => {
+    calls += 1
+    throw new Error('Upstream 429 rate limited')
+  }
+
+  for (const [bad, expectedPath] of [
+    [
+      {
+        category: 'Developer Tools',
+        categoryEvidence: { url: 'https://www.loot-drop.io/deep-dive/wrong', excerpt: 'x' },
+        answers: {},
+      },
+      'categoryEvidence.url',
+    ],
+    [{ answers: { buyer_pain: { level: 1, evidence: '   ' } } }, 'answers.buyer_pain.evidence'],
+    [{ answers: { unknown_id: { level: 1, evidence: 'x' } } }, 'answers'],
+    [{ answers: { buyer_pain: { level: 5, evidence: 'x' } } }, 'answers.buyer_pain.level'],
+    [{ answers: {}, unitCost: -1 }, 'unitCost'],
+    [
+      {
+        answers: {},
+        opportunity: { market: { value: 'high', evidence: 'x' } },
+      },
+      'opportunity.scalability',
+    ],
+  ] as const) {
+    await assert.rejects(
+      () => assessment(bad, countingReader),
+      (err: unknown) => {
+        assert(err instanceof InputError)
+        assert.equal(err.issues[0]?.path, expectedPath)
+        return true
+      },
+    )
+  }
+  assert.equal(calls, 0)
+
+  const failed = await assessment({ category: 'Developer Tools', answers: {} }, countingReader)
+  assert.equal(failed.status, 'partial')
+  assert.equal(failed.risk.weighted, null)
+  assert.equal(failed.internalReadiness.length, 2)
+  assert.ok(failed.internalReadiness.every((r) => r.status === 'unassessed_internal'))
+
+  const internalOnly = await assessment({
+    category: 'Developer Tools',
+    categoryEvidence: {
+      url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+      excerpt: '100 failures\nRan Out of Cash 60%\nTeam/Founder Conflict 40%',
+    },
+    answers: {},
+  })
+  assert.equal(internalOnly.status, 'ok')
+  assert.equal(internalOnly.risk.weighted, null)
+  assert.ok(internalOnly.risk.reason)
 })

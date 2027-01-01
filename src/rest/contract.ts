@@ -1,14 +1,16 @@
 import { z } from 'zod'
 import { prebuildFramework } from '../domain/prebuild-scoring.ts'
 import type { PrebuildDimensionSpec } from '../domain/prebuild-scoring.ts'
-import { plan, research } from '../domain/research.ts'
+import { assess, plan, research } from '../domain/research.ts'
 import { answerSchema, assessmentFields, researchSchema } from '../domain/schemas.ts'
 import { PREBUILD_DIMENSIONS } from '../domain/types.ts'
 import type {
   CategoryBundleReader,
   CategoryInput,
   CategoryReader,
+  PrebuildAnswers,
   PrebuildDimension,
+  RiskAnswer,
 } from '../domain/types.ts'
 import { categoryUrl } from '../loot-drop/site.ts'
 
@@ -131,5 +133,55 @@ export async function researchPlan(body: unknown, read?: Reader) {
     warnings: sanitizeWarnings(output.warnings),
     enrichmentWarnings: sanitizeWarnings(output.enrichmentWarnings),
     nextStep: REST_NEXT_STEP,
+  }
+}
+
+export function toPrebuildAnswers(
+  answers: Partial<Record<DimensionId, RiskAnswer | undefined>>,
+): PrebuildAnswers {
+  const mapped: PrebuildAnswers = {}
+  for (const label of PREBUILD_DIMENSIONS) {
+    const id = dimensionIds[label]
+    if (answers[id] !== undefined) {
+      mapped[label] = answers[id]
+    }
+  }
+  return mapped
+}
+
+export async function assessment(body: unknown, read?: Reader) {
+  const parsed = restAssessmentSchema.safeParse(body)
+  if (!parsed.success) throw new InputError(toInputIssues(parsed.error))
+  const input = parsed.data
+  checkCategory(input)
+  const output = await assess({ ...input, answers: toPrebuildAnswers(input.answers) }, read)
+  const weighted = output.risk.weighted
+    ? {
+        ...output.risk.weighted,
+        weights: Object.fromEntries(
+          PREBUILD_DIMENSIONS.map((label) => [
+            dimensionIds[label],
+            output.risk.weighted!.weights[label],
+          ]),
+        ) as Record<DimensionId, number>,
+        omittedDimensions: output.risk.weighted.omittedDimensions.map(
+          (label) => dimensionIds[label],
+        ),
+      }
+    : null
+
+  return {
+    ...output,
+    status: output.warnings.length ? 'partial' : 'ok',
+    warnings: sanitizeWarnings(output.warnings),
+    enrichmentWarnings: sanitizeWarnings(output.enrichmentWarnings),
+    risk: {
+      ...output.risk,
+      vector: output.risk.vector.map((entry) => ({
+        ...entry,
+        dimension: dimensionIds[entry.dimension],
+      })),
+      weighted,
+    },
   }
 }

@@ -227,5 +227,38 @@ test('GET /v1/research-plans returns 405 and blank idea returns 422', async (t) 
   assert.deepEqual(planBody.queries, ['flaky tests', 'ci retries'])
 })
 
+test('GET /v1/assessments returns 405 and synthetic POST returns 75% coverage', async (t) => {
+  const origin = await startListener(t)
+  const url = origin + '/v1/assessments'
+  const wrongMethod = await fetch(url, { method: 'GET' })
+  assert.equal(wrongMethod.status, 405)
+  assert.equal(wrongMethod.headers.get('allow'), 'POST')
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      category: 'Developer Tools',
+      categoryEvidence: {
+        url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+        excerpt:
+          '100 failures\nCompetition 40%\nNo Market Need 20%\nUnit Economics 20%\nRan Out of Cash 20%',
+      },
+      answers: {
+        market_crowding: { level: 1, evidence: 'Two paid rivals offer similar features.' },
+        buyer_pain: { level: 0, evidence: 'Three teams paid to replace manual triage.' },
+      },
+      unitCost: 100,
+    }),
+  })
+  assert.equal(res.status, 200)
+  const body = await res.json()
+  assert.equal(body.status, 'ok')
+  assert.equal(body.statsSource, 'host-excerpt')
+  assert.equal(body.risk.weighted.coveragePercent, 75)
+  assert.deepEqual(body.risk.weighted.possibleRange, [25, 50])
+  assert.equal(body.requiredPriceFor20PercentGrossMarginAfter25PercentCostReduction, 93.75)
+})
+
 test.todo('exhaustion returns 429 and Retry-After before body parsing')
 test.todo('an upstream throttle still allows partial guidance')

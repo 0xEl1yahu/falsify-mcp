@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { InputError, researchPlan, restFramework } from './contract.ts'
+import { InputError, assessment, researchPlan, restFramework } from './contract.ts'
 import type { Reader } from './contract.ts'
 
 const MAX_BODY_BYTES = 1_000_000
@@ -150,6 +150,14 @@ export async function handleRest(
       return true
     }
     await serveJson(req, res, (body) => researchPlan(body, options.read))
+    return true
+  }
+  if (req.url === '/v1/assessments') {
+    if (req.method !== 'POST') {
+      sendMethodNotAllowed(res, 'POST')
+      return true
+    }
+    await serveJson(req, res, (body) => assessment(body, options.read))
     return true
   }
   return false
