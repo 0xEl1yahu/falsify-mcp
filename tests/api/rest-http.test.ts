@@ -1363,3 +1363,37 @@ test('HTTP MCP 429 rate-limit emits rate_limited transport.request span', async 
   assert.equal(limited.attrs.rateLimitDecision, 'rate_limited')
   assert.ok(Number(limited.attrs.retryAfterSeconds) >= 1)
 })
+
+test('raw TCP POST /mcp mid-body disconnect emits error transport.request span with aborted: true', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'falsify-mcp-abort-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const traceFile = path.join(dir, 'mcp-abort.jsonl')
+  const origin = await startListener(t, { FALSIFY_TRACE_FILE: traceFile })
+  const port = Number(new URL(origin).port)
+
+  await new Promise<void>((resolve, reject) => {
+    const socket = createConnection({ host: '127.0.0.1', port }, () => {
+      socket.write(
+        `POST /mcp HTTP/1.1\r\n` +
+          `Host: 127.0.0.1:${port}\r\n` +
+          `Content-Type: application/json\r\n` +
+          `Content-Length: 500\r\n\r\n` +
+          `{"jsonrpc":"2.0","method":"tools/call"`,
+      )
+      setTimeout(() => {
+        socket.destroy()
+        resolve()
+      }, 25)
+    })
+    socket.on('error', reject)
+  })
+
+  const spans = await waitForSpans(traceFile, (list) =>
+    list.some((s) => s.op === 'transport.request' && s.interface === 'mcp-http'),
+  )
+  const abortedSpan = spans.find((s) => s.op === 'transport.request' && s.interface === 'mcp-http')!
+  assert.ok(abortedSpan)
+  assert.equal(abortedSpan.attrs.route, '/mcp')
+  assert.equal(abortedSpan.attrs.aborted, true)
+  assert.equal(abortedSpan.status, 'error')
+})

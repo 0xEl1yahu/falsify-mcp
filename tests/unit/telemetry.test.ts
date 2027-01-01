@@ -1109,3 +1109,136 @@ test('MCP stdio tool calls correlate transport.request with domain.plan, domain.
     assert.ok(errRoot)
   })
 })
+
+test('error paths never leak raw error.detail in lootdrop.bundle, lootdrop.html_fallback, or domain.assess', async () => {
+  await withTempDir(async (dir) => {
+    clearSiteJsonCache()
+    clearCategoryCache()
+
+    // 1. Primary JSON failure + htmlReader throwing secret sentinel
+    const htmlErrFile = path.join(dir, 'html-err.jsonl')
+    const htmlSentinel = 'SECRET_HTML_SENTINEL_123'
+    await withEnv(htmlErrFile, async () => {
+      await assert.rejects(
+        () =>
+          readCategoryBundle('SaaS', {
+            useCache: false,
+            fetcher: (async () => {
+              throw new Error('HTTP 500 SECRET_JSON_SENTINEL_456')
+            }) as typeof fetch,
+            htmlReader: async () => {
+              throw new Error(`HTML failed ${htmlSentinel}`)
+            },
+          }),
+        new RegExp(htmlSentinel),
+      )
+    })
+    const htmlErrRaw = fs.readFileSync(htmlErrFile, 'utf8')
+    assert.equal(htmlErrRaw.includes(htmlSentinel), false)
+    assert.equal(htmlErrRaw.includes('SECRET_JSON_SENTINEL_456'), false)
+    const htmlErrSpans = readSpans(htmlErrFile)
+    const fbSpan = htmlErrSpans.find((s) => s.op === 'lootdrop.html_fallback')!
+    const bundleErrSpan = htmlErrSpans.find((s) => s.op === 'lootdrop.bundle')!
+    assert.equal(fbSpan.status, 'error')
+    assert.equal(fbSpan.error?.detail, undefined)
+    assert.equal(fbSpan.error?.code, 'html_fallback_error')
+    assert.equal(bundleErrSpan.status, 'error')
+    assert.equal(bundleErrSpan.error?.detail, undefined)
+
+    // 2. Mid-flight abort with secret abort reason sentinel
+    const abortFile = path.join(dir, 'abort-err.jsonl')
+    const abortSentinel = 'SECRET_ABORT_SENTINEL_789'
+    const controller = new AbortController()
+    await withEnv(abortFile, async () => {
+      const promise = readCategoryBundle('SaaS', {
+        useCache: false,
+        signal: controller.signal,
+        fetcher: (async (_input: string | URL | Request, init?: RequestInit) => {
+          controller.abort(new Error(`cancelled ${abortSentinel}`))
+          init?.signal?.throwIfAborted()
+          return jsonResponse({ articles: {} })
+        }) as typeof fetch,
+      })
+      await assert.rejects(() => promise, new RegExp(abortSentinel))
+    })
+    const abortRaw = fs.readFileSync(abortFile, 'utf8')
+    assert.equal(abortRaw.includes(abortSentinel), false)
+    const abortBundle = readSpans(abortFile).find((s) => s.op === 'lootdrop.bundle')!
+    assert.equal(abortBundle.status, 'error')
+    assert.equal(abortBundle.error?.detail, undefined)
+    assert.equal(abortBundle.error?.code, 'aborted')
+
+    // 3. MCP score_assessment with mismatched categoryEvidence.url and sentinel category
+    const mismatchFile = path.join(dir, 'mismatch.jsonl')
+    const catSentinel = 'sentcatmismatchedxyz'
+    const server = createFalsifyServer()
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+    const client = new Client({ name: 'mismatch-test', version: '0.1.0' })
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
+    try {
+      await withEnv(mismatchFile, async () => {
+        const res = await client.callTool({
+          name: 'score_assessment',
+          arguments: {
+            category: catSentinel,
+            categoryEvidence: {
+              url: 'https://www.loot-drop.io/deep-dive/other-category',
+              excerpt: '100 failures\nCompetition 100%',
+            },
+            answers: {},
+          },
+        })
+        assert.equal(res.isError, true)
+      })
+    } finally {
+      await client.close().catch(() => {})
+      await server.close().catch(() => {})
+    }
+    const mismatchRaw = fs.readFileSync(mismatchFile, 'utf8')
+    assert.equal(mismatchRaw.includes(catSentinel), false)
+    assert.equal(mismatchRaw.includes('loot-drop.io'), false)
+    const assessErr = readSpans(mismatchFile).find((s) => s.op === 'domain.assess')!
+    assert.equal(assessErr.status, 'error')
+    assert.equal(assessErr.error?.code, 'excerpt_url_mismatch')
+    assert.equal(assessErr.error?.detail, undefined)
+  })
+})
+
+test('rejected JSON article with truncated avgLifespan resets truncatedFieldCount to 0 on HTML fallback', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'fallback-reset.jsonl')
+    clearSiteJsonCache()
+    clearCategoryCache()
+
+    await withEnv(traceFile, async () => {
+      const bundle = await readCategoryBundle('SaaS', {
+        useCache: false,
+        fetcher: (async (input: string | URL | Request) => {
+          if (String(input).includes('product-type-articles.json')) {
+            return jsonResponse({
+              articles: {
+                saas: {
+                  meta: {
+                    count: 50,
+                    avgLifespan: 'x'.repeat(100), // truncated before codBreakdown fails
+                    codBreakdown: [{ cause: 'Competition', percentage: 10 }], // invalid sum -> fallback
+                  },
+                },
+              },
+            })
+          }
+          return htmlResponse(VALID_HTML)
+        }) as typeof fetch,
+      })
+      assert.equal(bundle.statsSource, 'html')
+    })
+
+    const spans = readSpans(traceFile)
+    const bundleSpan = spans.find((s) => s.op === 'lootdrop.bundle')!
+    const fallbackSpan = spans.find((s) => s.op === 'lootdrop.html_fallback')!
+    assert.equal(bundleSpan.status, 'partial')
+    assert.equal(bundleSpan.attrs.statsSource, 'html')
+    assert.equal(bundleSpan.attrs.truncatedFieldCount, 0)
+    assert.equal(fallbackSpan.attrs.reasonCode, 'invalid_stats')
+  })
+})

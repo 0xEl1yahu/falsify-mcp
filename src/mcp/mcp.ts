@@ -1,15 +1,18 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { readFileSync } from 'node:fs'
+import { performance } from 'node:perf_hooks'
 import type { CategoryBundleReader, CategoryReader } from '../domain/types.ts'
 import { research, assess } from '../domain/research.ts'
 import { assessmentSchema, ideaText, researchSchema } from '../domain/schemas.ts'
 import {
+  createSpanId,
   createTraceId,
+  emitSpan,
   getTraceContext,
   isTelemetryEnabled,
   runWithTraceContext,
-  withSpan,
 } from '../domain/telemetry.ts'
+import type { TelemetryStatus } from '../domain/telemetry.ts'
 
 const method = readFileSync(new URL('../../prompt.md', import.meta.url), 'utf8')
 
@@ -59,24 +62,40 @@ async function withToolSpan<T extends ToolResponse>(
 ): Promise<T> {
   if (!isTelemetryEnabled()) return fn()
   const existing = getTraceContext()
-  const run = () =>
-    withSpan(
-      {
-        op: 'transport.request',
-        interface: existing?.interface ?? 'mcp-stdio',
-        attrs: { tool, method: 'tools/call' },
-      },
-      async (span) => {
-        const response = await fn()
-        span.setStatus(response.isError ? 'error' : 'ok')
-        return response
-      },
+  const traceId = existing?.traceId ?? createTraceId()
+  const parentSpanId = existing?.parentSpanId ?? null
+  const iface = existing?.interface ?? 'mcp-stdio'
+  const spanId = createSpanId()
+  const start = performance.now()
+  let status: TelemetryStatus = 'ok'
+  let spanError: { name: string; code: 'invalid_input' | 'internal_error' } | undefined
+
+  try {
+    const response = await runWithTraceContext(
+      { traceId, parentSpanId: spanId, interface: iface },
+      fn,
     )
-  if (existing) return run()
-  return runWithTraceContext(
-    { traceId: createTraceId(), parentSpanId: null, interface: 'mcp-stdio' },
-    run,
-  )
+    if (response.isError) {
+      status = 'error'
+    }
+    return response
+  } catch (err) {
+    status = 'error'
+    spanError = { name: 'Error', code: 'internal_error' }
+    throw err
+  } finally {
+    emitSpan({
+      traceId,
+      spanId,
+      parentSpanId,
+      durationMs: performance.now() - start,
+      interface: iface,
+      op: 'transport.request',
+      status,
+      attrs: { tool, method: 'tools/call' },
+      error: spanError,
+    })
+  }
 }
 
 export function createFalsifyServer(

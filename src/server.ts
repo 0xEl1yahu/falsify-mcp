@@ -192,82 +192,96 @@ if (process.argv.includes('--http')) {
         return
       }
 
+      const controller = new AbortController()
+      let mcpServer: ReturnType<typeof createFalsifyServer> | undefined
+      const onClose = () => {
+        if (!res.writableEnded) {
+          aborted = true
+          controller.abort(new Error('Client disconnected'))
+        }
+        void mcpServer?.close().catch(() => {})
+      }
+      res.once('close', onClose)
+
       let body: unknown
       let size = 0
       try {
-        const chunks: Buffer[] = []
-        for await (const chunk of req) {
-          const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
-          size += buf.length
-          if (size > MAX_BODY_BYTES) {
-            attrs.bodyBytes = size
-            req.resume()
-            send(
-              413,
-              {
-                error: {
-                  code: 'body_too_large',
-                  message: `Request body must not exceed ${MAX_BODY_BYTES} bytes.`,
+        try {
+          const chunks: Buffer[] = []
+          for await (const chunk of req) {
+            const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+            size += buf.length
+            if (size > MAX_BODY_BYTES) {
+              attrs.bodyBytes = size
+              req.resume()
+              send(
+                413,
+                {
+                  error: {
+                    code: 'body_too_large',
+                    message: `Request body must not exceed ${MAX_BODY_BYTES} bytes.`,
+                  },
                 },
-              },
-              { connection: 'close' },
-            )
+                { connection: 'close' },
+              )
+              return
+            }
+            chunks.push(buf)
+          }
+          attrs.bodyBytes = size
+          if (controller.signal.aborted || res.destroyed || !res.writable) {
+            if (!res.writableEnded) aborted = true
             return
           }
-          chunks.push(buf)
-        }
-        attrs.bodyBytes = size
-        if (res.destroyed || !res.writable) return
-        if (size === 0) {
+          if (size === 0) {
+            send(400, {
+              error: { code: 'invalid_json', message: 'Request body must be valid UTF-8 JSON.' },
+            })
+            return
+          }
+          const text = utf8.decode(Buffer.concat(chunks))
+          body = JSON.parse(text)
+        } catch {
+          attrs.bodyBytes = size
+          if (controller.signal.aborted || res.destroyed || !res.writable) {
+            if (!res.writableEnded) aborted = true
+            return
+          }
           send(400, {
             error: { code: 'invalid_json', message: 'Request body must be valid UTF-8 JSON.' },
           })
           return
         }
-        const text = utf8.decode(Buffer.concat(chunks))
-        body = JSON.parse(text)
-      } catch {
-        attrs.bodyBytes = size
-        if (res.destroyed || !res.writable) return
-        send(400, {
-          error: { code: 'invalid_json', message: 'Request body must be valid UTF-8 JSON.' },
-        })
-        return
-      }
 
-      const controller = new AbortController()
-      const server = createFalsifyServer({
-        category: (category: string) => {
-          controller.signal.throwIfAborted()
-          return sharedCategoryRead(category, controller.signal)
-        },
-      })
-      const transport = new StreamableHTTPServerTransport({
-        sessionIdGenerator: undefined,
-        enableJsonResponse: true,
-      })
-      res.once('close', () => {
-        if (!res.writableEnded) {
-          aborted = true
-          controller.abort(new Error('Client disconnected'))
+        mcpServer = createFalsifyServer({
+          category: (category: string) => {
+            controller.signal.throwIfAborted()
+            return sharedCategoryRead(category, controller.signal)
+          },
+        })
+        const transport = new StreamableHTTPServerTransport({
+          sessionIdGenerator: undefined,
+          enableJsonResponse: true,
+        })
+        try {
+          await mcpServer.connect(transport)
+          if (telemetry) {
+            await runWithTraceContext(
+              { traceId, parentSpanId: spanId, interface: 'mcp-http' },
+              () => transport.handleRequest(req, res, body),
+            )
+          } else {
+            await transport.handleRequest(req, res, body)
+          }
+        } catch {
+          if (!controller.signal.aborted && !res.headersSent) {
+            send(500, {
+              error: { code: 'internal_error', message: 'An unexpected error occurred.' },
+            })
+          }
         }
-        void server.close().catch(() => {})
-      })
-      try {
-        await server.connect(transport)
-        if (telemetry) {
-          await runWithTraceContext({ traceId, parentSpanId: spanId, interface: 'mcp-http' }, () =>
-            transport.handleRequest(req, res, body),
-          )
-        } else {
-          await transport.handleRequest(req, res, body)
-        }
-      } catch {
-        if (!controller.signal.aborted && !res.headersSent) {
-          send(500, {
-            error: { code: 'internal_error', message: 'An unexpected error occurred.' },
-          })
-        }
+      } finally {
+        res.off('close', onClose)
       }
     } finally {
       flush()

@@ -13,7 +13,15 @@ import {
   prebuildRiskIndex,
   internalReadinessSummary,
 } from './prebuild-scoring.ts'
-import { emitSpan, getTraceContext, isTelemetryEnabled, withSpan } from './telemetry.ts'
+import {
+  createSpanId,
+  createTraceId,
+  emitSpan,
+  getTraceContext,
+  isTelemetryEnabled,
+  runWithTraceContext,
+} from './telemetry.ts'
+import type { SpanAttrs, TelemetryStatus } from './telemetry.ts'
 import type {
   CategoryBundle,
   CategoryBundleReader,
@@ -178,7 +186,7 @@ export function plan({ idea, proposalName, terms = [], category }: ResearchInput
   const droppedTerms =
     droppedEmpty + droppedNameLeak + droppedSpecialChar + droppedDuplicate + droppedOverLimit
 
-  const emitPlan = (status: 'ok' | 'error', error?: { name: string; detail?: string }) => {
+  const emitPlan = (status: 'ok' | 'error', error?: { name: string; code: string }) => {
     if (!telemetry) return
     emitSpan({
       durationMs: performance.now() - start,
@@ -208,10 +216,14 @@ export function plan({ idea, proposalName, terms = [], category }: ResearchInput
     emitPlan('ok')
     return { name, queries: clean, category: category?.trim() || null }
   } catch (err) {
-    emitPlan('error', {
-      name: err instanceof Error ? err.name || 'Error' : 'Error',
-      detail: err instanceof Error ? err.message : undefined,
-    })
+    const msg = errorMessage(err)
+    const code =
+      msg === 'Supply a generic Loot Drop product category.'
+        ? 'category_privacy_error'
+        : msg === 'Describe the proposal or supply functional terms.'
+          ? 'invalid_input'
+          : 'domain_error'
+    emitPlan('error', { name: 'Error', code })
     throw err
   }
 }
@@ -412,19 +424,59 @@ async function assessImpl(
   }
 }
 
+type AssessErrorCode =
+  'excerpt_url_mismatch' | 'category_privacy_error' | 'invalid_input' | 'aborted' | 'domain_error'
+
+function classifyAssessErrorCode(err: unknown): AssessErrorCode {
+  const msg = errorMessage(err)
+  if (msg.startsWith('The excerpt URL must match ')) return 'excerpt_url_mismatch'
+  if (msg === 'Supply a generic Loot Drop product category.') return 'category_privacy_error'
+  if (
+    msg === 'Invalid product category' ||
+    msg === 'Supply the matching category for the excerpt.' ||
+    msg === 'Unit cost must be nonnegative and finite.'
+  ) {
+    return 'invalid_input'
+  }
+  if (
+    (err &&
+      typeof err === 'object' &&
+      'name' in err &&
+      (err as { name?: unknown }).name === 'AbortError') ||
+    msg.toLowerCase().includes('aborted')
+  ) {
+    return 'aborted'
+  }
+  return 'domain_error'
+}
+
 export async function assess(
   input: AssessmentInput,
   read: CategoryBundleReader | CategoryReader = readCategoryBundle,
 ) {
   if (!isTelemetryEnabled()) return assessImpl(input, read)
-  return withSpan({ op: 'domain.assess' }, async (span) => {
-    const output = await assessImpl(input, read)
+
+  const parentCtx = getTraceContext()
+  const traceId = parentCtx?.traceId ?? createTraceId()
+  const parentSpanId = parentCtx?.parentSpanId ?? null
+  const iface = parentCtx?.interface ?? 'rest'
+  const spanId = createSpanId()
+  const start = performance.now()
+  let status: TelemetryStatus = 'ok'
+  let attrs: SpanAttrs = {}
+  let spanError: { name: string; code: AssessErrorCode } | undefined
+
+  try {
+    const output = await runWithTraceContext(
+      { traceId, parentSpanId: spanId, interface: iface },
+      () => assessImpl(input, read),
+    )
     const { risk, internalReadiness } = output
     const internalNullCompliant = internalReadiness.every(
       (entry) => entry.status === 'unassessed_internal' && entry.level === null,
     )
-    span.setStatus(output.status)
-    span.setAttrs({
+    status = output.status
+    attrs = {
       answeredDimensions: risk.answeredDimensions,
       nullDimensions: risk.maxDimensions - risk.answeredDimensions,
       coveragePercent: risk.weighted ? risk.weighted.coveragePercent : null,
@@ -432,7 +484,23 @@ export async function assess(
       omittedCount: risk.weighted ? risk.weighted.omittedDimensions.length : 0,
       internalNullCompliant,
       unitCostPresent: input.unitCost !== undefined,
-    })
+    }
     return output
-  })
+  } catch (err) {
+    status = 'error'
+    spanError = { name: 'Error', code: classifyAssessErrorCode(err) }
+    throw err
+  } finally {
+    emitSpan({
+      traceId,
+      spanId,
+      parentSpanId,
+      durationMs: performance.now() - start,
+      interface: iface,
+      op: 'domain.assess',
+      status,
+      attrs,
+      error: spanError,
+    })
+  }
 }

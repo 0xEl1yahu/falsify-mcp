@@ -1,5 +1,13 @@
 import { distributionError } from '../domain/scoring.ts'
-import { isTelemetryEnabled, withSpan } from '../domain/telemetry.ts'
+import {
+  createSpanId,
+  createTraceId,
+  emitSpan,
+  getTraceContext,
+  isTelemetryEnabled,
+  runWithTraceContext,
+} from '../domain/telemetry.ts'
+import type { SpanAttrs, TelemetryStatus } from '../domain/telemetry.ts'
 import {
   SMALL_SAMPLE_THRESHOLD,
   categoryUrl,
@@ -231,6 +239,8 @@ type FallbackReasonCode =
   | 'aborted'
   | 'json_error'
 
+type BundleErrorCode = 'http_error' | 'timeout' | 'aborted' | 'html_fallback_error'
+
 function classifyFallbackReason(err: unknown): FallbackReasonCode {
   if (err && typeof err === 'object') {
     const name = 'name' in err ? String((err as { name?: unknown }).name) : ''
@@ -244,7 +254,7 @@ function classifyFallbackReason(err: unknown): FallbackReasonCode {
   }
   const msg = errorMessage(err).toLowerCase()
   if (msg.includes('timeout') || msg.includes('timed out')) return 'timeout'
-  if (msg.includes('aborted')) return 'aborted'
+  if (msg.includes('aborted') || msg.includes('cancel')) return 'aborted'
   if (msg.includes('invalid json') || msg.includes('invalid product-type-articles payload')) {
     return 'json_error'
   }
@@ -258,6 +268,12 @@ function classifyFallbackReason(err: unknown): FallbackReasonCode {
     return 'http_error'
   }
   return 'json_error'
+}
+
+function classifyBundleErrorCode(err: unknown): BundleErrorCode {
+  const reason = classifyFallbackReason(err)
+  if (reason === 'timeout' || reason === 'aborted' || reason === 'http_error') return reason
+  return 'html_fallback_error'
 }
 
 async function getArticles(
@@ -520,8 +536,65 @@ function parseArticleStats(
 }
 
 interface BundleSpanReporter {
-  setAttrs(attrs: Record<string, string | number | boolean | null>): void
-  setStatus(status: 'ok' | 'partial' | 'error'): void
+  setAttrs(attrs: SpanAttrs): void
+  setStatus(status: TelemetryStatus): void
+}
+
+async function runFallbackWithSpan(
+  category: string,
+  deps: SiteJsonDeps,
+  fetcher: typeof fetch,
+  useCache: boolean,
+  reasonCode: FallbackReasonCode,
+  emitTelemetry: boolean,
+): Promise<{ stats: CategoryStats; cacheHit: boolean; deduped: boolean }> {
+  const execute = async () =>
+    deps.htmlReader
+      ? { stats: await deps.htmlReader(category), cacheHit: false, deduped: false }
+      : await readCategoryWithMeta(
+          category,
+          deps.fetcher ? httpReader(fetcher, useCache ? undefined : deps.signal) : undefined,
+          useCache,
+          deps.signal,
+        )
+
+  if (!emitTelemetry) return execute()
+
+  const parentCtx = getTraceContext()
+  const traceId = parentCtx?.traceId ?? createTraceId()
+  const parentSpanId = parentCtx?.parentSpanId ?? null
+  const iface = parentCtx?.interface ?? 'rest'
+  const spanId = createSpanId()
+  const start = performance.now()
+  const attrs: SpanAttrs = { reasonCode }
+  let status: TelemetryStatus = 'ok'
+  let spanError: { name: string; code: string } | undefined
+
+  try {
+    const readMeta = await runWithTraceContext(
+      { traceId, parentSpanId: spanId, interface: iface },
+      execute,
+    )
+    attrs.cacheHit = readMeta.cacheHit
+    attrs.deduped = readMeta.deduped
+    return readMeta
+  } catch (err) {
+    status = 'error'
+    spanError = { name: 'Error', code: classifyBundleErrorCode(err) }
+    throw err
+  } finally {
+    emitSpan({
+      traceId,
+      spanId,
+      parentSpanId,
+      durationMs: performance.now() - start,
+      interface: iface,
+      op: 'lootdrop.html_fallback',
+      status,
+      attrs,
+      error: spanError,
+    })
+  }
 }
 
 async function readCategoryBundleImpl(
@@ -573,30 +646,16 @@ async function readCategoryBundleImpl(
     reasonCode: FallbackReasonCode,
   ): Promise<CategoryBundle> => {
     deps.signal?.throwIfAborted()
-    const runFallback = async (
-      fallbackSpan?: BundleSpanReporter,
-    ): Promise<{ stats: CategoryStats; cacheHit: boolean; deduped: boolean }> => {
-      const readMeta = deps.htmlReader
-        ? { stats: await deps.htmlReader(category), cacheHit: false, deduped: false }
-        : await readCategoryWithMeta(
-            category,
-            deps.fetcher ? httpReader(fetcher, useCache ? undefined : deps.signal) : undefined,
-            useCache,
-            deps.signal,
-          )
-      fallbackSpan?.setAttrs({
-        reasonCode,
-        cacheHit: readMeta.cacheHit,
-        deduped: readMeta.deduped,
-      })
-      return readMeta
-    }
-    const { stats } = span
-      ? await withSpan({ op: 'lootdrop.html_fallback', attrs: { reasonCode } }, (fallbackSpan) =>
-          runFallback(fallbackSpan),
-        )
-      : await runFallback()
+    const { stats } = await runFallbackWithSpan(
+      category,
+      deps,
+      fetcher,
+      useCache,
+      reasonCode,
+      Boolean(span),
+    )
     deps.signal?.throwIfAborted()
+    truncatedFieldCount = 0
     const bundle: CategoryBundle = {
       stats,
       statsSource: 'html',
@@ -620,7 +679,7 @@ async function readCategoryBundleImpl(
       freshnessGap: null,
       smallSampleWarning: bundle.smallSampleWarning,
       softFailureCount: 1,
-      truncatedFieldCount,
+      truncatedFieldCount: 0,
     })
     return bundle
   }
@@ -768,7 +827,45 @@ export async function readCategoryBundle(
   if (!isTelemetryEnabled()) {
     return readCategoryBundleImpl(category, url, slug, deps)
   }
-  return withSpan({ op: 'lootdrop.bundle', attrs: { slug } }, (span) =>
-    readCategoryBundleImpl(category, url, slug, deps, span),
-  )
+
+  const parentCtx = getTraceContext()
+  const traceId = parentCtx?.traceId ?? createTraceId()
+  const parentSpanId = parentCtx?.parentSpanId ?? null
+  const iface = parentCtx?.interface ?? 'rest'
+  const spanId = createSpanId()
+  const start = performance.now()
+  const attrs: SpanAttrs = { slug }
+  let status: TelemetryStatus = 'ok'
+  let spanError: { name: string; code: string } | undefined
+
+  const reporter: BundleSpanReporter = {
+    setAttrs(next) {
+      Object.assign(attrs, next)
+    },
+    setStatus(next) {
+      status = next
+    },
+  }
+
+  try {
+    return await runWithTraceContext({ traceId, parentSpanId: spanId, interface: iface }, () =>
+      readCategoryBundleImpl(category, url, slug, deps, reporter),
+    )
+  } catch (err) {
+    status = 'error'
+    spanError = { name: 'Error', code: classifyBundleErrorCode(err) }
+    throw err
+  } finally {
+    emitSpan({
+      traceId,
+      spanId,
+      parentSpanId,
+      durationMs: performance.now() - start,
+      interface: iface,
+      op: 'lootdrop.bundle',
+      status,
+      attrs,
+      error: spanError,
+    })
+  }
 }
