@@ -33,7 +33,7 @@ Evaluates each predicted comparable entity in $P_{i,5}$ (after entity canonicali
 | **`0`** | Irrelevant / invalid | Unrelated company, fabricated/non-existent entity, unresolvable alias, or the blinded target company itself (self-match). |
 
 ### Rules
-- **Entity normalization:** Ignore case, trailing legal suffixes (`Inc.`, `Ltd.`, `LLC`, `GmbH`), punctuation, and whitespace before matching against `comparable_companies` or detecting duplicates.
+- **Entity normalization:** Ignore case, diacritics, and apostrophes; collapse dotted legal acronym suffixes (`L.L.C.` → `llc`, `S.A.` → `sa`, `P.L.C.` → `plc`, `B.V.` → `bv`, `L.L.P.` → `llp`, `G.m.b.H.` → `gmbh`, `A.G.` → `ag`); strip trailing legal suffixes (`Inc.`, `Ltd.`, `LLC`, `Corp.`, `GmbH`, etc.); preserve Unicode letters/digits; and collapse punctuation/whitespace before matching against `comparable_companies` or detecting duplicates (matching `normalizeEntityName()` in [validate.ts](../../schema/validate.ts)).
 - **Cutoff hygiene (`backtest` mode):** Do not penalize a system for omitting a comparable company founded after `assessment_cutoff`, and mark a post-cutoff entity as `0` (`temporal_leak`) if the system cites post-cutoff knowledge about it.
 - **Binary relevance mapping:** `Precision@5` and `Recall@5` treat `score >= 1` as relevant for primary scoring; report strict `score >= 2` diagnostics separately.
 - **Self-match exclusion:** Returning the blinded target company itself scores `0` and triggers a self-match leak flag.

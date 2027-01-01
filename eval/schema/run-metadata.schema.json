@@ -20,6 +20,7 @@
     "run_id": {
       "type": "string",
       "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
       "description": "Unique identifier for the run directory (e.g., 2027-01-01-e3-held_out)."
     },
     "experiment": {
@@ -44,15 +45,18 @@
       "properties": {
         "provider": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         },
         "name": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         },
         "release": {
           "type": "string",
           "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
           "description": "Pinned model snapshot or release identifier (never a floating alias)."
         }
       }
@@ -64,15 +68,18 @@
       "properties": {
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         },
         "commit": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         },
         "changelog_ref": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         }
       }
     },
@@ -83,15 +90,18 @@
       "properties": {
         "version": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         },
         "commit": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         },
         "changelog_ref": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         }
       }
     },
@@ -103,7 +113,7 @@
     "ran_at": {
       "type": "string",
       "format": "date-time",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
       "description": "ISO 8601 UTC or offset-qualified timestamp when the run executed."
     }
   }

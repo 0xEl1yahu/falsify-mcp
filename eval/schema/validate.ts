@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
@@ -47,11 +47,17 @@ const HIGH_CONFIDENCE_SET = new Set<string>(HIGH_CONFIDENCE_LEVELS)
 
 const CALENDAR_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const SHA256_HEX_RE = /^[0-9a-fA-F]{64}$/
-const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/
+const ISO_DATETIME_RE =
+  /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/
+const HTTP_URL_RE = /^https?:\/\/[^\s/?#]+(?:[/?#][^\s]*)?$/
+const NO_EDGE_WHITESPACE_RE = /^\S(?:[\s\S]*\S)?$/
+const DOTTED_ACRONYM_RE = /(?:^|(?<=\s))(\p{L}(?:\.\p{L})+\.?)(?=\s|$)/gu
 const LEGAL_SUFFIX_RE =
   /\s+(?:incorporated|inc|limited|ltd|llc|llp|lp|corporation|corp|company|co|plc|gmbh|sas|sa|bv|ag)$/
 
-const nonEmptyString = z.string().trim().min(1, 'Must be a non-empty string')
+const nonEmptyString = z
+  .string()
+  .regex(NO_EDGE_WHITESPACE_RE, 'Must be a non-empty string without leading or trailing whitespace')
 
 function isValidCalendarDate(value: string): boolean {
   if (!CALENDAR_DATE_RE.test(value)) return false
@@ -68,6 +74,7 @@ function isValidCalendarDate(value: string): boolean {
 }
 
 function isValidHttpUrl(value: string): boolean {
+  if (!HTTP_URL_RE.test(value)) return false
   let parsed: URL
   try {
     parsed = new URL(value)
@@ -78,9 +85,19 @@ function isValidHttpUrl(value: string): boolean {
 }
 
 function isValidIsoDateTime(value: string): boolean {
-  if (!ISO_DATETIME_RE.test(value)) return false
-  const datePart = value.slice(0, 10)
+  const match = ISO_DATETIME_RE.exec(value)
+  if (!match) return false
+  const [, datePart, hourStr, minuteStr, secondStr, tzPart, tzHourStr, tzMinuteStr] = match
   if (!isValidCalendarDate(datePart)) return false
+  const hour = Number(hourStr)
+  const minute = Number(minuteStr)
+  const second = Number(secondStr)
+  if (hour > 23 || minute > 59 || second > 59) return false
+  if (tzPart !== 'Z') {
+    const tzHour = Number(tzHourStr)
+    const tzMinute = Number(tzMinuteStr)
+    if (tzHour > 23 || tzMinute > 59) return false
+  }
   return !Number.isNaN(Date.parse(value))
 }
 
@@ -177,6 +194,19 @@ export const EvalCaseSchema = z
         })
       }
       sourceIds.add(source.id)
+
+      if (
+        record.assessment_cutoff !== null &&
+        source.published_at !== null &&
+        source.available_at_cutoff === true &&
+        source.published_at > record.assessment_cutoff
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['supporting_sources', i, 'available_at_cutoff'],
+          message: `Source '${source.id}' published_at (${source.published_at}) is after assessment_cutoff (${record.assessment_cutoff}) and cannot have available_at_cutoff: true`,
+        })
+      }
     }
 
     const causeLabels = new Set<string>()
@@ -301,7 +331,10 @@ export function normalizeEntityName(raw: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}.]+/gu, ' ')
+    .replace(DOTTED_ACRONYM_RE, (token) => token.replace(/\./g, ''))
+    .replace(/\.+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim()
 
   while (LEGAL_SUFFIX_RE.test(normalized)) {
@@ -383,9 +416,13 @@ export function validateCorpusSplits(input: CorpusSplitsInput): CorpusSplitValid
 
       const prevSplit = seenIds.get(record.id)
       if (prevSplit !== undefined) {
-        errors.push(
-          `Duplicate case id '${record.id}' found in both '${prevSplit}' and '${expectedSplit}'`,
-        )
+        if (prevSplit === expectedSplit) {
+          errors.push(`Duplicate case id '${record.id}' in '${expectedSplit}'`)
+        } else {
+          errors.push(
+            `Duplicate case id '${record.id}' found in both '${prevSplit}' and '${expectedSplit}'`,
+          )
+        }
       } else {
         seenIds.set(record.id, expectedSplit)
       }
@@ -423,6 +460,7 @@ function runCli(datasetDir: string): number {
 
   const errors: string[] = []
   const loaded: CorpusSplitsInput = { dev: [], heldOut: [], controls: [] }
+  const failedSplits = new Set<keyof CorpusSplitsInput>()
 
   const splitFiles: ReadonlyArray<{
     key: keyof CorpusSplitsInput
@@ -436,12 +474,14 @@ function runCli(datasetDir: string): number {
 
   for (const file of splitFiles) {
     if (!existsSync(file.path)) {
+      failedSplits.add(file.key)
       errors.push(`Missing required split file: ${file.name}`)
       continue
     }
     try {
       loaded[file.key] = validateJsonlFile(file.path)
     } catch (err) {
+      failedSplits.add(file.key)
       errors.push(err instanceof Error ? err.message : String(err))
     }
   }
@@ -460,17 +500,42 @@ function runCli(datasetDir: string): number {
       } else {
         const checks: ReadonlyArray<{
           entryName: keyof Manifest['files']
+          splitKey: keyof CorpusSplitsInput
+          expectedPath: string
           actualPath: string
           actualCount: number
         }> = [
-          { entryName: 'dev', actualPath: devPath, actualCount: loaded.dev.length },
-          { entryName: 'held_out', actualPath: heldOutPath, actualCount: loaded.heldOut.length },
-          { entryName: 'controls', actualPath: controlsPath, actualCount: loaded.controls.length },
+          {
+            entryName: 'dev',
+            splitKey: 'dev',
+            expectedPath: 'dev.jsonl',
+            actualPath: devPath,
+            actualCount: loaded.dev.length,
+          },
+          {
+            entryName: 'held_out',
+            splitKey: 'heldOut',
+            expectedPath: 'held_out.jsonl',
+            actualPath: heldOutPath,
+            actualCount: loaded.heldOut.length,
+          },
+          {
+            entryName: 'controls',
+            splitKey: 'controls',
+            expectedPath: 'controls.jsonl',
+            actualPath: controlsPath,
+            actualCount: loaded.controls.length,
+          },
         ]
 
         for (const check of checks) {
           const entry = parsed.data.files[check.entryName]
-          if (!existsSync(check.actualPath)) continue
+          if (entry.path !== check.expectedPath) {
+            errors.push(
+              `manifest.json files.${check.entryName}.path mismatch (expected '${check.expectedPath}', got '${entry.path}')`,
+            )
+          }
+          if (failedSplits.has(check.splitKey)) continue
           const actualHash = sha256File(check.actualPath)
           if (entry.sha256.toLowerCase() !== actualHash) {
             errors.push(
@@ -505,9 +570,18 @@ function runCli(datasetDir: string): number {
   return 0
 }
 
+function resolveEntryPath(entry: string): string {
+  const resolved = resolve(entry)
+  try {
+    return realpathSync(resolved)
+  } catch {
+    return resolved
+  }
+}
+
 if (
   process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+  import.meta.url === pathToFileURL(resolveEntryPath(process.argv[1])).href
 ) {
   const datasetDir = process.argv[2]
   if (!datasetDir) {

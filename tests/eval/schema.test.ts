@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import test from 'node:test'
 import {
   CAUSE_CONFIDENCES,
@@ -395,8 +395,143 @@ test('validateJsonlFile handles empty files, blank lines, and reports 1-indexed 
   })
 })
 
+test('EvalCaseSchema rejects invalid URLs, padded identifiers, and contradictory temporal metadata', () => {
+  for (const badUrl of [
+    ' https://example.com',
+    'https://example.com ',
+    'https://example.com/with space',
+    'https://example.com/\n',
+    'HTTPS://example.com',
+    'https:///path-only',
+  ]) {
+    const res = EvalCaseSchema.safeParse(
+      makeValidCase({
+        supporting_sources: [
+          {
+            id: 'S01',
+            url: badUrl,
+            published_at: '2018-01-01',
+            retrieved_at: '2027-01-01',
+            available_at_cutoff: true,
+            reveals_outcome: false,
+          },
+        ],
+      }),
+    )
+    assert.equal(res.success, false, `expected url '${JSON.stringify(badUrl)}' to fail`)
+  }
+
+  for (const padded of [' F001', 'F001 ', ' F001 ', '   ', '']) {
+    assert.equal(EvalCaseSchema.safeParse(makeValidCase({ id: padded })).success, false)
+    assert.equal(EvalCaseSchema.safeParse(makeValidCase({ company: padded })).success, false)
+    assert.equal(EvalCaseSchema.safeParse(makeValidCase({ category: padded })).success, false)
+    assert.equal(EvalCaseSchema.safeParse(makeValidCase({ idea_blinded: padded })).success, false)
+    assert.equal(EvalCaseSchema.safeParse(makeValidCase({ legacy_id: padded })).success, false)
+    assert.equal(
+      EvalCaseSchema.safeParse(makeValidCase({ evidence_gaps: [padded] })).success,
+      false,
+    )
+    assert.equal(
+      EvalCaseSchema.safeParse(
+        makeValidCase({
+          causes: [
+            {
+              label: 'no_pmf',
+              role: 'primary',
+              confidence: 'founder_postmortem',
+              source_ids: [padded],
+            },
+          ],
+          supporting_sources: [
+            {
+              id: padded,
+              url: 'https://example.com/postmortem',
+              published_at: '2018-01-01',
+              retrieved_at: '2027-01-01',
+              available_at_cutoff: true,
+              reveals_outcome: false,
+            },
+          ],
+        }),
+      ).success,
+      false,
+    )
+  }
+
+  const contradictory = makeValidCase({
+    assessment_cutoff: '2019-01-01',
+    supporting_sources: [
+      {
+        id: 'S01',
+        url: 'https://example.com/postmortem',
+        published_at: '2019-01-02',
+        retrieved_at: '2027-01-01',
+        available_at_cutoff: true,
+        reveals_outcome: false,
+      },
+    ],
+  })
+  const contradictoryRes = EvalCaseSchema.safeParse(contradictory)
+  assert.equal(contradictoryRes.success, false)
+  assert.match(contradictoryRes.error.issues[0].message, /after assessment_cutoff/)
+
+  const onCutoff = makeValidCase({
+    assessment_cutoff: '2019-01-01',
+    supporting_sources: [
+      {
+        id: 'S01',
+        url: 'https://example.com/precutoff',
+        published_at: '2019-01-01',
+        retrieved_at: '2027-01-01',
+        available_at_cutoff: true,
+        reveals_outcome: false,
+      },
+    ],
+  })
+  assert.equal(EvalCaseSchema.safeParse(onCutoff).success, true)
+
+  const postCutoffUnavailable = makeValidCase({
+    assessment_cutoff: '2019-01-01',
+    supporting_sources: [
+      {
+        id: 'S01',
+        url: 'https://example.com/postmortem',
+        published_at: '2020-03-15',
+        retrieved_at: '2027-01-01',
+        available_at_cutoff: false,
+        reveals_outcome: true,
+      },
+    ],
+  })
+  assert.equal(EvalCaseSchema.safeParse(postCutoffUnavailable).success, true)
+
+  const nullPublishedAvailable = makeValidCase({
+    assessment_cutoff: '2019-01-01',
+    supporting_sources: [
+      {
+        id: 'S01',
+        url: 'https://example.com/undated',
+        published_at: null,
+        retrieved_at: '2027-01-01',
+        available_at_cutoff: true,
+        reveals_outcome: false,
+      },
+    ],
+  })
+  assert.equal(EvalCaseSchema.safeParse(nullPublishedAvailable).success, true)
+})
+
 test('validateCorpusSplits enforces unique ids, split matching, and cross-split entity isolation', () => {
   assert.equal(normalizeEntityName('Acme, Inc.'), 'acme')
+  assert.equal(normalizeEntityName('Acme L.L.C.'), 'acme')
+  assert.equal(normalizeEntityName('Foo, S.A.'), 'foo')
+  assert.equal(normalizeEntityName('Bar P.L.C.'), 'bar')
+  assert.equal(normalizeEntityName('Baz B.V.'), 'baz')
+  assert.equal(normalizeEntityName('Qux L.L.P.'), 'qux')
+  assert.equal(normalizeEntityName('Haus G.m.b.H.'), 'haus')
+  assert.equal(normalizeEntityName('Bank A.G.'), 'bank')
+  assert.equal(normalizeEntityName('株式会社テスト'), '株式会社テスト')
+  assert.equal(normalizeEntityName('Société Générale S.A.'), 'societe generale')
   assert.equal(normalizeEntityName("Byju's"), 'byjus')
   assert.equal(normalizeEntityName('Co'), 'co')
 
@@ -412,13 +547,25 @@ test('validateCorpusSplits enforces unique ids, split matching, and cross-split 
   assert.deepEqual(clean.errors, [])
 
   const leaky = validateCorpusSplits({
-    dev: [makeValidCase({ id: 'D001', company: 'Acme, Inc.', split: 'dev' })],
-    heldOut: [makeValidCase({ id: 'H001', company: 'acme', split: 'held_out' })],
+    dev: [
+      makeValidCase({ id: 'D001', company: 'Acme L.L.C.', split: 'dev' }),
+      makeValidCase({ id: 'D001', company: '株式会社テスト', split: 'dev' }),
+    ],
+    heldOut: [
+      makeValidCase({ id: 'H001', company: 'acme', split: 'held_out' }),
+      makeValidCase({ id: 'H002', company: '株式会社テスト', split: 'held_out' }),
+    ],
     controls: [makeValidCase({ id: 'D001', company: 'Airbnb', split: 'dev' })],
   })
   assert.equal(leaky.valid, false)
-  assert.ok(leaky.errors.some((e) => e.includes('Entity leakage')))
-  assert.ok(leaky.errors.some((e) => e.includes("Duplicate case id 'D001'")))
+  assert.ok(leaky.errors.some((e) => e.includes('Entity leakage') && e.includes('acme')))
+  assert.ok(leaky.errors.some((e) => e.includes('株式会社テスト')))
+  assert.ok(leaky.errors.some((e) => e.includes("Duplicate case id 'D001' in 'dev'")))
+  assert.ok(
+    leaky.errors.some((e) =>
+      e.includes("Duplicate case id 'D001' found in both 'dev' and 'control'"),
+    ),
+  )
   assert.ok(leaky.errors.some((e) => e.includes("mismatched split 'dev'")))
 })
 
@@ -441,12 +588,24 @@ test('RunMetadataSchema validates provenance fields strictly', () => {
     RunMetadataSchema.safeParse(makeValidRunMetadata({ corpus_sha256: 'abc123' })).success,
     false,
   )
+  for (const badDateTime of [
+    '2027-01-01T00:00:00',
+    '2027-02-30T00:00:00Z',
+    '2027-01-01T24:00:00Z',
+    '2027-01-01T23:60:00Z',
+    '2027-01-01T23:59:60Z',
+    '2027-01-01T00:00:00+24:00',
+    '2027-01-01T00:00:00-25:00',
+    '2027-01-01T00:00:00+05:60',
+  ]) {
+    assert.equal(
+      RunMetadataSchema.safeParse(makeValidRunMetadata({ ran_at: badDateTime })).success,
+      false,
+      `expected ran_at '${badDateTime}' to fail`,
+    )
+  }
   assert.equal(
-    RunMetadataSchema.safeParse(makeValidRunMetadata({ ran_at: '2027-01-01T00:00:00' })).success,
-    false,
-  )
-  assert.equal(
-    RunMetadataSchema.safeParse(makeValidRunMetadata({ ran_at: '2027-02-30T00:00:00Z' })).success,
+    RunMetadataSchema.safeParse(makeValidRunMetadata({ run_id: ' run-1 ' })).success,
     false,
   )
   assert.equal(RunMetadataSchema.safeParse({ ...makeValidRunMetadata(), extra: 1 }).success, false)
@@ -532,5 +691,38 @@ test('CLI validates dataset directory and manifest hashes', () => {
     assert.equal(failRun.status, 1)
     assert.match(failRun.stderr, /sha256 mismatch/)
     assert.match(failRun.stderr, /count mismatch/)
+
+    const wrongPathManifest: Manifest = {
+      ...validManifest,
+      files: {
+        ...validManifest.files,
+        dev: { path: 'other.jsonl', sha256: sha256(devText), count: 1 },
+      },
+    }
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(wrongPathManifest, null, 2))
+    const wrongPathRun = spawnSync(process.execPath, ['eval/schema/validate.ts', dir], {
+      encoding: 'utf8',
+    })
+    assert.equal(wrongPathRun.status, 1)
+    assert.match(wrongPathRun.stderr, /files\.dev\.path mismatch/)
+
+    // Invalid JSONL file should not trigger a spurious manifest count/sha256 mismatch
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(validManifest, null, 2))
+    writeFileSync(join(dir, 'dev.jsonl'), '{bad json}\n')
+    const invalidJsonlRun = spawnSync(process.execPath, ['eval/schema/validate.ts', dir], {
+      encoding: 'utf8',
+    })
+    assert.equal(invalidJsonlRun.status, 1)
+    assert.match(invalidJsonlRun.stderr, /invalid JSON/)
+    assert.doesNotMatch(invalidJsonlRun.stderr, /files\.dev\.count mismatch/)
+    assert.doesNotMatch(invalidJsonlRun.stderr, /files\.dev\.sha256 mismatch/)
+
+    // Symlinked CLI invocation must execute instead of silently exiting 0
+    writeFileSync(join(dir, 'dev.jsonl'), devText)
+    const symlinkPath = join(dir, 'validate-link.ts')
+    symlinkSync(resolve('eval/schema/validate.ts'), symlinkPath)
+    const symlinkOk = spawnSync(process.execPath, [symlinkPath, dir], { encoding: 'utf8' })
+    assert.equal(symlinkOk.status, 0)
+    assert.match(symlinkOk.stdout, /OK: dev=1, held_out=1, controls=1 \(manifest verified\)/)
   })
 })

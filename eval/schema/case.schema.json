@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://falsify-mcp.local/eval/schema/case.schema.json",
   "title": "Falsify Eval v2 Ground-Truth Case",
-  "description": "Canonical ground-truth case schema for Falsify Evaluation Suite v2. Cross-field invariants (unique supporting_sources[].id, unique causes[].label, valid cause.source_ids references, and high-confidence causes with empty source_ids requiring evidence_gaps to include 'missing_supporting_sources') plus strict calendar-date checks are enforced by eval/schema/validate.ts.",
+  "description": "Canonical ground-truth case schema for Falsify Evaluation Suite v2. Cross-field invariants (unique supporting_sources[].id, unique causes[].label, valid cause.source_ids references, contradictory temporal metadata where available_at_cutoff is true with published_at > assessment_cutoff, and high-confidence causes with empty source_ids requiring evidence_gaps to include 'missing_supporting_sources') plus strict calendar-date checks are enforced by eval/schema/validate.ts.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,21 +24,25 @@
     "id": {
       "type": "string",
       "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
       "description": "Unique stable identifier for this case across all dataset splits."
     },
     "company": {
       "type": "string",
       "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
       "description": "Canonical company/entity name (used for split-level entity deduplication; never sent blinded to the model)."
     },
     "category": {
       "type": "string",
       "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
       "description": "Generic market category label."
     },
     "idea_blinded": {
       "type": "string",
       "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
       "description": "Company-name-blinded description of the business concept."
     },
     "assessment_cutoff": {
@@ -103,13 +107,15 @@
       "type": "array",
       "items": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
       },
       "description": "Explicit flags documenting known evidence gaps (e.g., 'missing_assessment_cutoff', 'missing_supporting_sources')."
     },
     "legacy_id": {
       "type": "string",
       "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
       "description": "Optional identifier from legacy v0.8 ground_truth.json when migrated."
     },
     "notes": {
@@ -176,7 +182,8 @@
           "type": "array",
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
           },
           "uniqueItems": true
         }
@@ -196,12 +203,13 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
         },
         "url": {
           "type": "string",
           "format": "uri",
-          "pattern": "^https?://"
+          "pattern": "^https?://[^\\s/?#]+(?:[/?#][^\\s]*)?$"
         },
         "published_at": {
           "type": ["string", "null"],

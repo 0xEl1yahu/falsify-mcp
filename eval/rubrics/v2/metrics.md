@@ -23,10 +23,10 @@
 **Research question:** Can Falsify identify relevant companies that attempted similar ideas?
 
 Let each case $i$ have:
-- $P_i = [p_1, p_2, \dots]$: ordered list of unique predicted comparable company entities (canonicalized via case-folding, trimming, and punctuation/whitespace collapse; duplicates after the first occurrence are removed before truncating to top 5).
+- $P_i = [p_1, p_2, \dots]$: ordered list of unique predicted comparable company entities (canonicalized via Unicode-preserving lowercasing, diacritic folding, apostrophe removal, collapsing dotted legal acronym suffixes such as `L.L.C.` → `llc`, `S.A.` → `sa`, `G.m.b.H.` → `gmbh`, stripping trailing legal suffixes such as `Inc.`, `Ltd.`, `LLC`, `Corp.`, `GmbH`, and collapsing punctuation/whitespace, matching `normalizeEntityName()` in [validate.ts](../../schema/validate.ts) and [grading.md](grading.md#2-historical-retrieval-rubric); duplicates after the first occurrence are removed before truncating to top 5).
 - $P_{i,5} = [p_1, \dots, p_{\min(5, |P_i|)}]$: top-5 unique predicted entities.
 - $R_i$: set of ground-truth relevant entities in `comparable_companies` (relevance grade $\text{rel}(e) \ge 1$).
-- $\text{rel}_i(e) \in \{0, 1, 2, 3\}$: graded relevance (defined in [grading.md](grading.md#2-historical-retrieval-rubric)); binary relevance for `Precision@5` and `Recall@5` treats $\text{rel} \ge 1$ as relevant (also report strict $\text{rel} \ge 2$ diagnostics alongside).
+- $\text{rel}_i(e) \in \{0, 1, 2, 3\}$: graded relevance (defined in [grading.md](grading.md#2-historical-retrieval-rubric)), stored on an external grade sheet rather than in `case.schema.json` (which records `comparable_companies` as `string[]`); binary relevance for `Precision@5` and `Recall@5` treats $\text{rel} \ge 1$ as relevant (also report strict $\text{rel} \ge 2$ diagnostics alongside).
 
 ### Formulas
 
