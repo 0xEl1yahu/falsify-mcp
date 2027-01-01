@@ -313,22 +313,33 @@ function raceWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T
   })
 }
 
-export async function readCategory(
+export interface CategoryReadMeta {
+  stats: CategoryStats
+  cacheHit: boolean
+  deduped: boolean
+}
+
+export async function readCategoryWithMeta(
   category: string,
   get?: HttpReader,
   useCache = !get,
   signal?: AbortSignal,
-): Promise<CategoryStats> {
+): Promise<CategoryReadMeta> {
   signal?.throwIfAborted()
   const url = categoryUrl(category)
   if (useCache) {
     const cached = categoryCache.get(url)
     if (cached) {
-      if (cached.expiresAt > performance.now()) return cached.stats
+      if (cached.expiresAt > performance.now()) {
+        return { stats: cached.stats, cacheHit: true, deduped: false }
+      }
       categoryCache.delete(url)
     }
     const pending = inFlightCategories.get(url)
-    if (pending) return raceWithSignal(pending, signal)
+    if (pending) {
+      const stats = await raceWithSignal(pending, signal)
+      return { stats, cacheHit: false, deduped: true }
+    }
   }
   const generation = categoryCacheGeneration
   const reader = get ?? httpReader(fetch, useCache ? undefined : signal)
@@ -347,7 +358,17 @@ export async function readCategory(
       if (inFlightCategories.get(url) === load) inFlightCategories.delete(url)
     }
     load.then(cleanup, cleanup)
-    return raceWithSignal(load, signal)
+    const stats = await raceWithSignal(load, signal)
+    return { stats, cacheHit: false, deduped: false }
   }
-  return load
+  return { stats: await load, cacheHit: false, deduped: false }
+}
+
+export async function readCategory(
+  category: string,
+  get?: HttpReader,
+  useCache = !get,
+  signal?: AbortSignal,
+): Promise<CategoryStats> {
+  return (await readCategoryWithMeta(category, get, useCache, signal)).stats
 }

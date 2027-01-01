@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import {
   createSpanId,
   createTraceId,
@@ -13,6 +15,10 @@ import {
   withSpan,
 } from '../../src/domain/telemetry.ts'
 import type { SpanRecord } from '../../src/domain/telemetry.ts'
+import { assess, plan } from '../../src/domain/research.ts'
+import { clearSiteJsonCache, readCategoryBundle } from '../../src/loot-drop/site-json.ts'
+import { clearCategoryCache, readCategory } from '../../src/loot-drop/site.ts'
+import { createFalsifyServer } from '../../src/mcp/mcp.ts'
 
 async function withEnv(value: string | undefined, fn: () => Promise<void> | void): Promise<void> {
   const prev = process.env.FALSIFY_TRACE_FILE
@@ -487,5 +493,619 @@ test('sanitizeAttrs bounds array scanning on huge sparse and non-string arrays',
     assert.equal(tailAccessed, false)
     const [span] = readSpans(traceFile)
     assert.deepEqual(span.attrs.softFailures, ['first'])
+  })
+})
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
+function htmlResponse(body: string, status = 200): Response {
+  return new Response(body, {
+    status,
+    headers: { 'content-type': 'text/html' },
+  })
+}
+
+const VALID_COD = [
+  { cause: 'Competition', percentage: 40 },
+  { cause: 'No Market Need', percentage: 20 },
+  { cause: 'Unit Economics', percentage: 20 },
+  { cause: 'Ran Out of Cash', percentage: 20 },
+]
+
+const VALID_HTML =
+  '<html><body>100 failures<br>Competition 40%<br>No Market Need 20%<br>Unit Economics 20%<br>Ran Out of Cash 20%</body></html>'
+
+test('domain.plan records exact drop counts, stays synchronous, and leaks no sentinel text', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'plan.jsonl')
+    const secretIdea =
+      'StealthVaultXyz automates internal payroll compliance without manual spreadsheets'
+    const secretTerm = 'stealthvaultxyz payroll'
+    const specialTerm = 'site:example.com'
+
+    await withEnv(traceFile, () => {
+      const spec = plan({
+        idea: secretIdea,
+        category: 'Developer Tools',
+        terms: [
+          secretTerm,
+          specialTerm,
+          'payroll',
+          'Payroll',
+          'compliance',
+          'automation',
+          'workflows',
+          'auditing',
+        ],
+      })
+      assert.deepEqual(spec.queries, ['payroll', 'compliance', 'automation', 'workflows'])
+      assert.equal(spec.name, 'StealthVaultXyz')
+
+      assert.throws(
+        () =>
+          plan({
+            idea: 'StealthVaultXyz helps teams',
+            category: 'StealthVaultXyz Tools',
+            terms: ['payroll'],
+          }),
+        /Supply a generic Loot Drop product category\./,
+      )
+    })
+
+    const raw = fs.readFileSync(traceFile, 'utf8')
+    assert.equal(raw.includes('StealthVaultXyz'), false)
+    assert.equal(raw.includes('stealthvaultxyz'), false)
+    assert.equal(raw.includes(secretIdea), false)
+    assert.equal(raw.includes(specialTerm), false)
+    assert.equal(raw.includes('payroll'), false)
+
+    const spans = readSpans(traceFile)
+    assert.equal(spans.length, 2)
+
+    const ok = spans[0]
+    assert.equal(ok.op, 'domain.plan')
+    assert.equal(ok.status, 'ok')
+    assert.deepEqual(ok.attrs, {
+      rawTermCount: 8,
+      finalQueryCount: 4,
+      droppedTerms: 4,
+      droppedNameLeak: 1,
+      droppedSpecialChar: 1,
+      droppedDuplicate: 1,
+      droppedOverLimit: 1,
+      implicitNameDetected: true,
+    })
+
+    const failed = spans[1]
+    assert.equal(failed.op, 'domain.plan')
+    assert.equal(failed.status, 'error')
+    assert.equal(failed.error?.name, 'Error')
+  })
+})
+
+test('lootdrop.bundle tracks cacheHit, deduped, droppedDirtyRows, freshnessGap, softFailureCount, and truncatedFieldCount', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'bundle.jsonl')
+    clearSiteJsonCache()
+    clearCategoryCache()
+
+    let releaseArticles!: () => void
+    const articlesGate = new Promise<void>((resolve) => {
+      releaseArticles = resolve
+    })
+
+    const articlesPayload = {
+      generatedAt: '2026-12-01',
+      articles: {
+        saas: {
+          meta: {
+            name: 'SaaS',
+            count: 35,
+            totalBurnedFormatted: '$10M',
+            avgLifespan: 'x'.repeat(80), // truncated #1
+            codBreakdown: VALID_COD,
+          },
+          foundersPlaybook: {
+            redFlags: ['a', 'b', 'c', 'd', 'e'], // truncated #2 (list cap 4)
+            metricsToWatch: ['m'.repeat(300)], // truncated #3 (item cap 240)
+            keyTakeaways: ['k1', 'k2'],
+          },
+          relatedTypes: [
+            { slug: 'fintech', reason: 'similar churn' },
+            { slug: 's'.repeat(100), reason: 'r'.repeat(300) }, // truncated #4 (slug) + #5 (reason)
+            { slug: 'devtools', reason: 'same buyer' },
+            { slug: 'extra', reason: 'over cap' }, // truncated #6 (list cap 3)
+          ],
+        },
+        'developer-tools': {
+          meta: {
+            name: 'Developer Tools',
+            count: 100,
+            codBreakdown: VALID_COD,
+          },
+        },
+      },
+    }
+
+    const fetcher = (async (input: string | URL | Request) => {
+      const url = String(input)
+      if (url.includes('product-type-articles.json')) {
+        await articlesGate
+        return jsonResponse(articlesPayload)
+      }
+      if (url.includes('database-stats')) {
+        return jsonResponse({
+          topCauses: [
+            { cause: 'Competition', count: 50 },
+            { cause: 'Not A Real Cause', count: 5 },
+            { cause: 'No Market Need', count: -1 },
+          ],
+        })
+      }
+      if (url.includes('database-explore')) {
+        return jsonResponse({ total: 120 })
+      }
+      throw new Error('Unexpected URL: ' + url)
+    }) as typeof fetch
+
+    await withEnv(traceFile, async () => {
+      const p1 = readCategoryBundle('SaaS', { fetcher, useCache: true })
+      const p2 = readCategoryBundle('Developer Tools', { fetcher, useCache: true })
+      releaseArticles()
+      const [b1, b2] = await Promise.all([p1, p2])
+      assert.equal(b1.statsSource, 'json')
+      assert.equal(b2.statsSource, 'json')
+      assert.equal(b1.freshnessGap, 85)
+      assert.equal(b1.smallSampleWarning, true)
+      assert.equal(b2.smallSampleWarning, false)
+
+      // Warm cache hit
+      const b3 = await readCategoryBundle('SaaS', { fetcher, useCache: true })
+      assert.equal(b3.statsSource, 'json')
+    })
+
+    clearSiteJsonCache()
+    clearCategoryCache()
+
+    const spans = readSpans(traceFile)
+    assert.equal(spans.length, 3)
+
+    const bySlug = spans.map((s) => s.attrs)
+    const cold = bySlug.find((a) => a.slug === 'saas' && a.cacheHit === false)!
+    const dedup = bySlug.find((a) => a.slug === 'developer-tools')!
+    const warm = bySlug.find((a) => a.slug === 'saas' && a.cacheHit === true)!
+
+    const coldSpan = spans.find((s) => s.attrs === cold)!
+    assert.equal(coldSpan.op, 'lootdrop.bundle')
+    assert.equal(coldSpan.status, 'partial')
+    assert.deepEqual(cold, {
+      slug: 'saas',
+      statsSource: 'json',
+      cacheHit: false,
+      deduped: false,
+      droppedDirtyRows: 2,
+      freshnessGap: 85,
+      smallSampleWarning: true,
+      softFailureCount: 0,
+      truncatedFieldCount: 6,
+    })
+
+    assert.equal(dedup.deduped, true)
+    assert.equal(dedup.cacheHit, false)
+    assert.equal(dedup.smallSampleWarning, false)
+    assert.equal(dedup.truncatedFieldCount, 0)
+
+    assert.equal(warm.cacheHit, true)
+    assert.equal(warm.deduped, false)
+
+    // Clean bundle with zero warnings marks status 'ok'
+    const cleanTraceFile = path.join(dir, 'bundle-ok.jsonl')
+    const cleanFetcher = (async (input: string | URL | Request) => {
+      const url = String(input)
+      if (url.includes('product-type-articles.json')) {
+        return jsonResponse({
+          generatedAt: '2026-12-01',
+          articles: {
+            saas: { meta: { name: 'SaaS', count: 50, codBreakdown: VALID_COD } },
+          },
+        })
+      }
+      if (url.includes('database-stats')) {
+        return jsonResponse({ topCauses: [{ cause: 'Competition', count: 50 }] })
+      }
+      if (url.includes('database-explore')) {
+        return jsonResponse({ total: 55 })
+      }
+      throw new Error('Unexpected URL: ' + url)
+    }) as typeof fetch
+
+    await withEnv(cleanTraceFile, async () => {
+      const bundle = await readCategoryBundle('SaaS', { fetcher: cleanFetcher, useCache: false })
+      assert.equal(bundle.statsSource, 'json')
+      assert.deepEqual(bundle.enrichmentWarnings, [])
+    })
+    const [cleanSpan] = readSpans(cleanTraceFile)
+    assert.equal(cleanSpan.op, 'lootdrop.bundle')
+    assert.equal(cleanSpan.status, 'ok')
+    assert.equal(cleanSpan.attrs.softFailureCount, 0)
+    assert.equal(cleanSpan.attrs.droppedDirtyRows, 0)
+    assert.equal(cleanSpan.attrs.truncatedFieldCount, 0)
+  })
+})
+
+test('lootdrop.html_fallback records safe reasonCode, cacheHit, deduped, and nests under lootdrop.bundle', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'fallback.jsonl')
+    clearSiteJsonCache()
+    clearCategoryCache()
+
+    // Verify public readCategory() still returns plain CategoryStats with no metadata leakage.
+    const directStats = await readCategory('SaaS', async () => VALID_HTML, false)
+    assert.equal('cacheHit' in directStats, false)
+    assert.equal('deduped' in directStats, false)
+
+    // 1. Test concurrent dedup + warm cacheHit on HTML fallback when JSON fails with HTTP 500
+    let releaseHtml!: () => void
+    const htmlGate = new Promise<void>((resolve) => {
+      releaseHtml = resolve
+    })
+    let htmlCalls = 0
+    const secretErrMsg = 'RAW_UPSTREAM_SECRET_TOKEN_777'
+
+    const failingFetcher = (async (input: string | URL | Request) => {
+      const url = String(input)
+      if (url.includes('product-type-articles.json')) {
+        throw new Error('Loot Drop HTTP 500 ' + secretErrMsg)
+      }
+      if (url.includes('/deep-dive/')) {
+        htmlCalls += 1
+        await htmlGate
+        return htmlResponse(VALID_HTML)
+      }
+      return jsonResponse({}, 500)
+    }) as typeof fetch
+
+    await withEnv(traceFile, async () => {
+      const p1 = readCategoryBundle('SaaS', { fetcher: failingFetcher, useCache: true })
+      const p2 = readCategoryBundle('SaaS', { fetcher: failingFetcher, useCache: true })
+      // Give microtasks a turn so p1/p2 reach the HTML fetch
+      await new Promise((resolve) => setTimeout(resolve, 15))
+      releaseHtml()
+      const [b1, b2] = await Promise.all([p1, p2])
+      assert.equal(b1.statsSource, 'html')
+      assert.equal(b2.statsSource, 'html')
+
+      // Third call hits warm HTML cache
+      const b3 = await readCategoryBundle('SaaS', { fetcher: failingFetcher, useCache: true })
+      assert.equal(b3.statsSource, 'html')
+    })
+
+    assert.equal(htmlCalls, 1)
+    const fallbackSpans = readSpans(traceFile)
+    const htmlSpans = fallbackSpans.filter((s) => s.op === 'lootdrop.html_fallback')
+    const bundleSpans = fallbackSpans.filter((s) => s.op === 'lootdrop.bundle')
+    assert.equal(htmlSpans.length, 3)
+    assert.equal(bundleSpans.length, 3)
+
+    // Verify zero raw error message leakage in attrs of html_fallback
+    for (const hs of htmlSpans) {
+      assert.equal(hs.attrs.reasonCode, 'http_error')
+      assert.equal(JSON.stringify(hs.attrs).includes(secretErrMsg), false)
+      const parent = bundleSpans.find((b) => b.spanId === hs.parentSpanId)
+      assert.ok(parent, 'html_fallback must nest under lootdrop.bundle')
+      assert.equal(parent.traceId, hs.traceId)
+      assert.equal(parent.status, 'partial')
+      assert.equal(parent.attrs.statsSource, 'html')
+    }
+
+    assert.equal(
+      htmlSpans.some((s) => s.attrs.cacheHit === false && s.attrs.deduped === false),
+      true,
+    )
+    assert.equal(
+      htmlSpans.some((s) => s.attrs.cacheHit === false && s.attrs.deduped === true),
+      true,
+    )
+    assert.equal(
+      htmlSpans.some((s) => s.attrs.cacheHit === true && s.attrs.deduped === false),
+      true,
+    )
+
+    // 2. Test distinct reasonCode classifications: missing_slug, invalid_article, invalid_stats, timeout, aborted, json_error
+    const cases: { name: string; expected: string; fetcher: typeof fetch }[] = [
+      {
+        name: 'missing_slug',
+        expected: 'missing_slug',
+        fetcher: (async (input: string | URL | Request) =>
+          String(input).includes('articles.json')
+            ? jsonResponse({ articles: {} })
+            : htmlResponse(VALID_HTML)) as typeof fetch,
+      },
+      {
+        name: 'invalid_article',
+        expected: 'invalid_article',
+        fetcher: (async (input: string | URL | Request) =>
+          String(input).includes('articles.json')
+            ? jsonResponse({ articles: { saas: 'not-an-object' } })
+            : htmlResponse(VALID_HTML)) as typeof fetch,
+      },
+      {
+        name: 'invalid_stats',
+        expected: 'invalid_stats',
+        fetcher: (async (input: string | URL | Request) =>
+          String(input).includes('articles.json')
+            ? jsonResponse({ articles: { saas: { meta: { count: 0, codBreakdown: [] } } } })
+            : htmlResponse(VALID_HTML)) as typeof fetch,
+      },
+      {
+        name: 'timeout',
+        expected: 'timeout',
+        fetcher: (async (input: string | URL | Request) => {
+          if (String(input).includes('articles.json')) {
+            const err = new Error('timed out')
+            err.name = 'TimeoutError'
+            throw err
+          }
+          return htmlResponse(VALID_HTML)
+        }) as typeof fetch,
+      },
+      {
+        name: 'aborted',
+        expected: 'aborted',
+        fetcher: (async (input: string | URL | Request) => {
+          if (String(input).includes('articles.json')) {
+            const err = new Error('aborted')
+            err.name = 'AbortError'
+            throw err
+          }
+          return htmlResponse(VALID_HTML)
+        }) as typeof fetch,
+      },
+      {
+        name: 'json_error',
+        expected: 'json_error',
+        fetcher: (async (input: string | URL | Request) =>
+          String(input).includes('articles.json')
+            ? new Response('{invalid-json', { status: 200 })
+            : htmlResponse(VALID_HTML)) as typeof fetch,
+      },
+    ]
+
+    for (const c of cases) {
+      clearSiteJsonCache()
+      clearCategoryCache()
+      const file = path.join(dir, `reason-${c.name}.jsonl`)
+      await withEnv(file, async () => {
+        const bundle = await readCategoryBundle('SaaS', { fetcher: c.fetcher, useCache: false })
+        assert.equal(bundle.statsSource, 'html')
+      })
+      const spans = readSpans(file)
+      const fb = spans.find((s) => s.op === 'lootdrop.html_fallback')!
+      assert.equal(fb.attrs.reasonCode, c.expected, `expected ${c.expected} for ${c.name}`)
+    }
+
+    clearSiteJsonCache()
+    clearCategoryCache()
+  })
+})
+
+test('domain.assess records metrics, nests child spans, and leaks zero evidence/proposal text', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'assess.jsonl')
+    clearSiteJsonCache()
+    clearCategoryCache()
+
+    const secretProposal = 'AcmeStealthProject999'
+    const secretEvidence = 'PRIVATE_EVIDENCE_SENTINEL_888'
+    const secretExcerpt =
+      '100 failures\nCompetition 40%\nNo Market Need 20%\nUnit Economics 20%\nRan Out of Cash 20%'
+
+    await withEnv(traceFile, async () => {
+      const ok = await assess({
+        category: 'Developer Tools',
+        categoryEvidence: {
+          url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+          excerpt: secretExcerpt,
+        },
+        answers: {
+          'Market Crowding & Differentiation': { level: 1, evidence: secretEvidence },
+          'Buyer Pain & Switching Urgency': { level: 0, evidence: secretEvidence },
+        },
+        unitCost: 100,
+      })
+      assert.equal(ok.status, 'ok')
+
+      // Partial status when category reader fails
+      const partial = await assess(
+        {
+          category: 'Developer Tools',
+          answers: {
+            'Market Crowding & Differentiation': { level: 2, evidence: secretEvidence },
+          },
+        },
+        async () => {
+          throw new Error('upstream down')
+        },
+      )
+      assert.equal(partial.status, 'partial')
+
+      // Error status when proposalName leaks into category
+      await assert.rejects(
+        () =>
+          assess({
+            proposalName: secretProposal,
+            category: `${secretProposal} Suite`,
+            answers: {},
+          }),
+        /Supply a generic Loot Drop product category\./,
+      )
+    })
+
+    const raw = fs.readFileSync(traceFile, 'utf8')
+    assert.equal(raw.includes(secretProposal), false)
+    assert.equal(raw.includes(secretEvidence), false)
+    assert.equal(raw.includes('100 failures'), false)
+
+    const spans = readSpans(traceFile)
+    assert.equal(spans.length, 3)
+
+    assert.equal(spans[0].op, 'domain.assess')
+    assert.equal(spans[0].status, 'ok')
+    assert.deepEqual(spans[0].attrs, {
+      answeredDimensions: 2,
+      nullDimensions: 3,
+      coveragePercent: 75,
+      weightedScorePresent: false,
+      omittedCount: 2,
+      internalNullCompliant: true,
+      unitCostPresent: true,
+    })
+
+    assert.equal(spans[1].op, 'domain.assess')
+    assert.equal(spans[1].status, 'partial')
+    assert.deepEqual(spans[1].attrs, {
+      answeredDimensions: 1,
+      nullDimensions: 4,
+      coveragePercent: null,
+      weightedScorePresent: false,
+      omittedCount: 0,
+      internalNullCompliant: true,
+      unitCostPresent: false,
+    })
+
+    assert.equal(spans[2].op, 'domain.assess')
+    assert.equal(spans[2].status, 'error')
+  })
+})
+
+test('MCP stdio tool calls correlate transport.request with domain.plan, domain.assess, and lootdrop.bundle', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'mcp-stdio.jsonl')
+    clearSiteJsonCache()
+    clearCategoryCache()
+
+    const secretProposal = 'StealthMcpApp444'
+    const secretEvidence = 'MCP_EVIDENCE_SECRET_555'
+
+    const server = createFalsifyServer({
+      category: (category) =>
+        readCategoryBundle(category, {
+          useCache: false,
+          fetcher: (async (input: string | URL | Request) => {
+            const url = String(input)
+            if (url.includes('product-type-articles.json')) {
+              return jsonResponse({
+                generatedAt: '2026-12-01',
+                articles: {
+                  'developer-tools': {
+                    meta: { name: 'Developer Tools', count: 100, codBreakdown: VALID_COD },
+                  },
+                },
+              })
+            }
+            if (url.includes('database-stats')) {
+              return jsonResponse({ topCauses: [{ cause: 'Competition', count: 100 }] })
+            }
+            return jsonResponse({ total: 105 })
+          }) as typeof fetch,
+        }),
+    })
+
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+    const client = new Client({ name: 'telemetry-stdio-test', version: '0.1.0' })
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
+
+    try {
+      await withEnv(traceFile, async () => {
+        const res1 = await client.callTool({
+          name: 'research_idea',
+          arguments: {
+            idea: `${secretProposal} helps engineers test flaky CI suites`,
+            category: 'Developer Tools',
+            terms: ['flaky tests', `${secretProposal} ci`],
+          },
+        })
+        assert.equal(res1.isError, undefined)
+
+        const res2 = await client.callTool({
+          name: 'score_assessment',
+          arguments: {
+            category: 'Developer Tools',
+            answers: {
+              'Market Crowding & Differentiation': { level: 1, evidence: secretEvidence },
+              'Buyer Pain & Switching Urgency': { level: 0, evidence: secretEvidence },
+              'Structural Unit Economics': { level: 2, evidence: secretEvidence },
+            },
+          },
+        })
+        assert.equal(res2.isError, undefined)
+
+        // Invalid input returns isError: true and marks span status 'error'
+        const resErr = await client.callTool({
+          name: 'research_idea',
+          arguments: {
+            idea: `${secretProposal} helps`,
+            category: `${secretProposal} Tools`,
+            terms: ['ci'],
+          },
+        })
+        assert.equal(resErr.isError, true)
+      })
+    } finally {
+      await client.close().catch(() => {})
+      await server.close().catch(() => {})
+    }
+
+    const raw = fs.readFileSync(traceFile, 'utf8')
+    assert.equal(raw.includes(secretProposal), false)
+    assert.equal(raw.includes(secretEvidence), false)
+
+    const spans = readSpans(traceFile)
+    const rootResearch = spans.find(
+      (s) => s.op === 'transport.request' && s.attrs.tool === 'research_idea' && s.status === 'ok',
+    )!
+    assert.equal(rootResearch.interface, 'mcp-stdio')
+    assert.equal(rootResearch.parentSpanId, null)
+
+    const planChild = spans.find(
+      (s) => s.op === 'domain.plan' && s.traceId === rootResearch.traceId,
+    )!
+    assert.equal(planChild.parentSpanId, rootResearch.spanId)
+    assert.equal(planChild.attrs.droppedNameLeak, 1)
+
+    const bundleChild1 = spans.find(
+      (s) => s.op === 'lootdrop.bundle' && s.traceId === rootResearch.traceId,
+    )!
+    assert.equal(bundleChild1.parentSpanId, rootResearch.spanId)
+    assert.equal(bundleChild1.attrs.slug, 'developer-tools')
+
+    const rootAssess = spans.find(
+      (s) => s.op === 'transport.request' && s.attrs.tool === 'score_assessment',
+    )!
+    assert.equal(rootAssess.interface, 'mcp-stdio')
+    assert.equal(rootAssess.parentSpanId, null)
+
+    const assessChild = spans.find(
+      (s) => s.op === 'domain.assess' && s.traceId === rootAssess.traceId,
+    )!
+    assert.equal(assessChild.parentSpanId, rootAssess.spanId)
+    assert.equal(assessChild.attrs.weightedScorePresent, true)
+    assert.equal(assessChild.attrs.coveragePercent, 100)
+
+    const bundleChild2 = spans.find(
+      (s) => s.op === 'lootdrop.bundle' && s.traceId === rootAssess.traceId,
+    )!
+    assert.equal(bundleChild2.parentSpanId, assessChild.spanId)
+
+    const errRoot = spans.find(
+      (s) =>
+        s.op === 'transport.request' && s.attrs.tool === 'research_idea' && s.status === 'error',
+    )!
+    assert.ok(errRoot)
   })
 })

@@ -1,3 +1,4 @@
+import { performance } from 'node:perf_hooks'
 import {
   SMALL_SAMPLE_THRESHOLD,
   categoryUrl,
@@ -12,6 +13,7 @@ import {
   prebuildRiskIndex,
   internalReadinessSummary,
 } from './prebuild-scoring.ts'
+import { emitSpan, getTraceContext, isTelemetryEnabled, withSpan } from './telemetry.ts'
 import type {
   CategoryBundle,
   CategoryBundleReader,
@@ -123,11 +125,14 @@ export function containsProposalName(text: string, name: string): boolean {
 }
 
 export function plan({ idea, proposalName, terms = [], category }: ResearchInput): SearchSpec {
+  const telemetry = isTelemetryEnabled()
+  const start = telemetry ? performance.now() : 0
   const rawImplicit = idea.match(
     /^([A-Z][\w.-]*)\s+(?:is|helps|coordinates|orchestrates|provides|manages|builds|automates|lets|runs|schedules)\b/,
   )?.[1]
   const implicit =
     rawImplicit && !NON_PROPOSAL_OPENERS.has(rawImplicit.toLowerCase()) ? rawImplicit : undefined
+  const implicitNameDetected = !proposalName && Boolean(implicit)
   const name = (proposalName || implicit || '').trim()
   const normName = norm(name)
   const description = normName ? idea.replace(wordBoundaryPattern(name), ' ') : idea
@@ -140,21 +145,75 @@ export function plan({ idea, proposalName, terms = [], category }: ResearchInput
     )
     queries.push(...words(description).filter((w) => w.length > 3 && !stop.has(w)))
   }
-  const clean = [
-    ...new Set(
-      queries
-        .map((q) => q.trim().toLowerCase())
-        .filter(
-          (q) => norm(q) && (!normName || !containsProposalName(q, name)) && !/[:/@]/.test(q),
-        ),
-    ),
-  ].slice(0, 4)
-  if (!clean.length && !words(description).length)
-    throw Error('Describe the proposal or supply functional terms.')
-  // Never send the proposal name in a category path either.
-  if (category && normName && containsProposalName(category, name))
-    throw Error('Supply a generic Loot Drop product category.')
-  return { name, queries: clean, category: category?.trim() || null }
+  const rawTermCount = queries.length
+  let droppedEmpty = 0
+  let droppedNameLeak = 0
+  let droppedSpecialChar = 0
+  let droppedDuplicate = 0
+  const seen = new Set<string>()
+  const deduped: string[] = []
+  for (const raw of queries) {
+    const q = raw.trim().toLowerCase()
+    if (!norm(q)) {
+      droppedEmpty += 1
+      continue
+    }
+    if (normName && containsProposalName(q, name)) {
+      droppedNameLeak += 1
+      continue
+    }
+    if (/[:/@]/.test(q)) {
+      droppedSpecialChar += 1
+      continue
+    }
+    if (seen.has(q)) {
+      droppedDuplicate += 1
+      continue
+    }
+    seen.add(q)
+    deduped.push(q)
+  }
+  const clean = deduped.slice(0, 4)
+  const droppedOverLimit = Math.max(0, deduped.length - clean.length)
+  const droppedTerms =
+    droppedEmpty + droppedNameLeak + droppedSpecialChar + droppedDuplicate + droppedOverLimit
+
+  const emitPlan = (status: 'ok' | 'error', error?: { name: string; detail?: string }) => {
+    if (!telemetry) return
+    emitSpan({
+      durationMs: performance.now() - start,
+      interface: getTraceContext()?.interface ?? 'rest',
+      op: 'domain.plan',
+      status,
+      attrs: {
+        rawTermCount,
+        finalQueryCount: clean.length,
+        droppedTerms,
+        droppedNameLeak,
+        droppedSpecialChar,
+        droppedDuplicate,
+        droppedOverLimit,
+        implicitNameDetected,
+      },
+      error,
+    })
+  }
+
+  try {
+    if (!clean.length && !words(description).length)
+      throw Error('Describe the proposal or supply functional terms.')
+    // Never send the proposal name in a category path either.
+    if (category && normName && containsProposalName(category, name))
+      throw Error('Supply a generic Loot Drop product category.')
+    emitPlan('ok')
+    return { name, queries: clean, category: category?.trim() || null }
+  } catch (err) {
+    emitPlan('error', {
+      name: err instanceof Error ? err.name || 'Error' : 'Error',
+      detail: err instanceof Error ? err.message : undefined,
+    })
+    throw err
+  }
 }
 
 interface GuidanceResult {
@@ -313,7 +372,7 @@ export interface AssessmentInput extends CategoryInput {
   unitCost?: number
 }
 
-export async function assess(
+async function assessImpl(
   input: AssessmentInput,
   read: CategoryBundleReader | CategoryReader = readCategoryBundle,
 ) {
@@ -351,4 +410,29 @@ export async function assess(
           ),
         }),
   }
+}
+
+export async function assess(
+  input: AssessmentInput,
+  read: CategoryBundleReader | CategoryReader = readCategoryBundle,
+) {
+  if (!isTelemetryEnabled()) return assessImpl(input, read)
+  return withSpan({ op: 'domain.assess' }, async (span) => {
+    const output = await assessImpl(input, read)
+    const { risk, internalReadiness } = output
+    const internalNullCompliant = internalReadiness.every(
+      (entry) => entry.status === 'unassessed_internal' && entry.level === null,
+    )
+    span.setStatus(output.status)
+    span.setAttrs({
+      answeredDimensions: risk.answeredDimensions,
+      nullDimensions: risk.maxDimensions - risk.answeredDimensions,
+      coveragePercent: risk.weighted ? risk.weighted.coveragePercent : null,
+      weightedScorePresent: risk.weighted !== null && risk.weighted.score !== null,
+      omittedCount: risk.weighted ? risk.weighted.omittedDimensions.length : 0,
+      internalNullCompliant,
+      unitCostPresent: input.unitCost !== undefined,
+    })
+    return output
+  })
 }

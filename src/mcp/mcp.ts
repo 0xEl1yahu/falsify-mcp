@@ -3,6 +3,13 @@ import { readFileSync } from 'node:fs'
 import type { CategoryBundleReader, CategoryReader } from '../domain/types.ts'
 import { research, assess } from '../domain/research.ts'
 import { assessmentSchema, ideaText, researchSchema } from '../domain/schemas.ts'
+import {
+  createTraceId,
+  getTraceContext,
+  isTelemetryEnabled,
+  runWithTraceContext,
+  withSpan,
+} from '../domain/telemetry.ts'
 
 const method = readFileSync(new URL('../../prompt.md', import.meta.url), 'utf8')
 
@@ -41,6 +48,37 @@ const annotations = {
   openWorldHint: true,
 }
 
+interface ToolResponse {
+  content: { type: 'text'; text: string }[]
+  isError?: boolean
+}
+
+async function withToolSpan<T extends ToolResponse>(
+  tool: 'research_idea' | 'score_assessment',
+  fn: () => Promise<T>,
+): Promise<T> {
+  if (!isTelemetryEnabled()) return fn()
+  const existing = getTraceContext()
+  const run = () =>
+    withSpan(
+      {
+        op: 'transport.request',
+        interface: existing?.interface ?? 'mcp-stdio',
+        attrs: { tool, method: 'tools/call' },
+      },
+      async (span) => {
+        const response = await fn()
+        span.setStatus(response.isError ? 'error' : 'ok')
+        return response
+      },
+    )
+  if (existing) return run()
+  return runWithTraceContext(
+    { traceId: createTraceId(), parentSpanId: null, interface: 'mcp-stdio' },
+    run,
+  )
+}
+
 export function createFalsifyServer(
   deps: { category?: CategoryBundleReader | CategoryReader } = {},
 ) {
@@ -66,14 +104,15 @@ export function createFalsifyServer(
       annotations,
       inputSchema: researchSchema,
     },
-    async (input) => {
-      try {
-        const output = await research(input, deps.category)
-        return result({ method, ...output })
-      } catch (err) {
-        return handleToolError(err)
-      }
-    },
+    async (input) =>
+      withToolSpan('research_idea', async () => {
+        try {
+          const output = await research(input, deps.category)
+          return result({ method, ...output })
+        } catch (err) {
+          return handleToolError(err)
+        }
+      }),
   )
   server.registerTool(
     'score_assessment',
@@ -83,13 +122,14 @@ export function createFalsifyServer(
       annotations,
       inputSchema: assessmentSchema,
     },
-    async (input) => {
-      try {
-        return result(await assess(input, deps.category))
-      } catch (err) {
-        return handleToolError(err)
-      }
-    },
+    async (input) =>
+      withToolSpan('score_assessment', async () => {
+        try {
+          return result(await assess(input, deps.category))
+        } catch (err) {
+          return handleToolError(err)
+        }
+      }),
   )
   return server
 }

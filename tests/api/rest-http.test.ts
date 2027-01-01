@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import fs from 'node:fs'
 import { createServer, get, request as httpRequest } from 'node:http'
 import { createConnection } from 'node:net'
+import os from 'node:os'
+import path from 'node:path'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
@@ -19,12 +22,19 @@ import {
 import { createLimiter } from '../../src/rest/rate-limit.ts'
 import { REST_NEXT_STEP, dimensionIds } from '../../src/rest/contract.ts'
 import type { DimensionId } from '../../src/rest/contract.ts'
+import type { SpanRecord } from '../../src/domain/telemetry.ts'
 import { PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
 
 // Use the real entry point so the shared access checks run before your route.
-async function startListener(t: TestContext) {
+async function startListener(t: TestContext, extraEnv: Record<string, string | undefined> = {}) {
+  const env: NodeJS.ProcessEnv = { ...process.env, PORT: '0' }
+  delete env.FALSIFY_TRACE_FILE
+  for (const [k, v] of Object.entries(extraEnv)) {
+    if (v === undefined) delete env[k]
+    else env[k] = v
+  }
   const child = spawn(process.execPath, ['server.mjs', '--http'], {
-    env: { ...process.env, PORT: '0' },
+    env,
     stdio: ['ignore', 'ignore', 'pipe'],
   })
   const lines = createInterface({ input: child.stderr })
@@ -1030,4 +1040,326 @@ test('handleRest client disconnect aborts upstream read signal', async (t) => {
       setTimeout(() => reject(new Error('Timed out waiting for upstream abort')), 2000),
     ),
   ])
+})
+
+async function waitForSpans(
+  traceFile: string,
+  predicate: (spans: SpanRecord[]) => boolean,
+  timeoutMs = 1000,
+): Promise<SpanRecord[]> {
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    let spans: SpanRecord[] = []
+    if (fs.existsSync(traceFile)) {
+      const text = fs.readFileSync(traceFile, 'utf8').trim()
+      if (text) {
+        spans = text.split('\n').map((line) => JSON.parse(line) as SpanRecord)
+        if (predicate(spans)) return spans
+      }
+    }
+    if (Date.now() >= deadline) return spans
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+}
+
+function normalizeDynamicJson(raw: string): string {
+  return JSON.stringify(JSON.parse(raw), (key, value: unknown) =>
+    key === 'checked' ? '<ts>' : value,
+  )
+}
+
+test('telemetry emits correlated spans across REST and HTTP MCP with byte-identical responses', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'falsify-api-trace-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const traceFile = path.join(dir, 'trace.jsonl')
+
+  const secretProposal = 'StealthHttpProduct777'
+  const secretEvidence = 'HTTP_EVIDENCE_SECRET_666'
+  const categoryEvidence = {
+    url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+    excerpt:
+      '100 failures\nCompetition 40%\nNo Market Need 20%\nUnit Economics 20%\nRan Out of Cash 20%',
+  }
+  const planPayload = {
+    proposalName: secretProposal,
+    idea: `${secretProposal} detects flaky tests in CI before release`,
+    kind: 'feature' as const,
+    terms: ['flaky tests', `${secretProposal} runner`, 'CI retries'],
+  }
+  const assessPayload = {
+    category: 'Developer Tools',
+    categoryEvidence,
+    answers: {
+      market_crowding: { level: 1, evidence: secretEvidence },
+      buyer_pain: { level: 0, evidence: secretEvidence },
+    },
+    unitCost: 100,
+  }
+  const mcpAssessPayload = {
+    category: 'Developer Tools',
+    categoryEvidence,
+    answers: {
+      'Market Crowding & Differentiation': { level: 1, evidence: secretEvidence },
+      'Buyer Pain & Switching Urgency': { level: 0, evidence: secretEvidence },
+    },
+    unitCost: 100,
+  }
+
+  const originOff = await startListener(t, { FALSIFY_TRACE_FILE: undefined })
+  const originOn = await startListener(t, { FALSIFY_TRACE_FILE: traceFile })
+
+  // 1. REST framework response is byte-identical
+  const fwOff = await (await fetch(originOff + '/v1/framework')).text()
+  const fwOn = await (await fetch(originOn + '/v1/framework')).text()
+  assert.equal(fwOn, fwOff)
+
+  // 2. REST research-plans response is byte-identical (excluding checked timestamp)
+  const planOff = await (
+    await fetch(originOff + '/v1/research-plans', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(planPayload),
+    })
+  ).text()
+  const planOn = await (
+    await fetch(originOn + '/v1/research-plans', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(planPayload),
+    })
+  ).text()
+  assert.equal(normalizeDynamicJson(planOn), normalizeDynamicJson(planOff))
+
+  // 3. REST assessments response is byte-identical (excluding checked timestamp)
+  const assessOff = await (
+    await fetch(originOff + '/v1/assessments', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(assessPayload),
+    })
+  ).text()
+  const assessOn = await (
+    await fetch(originOn + '/v1/assessments', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(assessPayload),
+    })
+  ).text()
+  assert.equal(normalizeDynamicJson(assessOn), normalizeDynamicJson(assessOff))
+
+  // 4. HTTP MCP tool responses are identical (excluding checked timestamp)
+  const clientOff = new Client({ name: 'trace-off-client', version: '0.1.0' })
+  const clientOn = new Client({ name: 'trace-on-client', version: '0.1.0' })
+  t.after(async () => {
+    await clientOff.close().catch(() => {})
+    await clientOn.close().catch(() => {})
+  })
+  await clientOff.connect(new StreamableHTTPClientTransport(new URL(originOff + '/mcp')))
+  await clientOn.connect(new StreamableHTTPClientTransport(new URL(originOn + '/mcp')))
+
+  const mcpPlanOff = (
+    (await clientOff.callTool({ name: 'research_idea', arguments: planPayload })).content as {
+      type: string
+      text: string
+    }[]
+  )[0].text
+  const mcpPlanOn = (
+    (await clientOn.callTool({ name: 'research_idea', arguments: planPayload })).content as {
+      type: string
+      text: string
+    }[]
+  )[0].text
+  assert.equal(normalizeDynamicJson(mcpPlanOn), normalizeDynamicJson(mcpPlanOff))
+
+  const mcpAssessOff = (
+    (await clientOff.callTool({ name: 'score_assessment', arguments: mcpAssessPayload }))
+      .content as { type: string; text: string }[]
+  )[0].text
+  const mcpAssessOn = (
+    (await clientOn.callTool({ name: 'score_assessment', arguments: mcpAssessPayload }))
+      .content as { type: string; text: string }[]
+  )[0].text
+  assert.equal(normalizeDynamicJson(mcpAssessOn), normalizeDynamicJson(mcpAssessOff))
+
+  // 5. Verify 404 does not leak query string secrets
+  assert.equal((await fetch(originOn + '/unknown?secret=' + secretProposal)).status, 404)
+
+  // 6. Verify 403 emits error transport.request span
+  assert.equal(
+    (await fetch(originOn + '/v1/framework', { headers: { Origin: 'https://example.invalid' } }))
+      .status,
+    403,
+  )
+
+  const spans = await waitForSpans(
+    traceFile,
+    (list) =>
+      list.some((s) => s.op === 'transport.request' && s.attrs.statusCode === 403) &&
+      list.some((s) => s.op === 'domain.assess' && s.interface === 'mcp-http'),
+  )
+
+  // Verify zero sentinel leakage anywhere in the emitted JSONL
+  const rawTrace = fs.readFileSync(traceFile, 'utf8')
+  assert.equal(rawTrace.includes(secretProposal), false)
+  assert.equal(rawTrace.includes(secretEvidence), false)
+  assert.equal(rawTrace.includes('100 failures'), false)
+  assert.equal(rawTrace.includes('flaky tests'), false)
+
+  // REST /v1/framework
+  const restFw = spans.find(
+    (s) =>
+      s.op === 'transport.request' &&
+      s.interface === 'rest' &&
+      s.attrs.route === '/v1/framework' &&
+      s.attrs.statusCode === 200,
+  )!
+  assert.equal(restFw.status, 'ok')
+  assert.equal(restFw.parentSpanId, null)
+
+  // REST /v1/research-plans -> domain.plan
+  const restPlan = spans.find(
+    (s) =>
+      s.op === 'transport.request' &&
+      s.interface === 'rest' &&
+      s.attrs.route === '/v1/research-plans',
+  )!
+  assert.equal(restPlan.status, 'ok')
+  assert.equal(restPlan.attrs.rateLimitDecision, 'allowed')
+  assert.equal(restPlan.attrs.bodyBytes, Buffer.byteLength(JSON.stringify(planPayload)))
+  const restPlanChild = spans.find((s) => s.op === 'domain.plan' && s.traceId === restPlan.traceId)!
+  assert.equal(restPlanChild.parentSpanId, restPlan.spanId)
+  assert.equal(restPlanChild.attrs.droppedNameLeak, 1)
+
+  // REST /v1/assessments -> domain.assess
+  const restAssess = spans.find(
+    (s) =>
+      s.op === 'transport.request' && s.interface === 'rest' && s.attrs.route === '/v1/assessments',
+  )!
+  assert.equal(restAssess.status, 'ok')
+  const restAssessChild = spans.find(
+    (s) => s.op === 'domain.assess' && s.traceId === restAssess.traceId,
+  )!
+  assert.equal(restAssessChild.parentSpanId, restAssess.spanId)
+  assert.equal(restAssessChild.attrs.coveragePercent, 75)
+  assert.equal(restAssessChild.attrs.internalNullCompliant, true)
+  assert.equal(restAssessChild.attrs.unitCostPresent, true)
+
+  // HTTP MCP research_idea: /mcp -> tool transport.request -> domain.plan
+  const mcpPlanChild = spans.find((s) => s.op === 'domain.plan' && s.interface === 'mcp-http')!
+  const mcpPlanTool = spans.find((s) => s.spanId === mcpPlanChild.parentSpanId)!
+  const mcpPlanHttp = spans.find((s) => s.spanId === mcpPlanTool.parentSpanId)!
+  assert.equal(mcpPlanTool.op, 'transport.request')
+  assert.equal(mcpPlanTool.attrs.tool, 'research_idea')
+  assert.equal(mcpPlanHttp.op, 'transport.request')
+  assert.equal(mcpPlanHttp.interface, 'mcp-http')
+  assert.equal(mcpPlanHttp.attrs.route, '/mcp')
+  assert.equal(mcpPlanHttp.parentSpanId, null)
+
+  // HTTP MCP score_assessment: /mcp -> tool transport.request -> domain.assess
+  const mcpAssessChild = spans.find((s) => s.op === 'domain.assess' && s.interface === 'mcp-http')!
+  const mcpAssessTool = spans.find((s) => s.spanId === mcpAssessChild.parentSpanId)!
+  const mcpAssessHttp = spans.find((s) => s.spanId === mcpAssessTool.parentSpanId)!
+  assert.equal(mcpAssessTool.op, 'transport.request')
+  assert.equal(mcpAssessTool.attrs.tool, 'score_assessment')
+  assert.equal(mcpAssessHttp.op, 'transport.request')
+  assert.equal(mcpAssessHttp.interface, 'mcp-http')
+  assert.equal(mcpAssessHttp.attrs.route, '/mcp')
+  assert.equal(mcpAssessHttp.parentSpanId, null)
+
+  // 404 sanitized route
+  const notFound = spans.find((s) => s.op === 'transport.request' && s.attrs.statusCode === 404)!
+  assert.equal(notFound.status, 'error')
+  assert.equal(notFound.attrs.route, 'other')
+
+  // 403 guard
+  const forbidden = spans.find((s) => s.op === 'transport.request' && s.attrs.statusCode === 403)!
+  assert.equal(forbidden.status, 'error')
+})
+
+test('REST 429 rate-limit emits rate_limited transport.request span with retryAfterSeconds', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'falsify-api-429-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const traceFile = path.join(dir, 'trace-429.jsonl')
+  const prev = process.env.FALSIFY_TRACE_FILE
+  process.env.FALSIFY_TRACE_FILE = traceFile
+  t.after(() => {
+    if (prev === undefined) delete process.env.FALSIFY_TRACE_FILE
+    else process.env.FALSIFY_TRACE_FILE = prev
+  })
+
+  let now = 1000
+  const limiters = {
+    '/v1/research-plans': createLimiter({ limit: 1, windowMs: 5000 }, () => now),
+  }
+  const server = createServer(async (req, res) => {
+    await handleRest(req, res, { limiters })
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+  const url = `http://127.0.0.1:${addr.port}/v1/research-plans`
+
+  const r1 = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idea: 'Detect flaky tests' }),
+  })
+  assert.equal(r1.status, 200)
+
+  now = 2500
+  const r2 = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idea: 'Detect flaky tests' }),
+  })
+  assert.equal(r2.status, 429)
+  assert.equal(r2.headers.get('retry-after'), '4')
+
+  const spans = await waitForSpans(traceFile, (list) =>
+    list.some((s) => s.op === 'transport.request' && s.status === 'rate_limited'),
+  )
+  const limited = spans.find((s) => s.op === 'transport.request' && s.status === 'rate_limited')!
+  assert.equal(limited.interface, 'rest')
+  assert.equal(limited.attrs.route, '/v1/research-plans')
+  assert.equal(limited.attrs.statusCode, 429)
+  assert.equal(limited.attrs.rateLimitDecision, 'rate_limited')
+  assert.equal(limited.attrs.retryAfterSeconds, 4)
+})
+
+test('HTTP MCP 429 rate-limit emits rate_limited transport.request span', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'falsify-mcp-429-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const traceFile = path.join(dir, 'mcp-429.jsonl')
+  const origin = await startListener(t, { FALSIFY_TRACE_FILE: traceFile })
+  const mcpUrl = origin + '/mcp'
+
+  let hit429 = false
+  for (let i = 0; i < 65; i += 1) {
+    const res = await rawRequest(mcpUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{',
+    })
+    if (res.status === 429) {
+      hit429 = true
+      break
+    }
+  }
+  assert.equal(hit429, true)
+
+  const spans = await waitForSpans(traceFile, (list) =>
+    list.some(
+      (s) =>
+        s.op === 'transport.request' && s.interface === 'mcp-http' && s.status === 'rate_limited',
+    ),
+  )
+  const limited = spans.find(
+    (s) =>
+      s.op === 'transport.request' && s.interface === 'mcp-http' && s.status === 'rate_limited',
+  )!
+  assert.equal(limited.attrs.route, '/mcp')
+  assert.equal(limited.attrs.statusCode, 429)
+  assert.equal(limited.attrs.rateLimitDecision, 'rate_limited')
+  assert.ok(Number(limited.attrs.retryAfterSeconds) >= 1)
 })
