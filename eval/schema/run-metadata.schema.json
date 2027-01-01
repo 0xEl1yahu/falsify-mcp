@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://falsify-mcp.local/eval/schema/run-metadata.schema.json",
+  "title": "Falsify Eval v2 Run Metadata",
+  "description": "Required provenance metadata captured for every Falsify Evaluation Suite v2 run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "experiment",
+    "mode",
+    "split",
+    "model",
+    "prompt",
+    "scoring",
+    "corpus_sha256",
+    "ran_at"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for the run directory (e.g., 2027-01-01-e3-held_out)."
+    },
+    "experiment": {
+      "type": "string",
+      "enum": ["E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7"],
+      "description": "Experiment ID from the frozen E0-E7 matrix."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["backtest", "live-search"],
+      "description": "Evaluation mode controlling evidence visibility and temporal filtering."
+    },
+    "split": {
+      "type": "string",
+      "enum": ["dev", "held_out", "control"],
+      "description": "Dataset split evaluated in this run."
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "name", "release"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Pinned model snapshot or release identifier (never a floating alias)."
+        }
+      }
+    },
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "commit", "changelog_ref"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changelog_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "commit", "changelog_ref"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changelog_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "corpus_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$",
+      "description": "64-character hexadecimal SHA-256 hash of the frozen corpus snapshot."
+    },
+    "ran_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "ISO 8601 UTC or offset-qualified timestamp when the run executed."
+    }
+  }
+}
