@@ -83,10 +83,31 @@ function findClosingTagEnd(html: string, tagName: string, from: number): number 
   return -1
 }
 
+function scanTag(
+  html: string,
+  lt: number,
+  trackQuotes: boolean,
+): { kind: 'tag'; gt: number } | { kind: 'literal'; nextLt: number } | { kind: 'unclosed' } {
+  let quote: 34 | 39 | 0 = 0
+  for (let j = lt + 1; j < html.length; j++) {
+    const ch = html.charCodeAt(j)
+    if (quote !== 0) {
+      if (ch === quote) quote = 0
+      continue
+    }
+    if (trackQuotes && (ch === 34 || ch === 39)) {
+      quote = ch
+      continue
+    }
+    if (ch === 60) return { kind: 'literal', nextLt: j }
+    if (ch === 62) return { kind: 'tag', gt: j }
+  }
+  return { kind: 'unclosed' }
+}
+
 export function htmlText(html: string) {
   const out: string[] = []
   let i = 0
-  let gtCache = -2
   while (i < html.length) {
     const lt = html.indexOf('<', i)
     if (lt === -1) {
@@ -100,15 +121,15 @@ export function htmlText(html: string) {
       i = endComment + 3
       continue
     }
-    if (gtCache !== -1 && gtCache <= lt) gtCache = html.indexOf('>', lt + 1)
-    const gt = gtCache
-    const nextLt = html.indexOf('<', lt + 1)
-    if (nextLt !== -1 && (gt === -1 || nextLt < gt)) {
-      out.push(html.slice(lt, nextLt))
-      i = nextLt
+    const nextCode = lt + 1 < html.length ? html.charCodeAt(lt + 1) : 0
+    const trackQuotes = isTagNameChar(nextCode) || nextCode === 47
+    const scanned = scanTag(html, lt, trackQuotes)
+    if (scanned.kind === 'literal') {
+      out.push(html.slice(lt, scanned.nextLt))
+      i = scanned.nextLt
       continue
     }
-    if (gt === -1) {
+    if (scanned.kind === 'unclosed') {
       const nameStart = lt + 1
       let nameEnd = nameStart
       while (nameEnd < html.length && isTagNameChar(html.charCodeAt(nameEnd))) nameEnd++
@@ -120,6 +141,7 @@ export function htmlText(html: string) {
       out.push(html.slice(lt))
       break
     }
+    const gt = scanned.gt
     let nameStart = lt + 1
     const isClosing = html[nameStart] === '/'
     if (isClosing) nameStart++
@@ -291,11 +313,9 @@ export async function readCategory(
   useCache = !get,
   signal?: AbortSignal,
 ): Promise<CategoryStats> {
+  signal?.throwIfAborted()
   const url = categoryUrl(category)
   if (useCache) {
-    if (signal?.aborted) {
-      return Promise.reject(signal.reason ?? Error('Request aborted'))
-    }
     const cached = categoryCache.get(url)
     if (cached) {
       if (cached.expiresAt > performance.now()) return cached.stats
@@ -307,7 +327,9 @@ export async function readCategory(
   const generation = categoryCacheGeneration
   const reader = get ?? httpReader(fetch, useCache ? undefined : signal)
   const load = (async () => {
-    const stats = parseStats(htmlText(await reader(url)), url)
+    const rawHtml = await reader(url)
+    if (!useCache) signal?.throwIfAborted()
+    const stats = parseStats(htmlText(rawHtml), url)
     if (useCache && generation === categoryCacheGeneration) {
       setCategoryCache(url, stats, performance.now())
     }

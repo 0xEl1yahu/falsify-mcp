@@ -242,18 +242,31 @@ test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages,
   assert.equal(htmlText('x < 5 and <script>100 failures</script>'), 'x < 5 and')
   assert.equal(htmlText('<div>keep</div><1<script>100 failures</script>'), 'keep\n<1')
   assert.equal(htmlText('x < 5 and <!-- unclosed secret'), 'x < 5 and')
+  assert.equal(htmlText("< 5 isn't bad <script>100 failures</script>"), "< 5 isn't bad")
+
+  // '<' inside quoted attribute values on skip tags must not break out of the tag
+  assert.equal(htmlText('<script title="a<b"> 100 failures\nCompetition 100%</script>'), '')
+  assert.equal(htmlText('<style data-x="1<2">body{display:none}</style>keep'), 'keep')
+  assert.equal(htmlText('<noscript title="x<y">fallback</noscript>keep'), 'keep')
 
   // riskIndex rejects negative percentages via distributionError
   assert.equal(riskIndex({}, afterBad).weighted, null)
 
   // Linear-time behavior on 4 MB adversarial HTML/text
-  const adversarial =
-    'hello ' + '<!--'.repeat(200_000) + '<script>'.repeat(100_000) + 'a '.repeat(200_000)
-  const start = performance.now()
-  const extracted = htmlText(adversarial)
-  assert.equal(extracted, 'hello')
-  assert.throws(() => parseStats(extracted, url), /Missing category data/)
-  assert.ok(performance.now() - start < 2_000)
+  for (const sample of [
+    'hello ' + '<!--'.repeat(200_000) + '<script>'.repeat(100_000) + 'a '.repeat(200_000),
+    '<script title="a<b'.repeat(220_000),
+    '<'.repeat(4_000_000),
+    '"<'.repeat(2_000_000),
+  ]) {
+    const start = performance.now()
+    const extracted = htmlText(sample)
+    assert.ok(performance.now() - start < 2_000)
+    if (sample.startsWith('hello ')) {
+      assert.equal(extracted, 'hello')
+      assert.throws(() => parseStats(extracted, url), /Missing category data/)
+    }
+  }
 })
 
 test('site: httpReader cancels body on 3xx/non-2xx, rejects invalid UTF-8, honors AbortSignal, and bounds categoryCache', async () => {
@@ -392,4 +405,40 @@ test('site: aborting one caller on shared in-flight readCategory does not abort 
   assert.equal(res2.failures, 77)
   assert.equal(fetches, 1)
   clearCategoryCache()
+})
+
+test('site: readCategory honors AbortSignal when useCache is false', async () => {
+  clearCategoryCache()
+  const preAborted = new AbortController()
+  preAborted.abort(Error('pre-aborted uncached'))
+  let calls = 0
+  await assert.rejects(
+    () =>
+      readCategory(
+        'Energy',
+        async () => {
+          calls++
+          return '<div>10 FAILURES</div><div>Competition 100%</div>'
+        },
+        false,
+        preAborted.signal,
+      ),
+    /pre-aborted uncached/,
+  )
+  assert.equal(calls, 0)
+
+  const midController = new AbortController()
+  await assert.rejects(
+    () =>
+      readCategory(
+        'Energy',
+        async () => {
+          midController.abort(Error('mid-aborted uncached'))
+          return '<div>10 FAILURES</div><div>Competition 100%</div>'
+        },
+        false,
+        midController.signal,
+      ),
+    /mid-aborted uncached/,
+  )
 })

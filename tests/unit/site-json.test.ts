@@ -851,3 +851,63 @@ test('parseArticleStats rejects unsafe integer meta.count and triggers fallback'
   assert.equal(bundle.statsSource, 'html')
   assert.ok(bundle.enrichmentWarnings.some((w) => /Invalid article failure count/i.test(w)))
 })
+
+test('readCategoryBundle rethrows aborts during second explore call and HTML fallback', async () => {
+  clearSiteJsonCache()
+  const secondExploreController = new AbortController()
+  const renamePayload = {
+    generatedAt: '2026-04-01T00:00:00Z',
+    articles: {
+      'dev-tools': {
+        meta: {
+          name: 'Developer Tools',
+          slug: 'dev-tools',
+          count: 80,
+          codBreakdown: [{ cause: 'Competition', count: 80, percentage: 100 }],
+        },
+      },
+    },
+  }
+  await assert.rejects(
+    () =>
+      readCategoryBundle('Dev Tools', {
+        signal: secondExploreController.signal,
+        fetcher: async (input) => {
+          const url = String(input)
+          if (url === articlesUrl) return jsonResponse(renamePayload)
+          if (url === dbStatsUrl) {
+            return jsonResponse({ topCauses: [{ cause: 'Competition', count: 80 }] })
+          }
+          if (url.includes('productType=Developer%20Tools')) {
+            secondExploreController.abort(Error('second explore aborted'))
+            throw secondExploreController.signal.reason
+          }
+          return jsonResponse({ total: 80 })
+        },
+      }),
+    /second explore aborted/,
+  )
+
+  clearSiteJsonCache()
+  const fallbackController = new AbortController()
+  await assert.rejects(
+    () =>
+      readCategoryBundle('SaaS', {
+        signal: fallbackController.signal,
+        fetcher: async () => jsonResponse({ error: 'down' }, 503),
+        htmlReader: async () => {
+          fallbackController.abort(Error('fallback aborted'))
+          return fallbackStats
+        },
+      }),
+    /fallback aborted/,
+  )
+})
+
+test('parseCanonicalGlobalBaseline guards against finite total overflow', () => {
+  const overflowed = parseCanonicalGlobalBaseline([
+    { cause: 'Competition', count: Number.MAX_VALUE },
+    { cause: 'No Market Need', count: Number.MAX_VALUE },
+  ])
+  assert.deepEqual(overflowed, { baseline: {}, canonicalTotal: 0, droppedCount: 2 })
+})

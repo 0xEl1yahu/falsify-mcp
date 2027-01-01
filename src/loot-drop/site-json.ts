@@ -181,6 +181,9 @@ export function parseCanonicalGlobalBaseline(topCauses: unknown): {
   }
   let canonicalTotal = 0
   for (const count of counts.values()) canonicalTotal += count
+  if (!Number.isFinite(canonicalTotal)) {
+    return { baseline: {}, canonicalTotal: 0, droppedCount: topCauses.length }
+  }
   const baseline: GlobalBaseline = {}
   for (const [cause, count] of counts) {
     baseline[cause] = {
@@ -461,6 +464,7 @@ export async function readCategoryBundle(
           useCache,
           deps.signal,
         )
+    deps.signal?.throwIfAborted()
     return {
       stats,
       statsSource: 'html',
@@ -548,6 +552,7 @@ export async function readCategoryBundle(
         deps.signal,
       )
     } catch (e) {
+      deps.signal?.throwIfAborted()
       enrichmentWarnings.push('database-explore unavailable: ' + errorMessage(e))
     }
   } else if (exploreResult.status === 'fulfilled') {
