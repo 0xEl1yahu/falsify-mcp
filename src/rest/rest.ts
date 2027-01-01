@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { InputError, restFramework } from './contract.ts'
+import { InputError, researchPlan, restFramework } from './contract.ts'
+import type { Reader } from './contract.ts'
 
 const MAX_BODY_BYTES = 1_000_000
 const utf8 = new TextDecoder('utf-8', { fatal: true })
@@ -130,13 +131,25 @@ export async function serveJson(
   }
 }
 
-export async function handleRest(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+export async function handleRest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  options: { read?: Reader } = {},
+): Promise<boolean> {
   if (req.url === '/v1/framework') {
     if (req.method !== 'GET') {
       sendMethodNotAllowed(res, 'GET')
       return true
     }
     sendJson(res, 200, restFramework)
+    return true
+  }
+  if (req.url === '/v1/research-plans') {
+    if (req.method !== 'POST') {
+      sendMethodNotAllowed(res, 'POST')
+      return true
+    }
+    await serveJson(req, res, (body) => researchPlan(body, options.read))
     return true
   }
   return false

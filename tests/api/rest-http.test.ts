@@ -195,5 +195,37 @@ test('JSON failures stay local to a request', async (t) => {
   assert.deepEqual(await afterAbort.json(), { recovered: true })
 })
 
+test('GET /v1/research-plans returns 405 and blank idea returns 422', async (t) => {
+  const origin = await startListener(t)
+  const url = origin + '/v1/research-plans'
+  const wrongMethod = await fetch(url, { method: 'GET' })
+  assert.equal(wrongMethod.status, 405)
+  assert.equal(wrongMethod.headers.get('allow'), 'POST')
+
+  const badIdea = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idea: '   ' }),
+  })
+  assert.equal(badIdea.status, 422)
+  const errBody = await badIdea.json()
+  assert.equal(errBody.error.code, 'invalid_input')
+  assert.equal(errBody.error.issues[0].path, 'idea')
+
+  const ok = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      idea: 'Detect flaky tests in CI before release',
+      kind: 'feature',
+      terms: ['flaky tests', 'CI retries'],
+    }),
+  })
+  assert.equal(ok.status, 200)
+  const planBody = await ok.json()
+  assert.equal(planBody.status, 'ok')
+  assert.deepEqual(planBody.queries, ['flaky tests', 'ci retries'])
+})
+
 test.todo('exhaustion returns 429 and Retry-After before body parsing')
 test.todo('an upstream throttle still allows partial guidance')
