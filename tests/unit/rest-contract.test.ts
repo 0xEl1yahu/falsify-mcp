@@ -13,6 +13,8 @@ import {
   restFramework,
 } from '../../src/rest/contract.ts'
 import { opportunityPoints } from '../../src/domain/scoring.ts'
+import { createDedupeReader } from '../../src/rest/rest.ts'
+import { clearCategoryCache, readCategory } from '../../src/loot-drop/site.ts'
 import type { CategoryBundle } from '../../src/domain/types.ts'
 
 test('framework maps each ID to one rubric', () => {
@@ -380,4 +382,67 @@ test('assessment distinguishes unavailable data from invalid inputs', async () =
   assert.equal(internalOnly.status, 'ok')
   assert.equal(internalOnly.risk.weighted, null)
   assert.ok(internalOnly.risk.reason)
+})
+
+test('concurrent double-fires share one in-flight category lookup and clear on failure', async () => {
+  let calls = 0
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const reader = createDedupeReader(async () => {
+    calls += 1
+    await gate
+    if (calls === 1) throw new Error('HTTP 429 Too Many Requests')
+    return {
+      url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+      failures: 100,
+      sharesPercent: {
+        Competition: 40,
+        'No Market Need': 20,
+        'Unit Economics': 20,
+        'Ran Out of Cash': 20,
+      },
+      capital: null,
+      averageYears: null,
+    }
+  })
+
+  const firstPair = [
+    researchPlan({ idea: 'Detect flaky tests', category: 'Developer Tools' }, reader),
+    researchPlan({ idea: 'Detect flaky tests', category: '  developer tools  ' }, reader),
+  ]
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  assert.equal(calls, 1)
+  release()
+  const [a, b] = await Promise.all(firstPair)
+  assert.equal(a.status, 'partial')
+  assert.equal(b.status, 'partial')
+
+  // Failure must not stay stuck in the in-flight map; the retry runs fresh.
+  const retry = await researchPlan(
+    { idea: 'Detect flaky tests', category: 'Developer Tools' },
+    reader,
+  )
+  assert.equal(calls, 2)
+  assert.equal(retry.status, 'ok')
+})
+
+test('readCategory deduplicates concurrent cold-cache reads', async () => {
+  clearCategoryCache()
+  let calls = 0
+  const html =
+    '100 failures\nCompetition 40%\nNo Market Need 20%\nUnit Economics 20%\nRan Out of Cash 20%'
+  const fakeGet = async () => {
+    calls += 1
+    await new Promise((resolve) => setTimeout(resolve, 15))
+    return html
+  }
+  const [one, two] = await Promise.all([
+    readCategory('Developer Tools', fakeGet, true),
+    readCategory('Developer Tools', fakeGet, true),
+  ])
+  assert.equal(calls, 1)
+  assert.deepEqual(one, two)
+  clearCategoryCache()
 })

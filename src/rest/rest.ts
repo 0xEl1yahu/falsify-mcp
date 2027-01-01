@@ -8,13 +8,30 @@ export type RestLimiters = Partial<Record<'/v1/research-plans' | '/v1/assessment
 const MAX_BODY_BYTES = 1_000_000
 const utf8 = new TextDecoder('utf-8', { fatal: true })
 
+export function createDedupeReader(read: Reader): Reader {
+  const inFlight = new Map<string, Promise<unknown>>()
+  const call = read as (category: string) => Promise<unknown>
+  return ((category: string) => {
+    const key = category.trim().toLowerCase()
+    const pending = inFlight.get(key)
+    if (pending) return pending
+    const promise = Promise.resolve()
+      .then(() => call(category))
+      .finally(() => {
+        inFlight.delete(key)
+      })
+    inFlight.set(key, promise)
+    return promise
+  }) as Reader
+}
+
 export function sendJson(
   res: ServerResponse,
   status: number,
   value: unknown,
   headers: Record<string, string> = {},
 ): void {
-  if (res.headersSent || res.destroyed || !res.writable) return
+  if (res.headersSent || res.writableEnded || res.destroyed || !res.writable) return
   res.writeHead(status, {
     'content-type': 'application/json',
     'cache-control': 'no-store',

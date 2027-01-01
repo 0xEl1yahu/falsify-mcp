@@ -7,7 +7,7 @@ import test from 'node:test'
 import type { TestContext } from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { handleRest, serveJson } from '../../src/rest/rest.ts'
+import { createDedupeReader, handleRest, sendJson, serveJson } from '../../src/rest/rest.ts'
 import { createLimiter } from '../../src/rest/rate-limit.ts'
 import { REST_NEXT_STEP, dimensionIds } from '../../src/rest/contract.ts'
 import type { DimensionId } from '../../src/rest/contract.ts'
@@ -391,6 +391,62 @@ test('an upstream throttle still allows partial guidance', async (t) => {
   assert.equal(body.status, 'partial')
   assert.equal(body.stats, null)
   assert.ok(body.warnings.length > 0)
+})
+
+test('concurrent double-fires deduplicate upstream lookups and sendJson writes once', async (t) => {
+  let upstreamCalls = 0
+  const read = createDedupeReader(async () => {
+    upstreamCalls += 1
+    await new Promise((resolve) => setTimeout(resolve, 25))
+    return {
+      url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+      failures: 100,
+      sharesPercent: {
+        Competition: 40,
+        'No Market Need': 20,
+        'Unit Economics': 20,
+        'Ran Out of Cash': 20,
+      },
+      capital: null,
+      averageYears: null,
+    }
+  })
+
+  const server = createServer(async (req, res) => {
+    if (req.url === '/double-send') {
+      sendJson(res, 200, { first: true })
+      sendJson(res, 500, { second: true })
+      return
+    }
+    await handleRest(req, res, { read })
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+  const origin = `http://127.0.0.1:${addr.port}`
+
+  const singleShot = await fetch(origin + '/double-send')
+  assert.equal(singleShot.status, 200)
+  assert.deepEqual(await singleShot.json(), { first: true })
+
+  const [r1, r2] = await Promise.all([
+    fetch(origin + '/v1/research-plans', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idea: 'Detect flaky tests', category: 'Developer Tools' }),
+    }),
+    fetch(origin + '/v1/research-plans', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idea: 'Detect flaky tests', category: 'Developer Tools' }),
+    }),
+  ])
+  assert.equal(r1.status, 200)
+  assert.equal(r2.status, 200)
+  assert.equal(upstreamCalls, 1)
+  assert.equal((await r1.json()).status, 'ok')
+  assert.equal((await r2.json()).status, 'ok')
 })
 
 test('HTTP MCP and REST coexist', async (t) => {
