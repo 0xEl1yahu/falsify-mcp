@@ -175,3 +175,39 @@ Every recorded evaluation run must capture exact provenance so results stay comp
 - **Prompt version:** tie directly to the commit hash and matching entry in [PROMPT_CHANGELOG.md](../PROMPT_CHANGELOG.md).
 - **Scoring algorithm version:** tie directly to the package version, commit hash, and matching entry in [CHANGELOG.md](../CHANGELOG.md).
 - **Corpus hash:** SHA-256 of the frozen dataset snapshot so runs against different dataset revisions are never silently compared.
+
+---
+
+## 7. Storage, Versioning & Ownership
+
+Keep **`tests/eval/`** strictly for fast, offline CI gatekeeper tests, leave **`experiments/`** untouched as the frozen `v0.8` historical archive, and store eval v2 assets under a dedicated top-level **`eval/`** directory:
+
+```text
+tests/eval/                  # CI-only offline unit tests for gatekeeper math (runs in `npm test`)
+experiments/                 # Frozen v0.8 historical archive (do not mutate)
+eval/
+  datasets/
+    v2/
+      dev.jsonl              # 54 core dev cases (safe to inspect & tune against, e.g. E7)
+      held_out.jsonl         # 36 core held-out cases (frozen; milestone evals only)
+      controls.jsonl         # 20 household-name memorisation controls (reported separately)
+      manifest.json          # Corpus version, creation date, SHA-256 hashes per file
+  rubrics/
+    v2/
+      metrics.md             # Exact metric definitions & acceptance thresholds (frozen pre-run)
+      grading.md             # Judge rubric for pre-build, attribution & rebuild benchmarks
+  scorers/                   # Pure deterministic metric code (P@5, R@5, nDCG@5, Macro F1, etc.)
+  runners/                   # E0–E7 execution scripts (backtest mode vs. live-search mode)
+  runs/
+    YYYY-MM-DD-<exp>-<split>/
+      metadata.json          # Model + release, prompt SHA/changelog, scoring version/changelog, corpus SHA
+      results.json           # Raw per-case outputs (keep failed runs too)
+      metrics.json           # Computed benchmark scores + cross-cutting metrics
+      summary.md             # Human-readable diff vs. baseline
+```
+
+Ownership & governance rules:
+- **Datasets & rubrics (`eval/datasets/`, `eval/rubrics/`):** owned by the project owner; bump the version directory (`v2/` → `v3/`) on mutation and freeze before experiments run.
+- **Scorers & CI gates (`eval/scorers/`, `tests/eval/`):** owned by engineering; deterministic and unit-tested offline.
+- **Run records (`eval/runs/`):** append-only (never overwrite past runs; preserve failed experiments). If raw `results.json` traces grow large, keep `metadata.json`, `metrics.json`, and `summary.md` in git and store bulky raw traces externally referenced by SHA-256.
+- **Hard dev/held-out split:** separate files make it straightforward to hash, restrict access, and verify that `E7` or prompt changes never touch `held_out.jsonl`.
