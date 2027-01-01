@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(eval): preserve Unicode combining marks in entity normalization and harden URL checks ([`b471761`](https://github.com/0xEl1yahu/falsify-mcp/commit/b47176183e9529cd7de0db68fae74641d767b4a6))
 - fix(eval): tighten v2 schema validation, entity normalization, and CLI checks ([`f06ce31`](https://github.com/0xEl1yahu/falsify-mcp/commit/f06ce31152958b4af87a687ffe53a69c08916d80))
 - feat(eval): add v2 rubrics, JSON schemas, and Zod validator ([`c393fbd`](https://github.com/0xEl1yahu/falsify-mcp/commit/c393fbd944f7231f80a9bf9a6df06e1aca29afab))
 - Merge pull request #5 from 0xEl1yahu/feature/ai-design ([`4d83eba`](https://github.com/0xEl1yahu/falsify-mcp/commit/4d83ebaf236511a3a12ff8501fcd5bd52ba075c5), PR [#5](https://github.com/0xEl1yahu/falsify-mcp/pull/5))
