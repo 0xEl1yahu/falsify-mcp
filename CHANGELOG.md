@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(loot-drop): guard resolved explore abort and attribute-value quote mode ([`de348bf`](https://github.com/0xEl1yahu/falsify-mcp/commit/de348bf61d85946d754147bed376311af5291cc5))
 - fix(loot-drop): quote-aware tag scanning, abort propagation, and baseline overflow guard ([`e7ade4b`](https://github.com/0xEl1yahu/falsify-mcp/commit/e7ade4b5635a47212463784e82414ec39a974a83))
 - fix(loot-drop): handle stray '<' in htmlText, abort short-circuit, and safe integer bounds ([`4ae4b18`](https://github.com/0xEl1yahu/falsify-mcp/commit/4ae4b18a908eaa5924c22f09a18246e43c74782f))
 - fix(loot-drop): isolate shared in-flight aborts and tighten metric/HTML guards ([`e69d2ff`](https://github.com/0xEl1yahu/falsify-mcp/commit/e69d2ff29eab755bc7ef7aae084b44d5d0fc642f))
