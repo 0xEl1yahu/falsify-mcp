@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- Merge pull request #12 from 0xEl1yahu/fix/domain-scoring-privacy ([`99b031b`](https://github.com/0xEl1yahu/falsify-mcp/commit/99b031bd0e19cb5a26b052c2b844c8cf2ad7ba9f), PR [#12](https://github.com/0xEl1yahu/falsify-mcp/pull/12))
 - fix(domain): close short-name separator bypass and validate precomputed spec ([`d98b14b`](https://github.com/0xEl1yahu/falsify-mcp/commit/d98b14be556cdc02804a79a236a719886f404484))
 - fix(domain): harden privacy guards, scoring invariants, and REST warning sanitization ([`841ca7f`](https://github.com/0xEl1yahu/falsify-mcp/commit/841ca7f32c37e1c9ab3be2665b720757453dffd9))
 - Merge pull request #11 from 0xEl1yahu/feat/lootdrop-hardening ([`44e5aa5`](https://github.com/0xEl1yahu/falsify-mcp/commit/44e5aa59fb5cacd837255c69e7f720a3903adeb6), PR [#11](https://github.com/0xEl1yahu/falsify-mcp/pull/11))
