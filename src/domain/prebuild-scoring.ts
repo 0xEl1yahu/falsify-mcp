@@ -142,7 +142,7 @@ export function prebuildRiskIndex(
     return invalid('Category has no externally verifiable failure shares to weight.')
 
   const excludedInternalWeightPercent = totalAll > 0 ? round((internalTotal / totalAll) * 100) : 0
-  const reportedExternalPercentTotal = round(externalTotal)
+  const reportedExternalPercentTotal = totalAll > 0 ? round((externalTotal / totalAll) * 100) : 0
   const weights = Object.fromEntries(
     PREBUILD_DIMENSIONS.map((d) => [
       d,
@@ -172,7 +172,7 @@ export function prebuildRiskIndex(
       excludedInternalWeightPercent,
       weights,
       omittedDimensions,
-      coveragePercent: round(covered * 100),
+      coveragePercent: complete ? 100 : Math.min(99.99, round(covered * 100)),
       score: complete ? round(lower * 100) : null,
       possibleRange: [round(lower * 100), round(Math.min(1, lower + missing) * 100)],
       interpretation:

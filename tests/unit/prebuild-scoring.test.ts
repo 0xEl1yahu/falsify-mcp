@@ -181,3 +181,64 @@ test('internalReadinessSummary always returns both internal-only causes as unass
     assert.match(entry.note, /excluded/i)
   }
 })
+
+test('prebuildRiskIndex: caps coveragePercent below 100 when score is null', () => {
+  const tinyUnanswered: CategoryStats = {
+    url,
+    failures: 100,
+    sharesPercent: {
+      Competition: 0.001,
+      'No Market Need': 99.999,
+    },
+    capital: null,
+    averageYears: null,
+  }
+  const partial = prebuildRiskIndex(
+    {
+      'Buyer Pain & Switching Urgency': { level: 1, evidence: 'Measured spend.' },
+    },
+    tinyUnanswered,
+  )
+  assert.ok(partial.weighted)
+  assert.equal(partial.weighted.score, null)
+  assert.ok(partial.weighted.coveragePercent <= 99.99)
+  assert.equal(partial.weighted.coveragePercent, 99.99)
+
+  const complete = prebuildRiskIndex(
+    {
+      'Buyer Pain & Switching Urgency': { level: 1, evidence: 'Measured spend.' },
+      'Market Crowding & Differentiation': { level: 0, evidence: 'Clear niche.' },
+    },
+    tinyUnanswered,
+  )
+  assert.ok(complete.weighted)
+  assert.notEqual(complete.weighted.score, null)
+  assert.equal(complete.weighted.coveragePercent, 100)
+})
+
+test('prebuildRiskIndex: normalizes reportedExternalPercentTotal on totalAll base when totalAll !== 100', () => {
+  const offHundred: CategoryStats = {
+    url,
+    failures: 100,
+    sharesPercent: {
+      'No Market Need': 40,
+      Competition: 20,
+      'Ran Out of Cash': 39.5,
+    },
+    capital: null,
+    averageYears: null,
+  }
+  const result = prebuildRiskIndex(all(1), offHundred)
+  assert.ok(result.weighted)
+  // totalAll = 99.5, external = 60, internal = 39.5
+  assert.equal(result.weighted.reportedExternalPercentTotal, 60.3)
+  assert.equal(result.weighted.excludedInternalWeightPercent, 39.7)
+  assert.equal(
+    Math.round(
+      (result.weighted.reportedExternalPercentTotal +
+        result.weighted.excludedInternalWeightPercent) *
+        100,
+    ) / 100,
+    100,
+  )
+})

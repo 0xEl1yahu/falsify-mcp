@@ -65,9 +65,15 @@ export const inferredOpportunitySchema = z
   .strict()
 
 export const assessmentFields = {
+  proposalName: ideaText.optional(),
   ...guidanceFields,
   opportunity: inferredOpportunitySchema.optional(),
-  unitCost: z.number().finite().nonnegative().optional(),
+  unitCost: z
+    .number()
+    .finite()
+    .nonnegative()
+    .transform((v) => (Object.is(v, -0) ? 0 : v))
+    .optional(),
 }
 
 export const researchSchema = z
