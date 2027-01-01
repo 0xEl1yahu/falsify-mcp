@@ -117,6 +117,25 @@ evaluation methodology independently.
   against the revised benchmark.
 - Never redefine success criteria to conceal regressions.
 
+**Permanent evaluation governance invariants:**
+
+- Ground truth must remain isolated from model-visible inputs
+  (including gold risk lists, outcome-revealing case
+  identifiers, evaluator annotations and other answer-key
+  fields; expose only opaque provider-facing identifiers).
+- Historical evaluations must use independently verified,
+  frozen evidence snapshots and fail closed when temporal
+  provenance is missing, invalid, or unapproved—never trusting
+  provider-supplied temporal metadata alone.
+- Native baselines must remain independent of the system under
+  evaluation.
+- Dataset completeness, evidence quality and benchmark
+  eligibility must be verified independently.
+- Missing or ineligible observations must never be counted as
+  successful evaluation results.
+- Frozen corpora and historical experiment artifacts must
+  remain immutable.
+
 ### 6. Product Readiness
 
 The MCP server, REST API and any future product interface
@@ -131,3 +150,31 @@ A standalone product interface is gated on:
 
 Do not begin product expansion simply because individual
 components are technically functional.
+
+### 7. Requirements Traceability and Delivery Completeness
+
+All substantial initiatives must maintain end-to-end
+traceability from the original design specification to actual
+delivered code, data and artifacts.
+
+- Map every design requirement to an implementation task,
+  deliverable, acceptance criterion and verification method
+  before execution.
+- Explicitly identify any requirement that is deferred,
+  excluded or partially addressed.
+- Obtain approval before materially narrowing an approved
+  design.
+- Require independent verification against the original design
+  specification, approved implementation plan and actual
+  delivered code, data and artifacts.
+- Classify each requirement as `complete`, `partial`,
+  `missing` or `deferred` before declaring an initiative
+  complete.
+- Distinguish schema validity, test coverage, implementation
+  correctness and actual deliverable completeness.
+- Preserve evidence of shortfalls, failed experiments and
+  unresolved findings.
+
+Passing CI and merging every planned PR must never, by
+themselves, be treated as proof that the original design
+requirements have been fulfilled.

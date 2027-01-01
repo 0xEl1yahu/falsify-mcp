@@ -1,118 +1,199 @@
-# Falsify Evaluation Suite v2 & Hardening • Multi-PR Plan
+# Falsify Evaluation Suite v2 • Simplified Execution Plan
 
-> **Status:** Approved — Executing end-to-end.
+> **Status:** Phase 1 Complete (PRs #5–#15); **Phase 2 Simplified Plan Pending Approval (Do Not Execute Until Approved).**
+>
+> **Guiding Principle:** Establish the baseline, measure the weaknesses, and let the evidence determine what we build next.
 
-**Design spec:** [eval-v2-design.md](eval-v2-design.md)
+**Design spec:** [eval-v2-design.md](eval-v2-design.md) · **Governance:** [AGENTS.md](../AGENTS.md)
 
-No new dependencies, no DeepEval / LLM-as-a-judge, and every PR keeps `npm test` 100% offline. PRs are stacked via GitHub base branches and merged automatically only after independent adversarial verification + CI pass.
+The objective of Phase 2 is to **establish a meaningful, uncontaminated baseline comparing native web search against the current Falsify workflow** — not to build a general-purpose evaluation platform. We reuse existing code in `eval/`, freeze the backend completely, keep zero new dependencies, defer DeepEval/extra tracing/full experiment matrix builds, and let the initial baseline decide what deserves engineering investment next.
 
----
+### Hard Constraints (Frozen for Phase 2)
 
-## 1. Baseline Preservation (Before Any Hardening)
-
-`PR-A`, `PR-E1`, and `PR-E2` change observable system behavior. Two versions must remain runnable and comparable in evaluation:
-
-| Version | Git Reference | Purpose |
-| --- | --- | --- |
-| **Original `v0.8`** | Tag `baseline-v0.8` (cut from `main` immediately after Wave 0 docs merge, *before* `PR-A`) | Unmodified baseline before hardening |
-| **Hardened `v0.8`** | Commit after `PR-A` + `PR-E1` + `PR-E2` | Measures whether correctness & reliability fixes improved or degraded assessment quality |
-
-Never move or delete `baseline-v0.8`. `PR-G` must include an explicit comparison run of **Original `v0.8`** vs. **Hardened `v0.8`** against the same frozen corpus SHA-256.
+- **Backend frozen:** Zero changes to `src/`, `prompt.md`, production scoring, research logic, Loot Drop integration, MCP tools, or REST endpoints. MCP and REST continue sharing the exact same domain implementation. **Document backend weaknesses discovered during evaluation; do not fix them immediately.**
+- **No new dependencies & no LLM-as-a-judge:** Root `package.json` stays untouched. Zero DeepEval, zero new tracing, zero SQLite/TUI reporting infrastructure. `npm test` stays 100% offline.
+- **Immutable history:** Never modify `baseline-v0.8` (`0f128ff3f58c6b1c43480d97b0ee42f7481b2c71`), `experiments/`, `eval/datasets/v2/`, or `eval/runs/2027-01-01-baseline-v0.8-vs-hardened-v0.8/`.
+- **Research methodology preserved:** Retain the **110-case target** (`54` dev / `36` held-out / `20` controls), independent 10-cause taxonomy, evidence requirements, opaque universal blinding, fail-closed frozen-snapshot temporal isolation, entity-level splits, and separate memorisation controls. Never weaken evaluation criteria to hide limitations.
 
 ---
 
-## 2. Dependency Waves
+## 1. Current State & Seed Dataset Eligibility Audit
+
+All 11 Phase 1 PRs (`#5`–`#15`) are merged, leaving existing reusable infrastructure in place:
+- **Schemas & validator:** `eval/schema/case.schema.json`, `eval/schema/run-metadata.schema.json`, `eval/schema/validate.ts` (Zod, `normalizeEntityName()`, `validateCorpusSplits()`, CLI).
+- **Scorers:** `eval/scorers/{retrieval,attribution,temporal,manifest}.ts` (`P@K`, `R@K`, `nDCG@K`, `macroF1`, `unsupportedAttributionRate`, `filterBacktestSources`, `checkTemporalLeakage`, `buildManifest`/`verifyManifest`).
+- **Runners & tests:** `eval/runners/{types,provenance,run-experiment,compare-baseline}.ts`, `tests/eval/{eval-regression,schema,scorers,runners}.test.ts` (`52/52` offline tests passing).
+- **Immutable Phase 1 baseline diff:** `eval/runs/2027-01-01-baseline-v0.8-vs-hardened-v0.8/` (`10/10` probes improved, `0` regressions — **synthetic deterministic engine comparison**, *not* a genuine model-based benchmark).
+
+### Eligibility Audit of `eval/datasets/v2/` (29 Cases)
+
+| Subset | Count | Cases | Current Status in `v2/` | Baseline Role |
+| --- | ---: | --- | --- | --- |
+| **Verified-cause failures (`dev`)** | **4** | `F08` (Oico), `F09` (Neverland), `F12` (Fetchr), `F18` (Airware) | Causes present (`founder_stated`/`founder_postmortem`), **0 source URLs, 0 cutoffs** | **Priority 1:** source-verify & snapshot for initial `dev` baseline |
+| **Active/profitable controls (`dev`)** | **3** | `C01` (Plausible), `C03` (Stillwhite), `C04` (Buttondown) | Active/profitable notes, **0 source URLs, 0 cutoffs** | **Priority 1:** source-verify for initial `dev` baseline |
+| **Verified-cause failures (`held_out`)** | **2** | `F15` (Balanced), `F23` (TAXA) | Causes present (`founder_stated`), **0 source URLs, 0 cutoffs** | Source-verify & freeze in `held_out` *(do not tune or run yet)* |
+| **Active/growing controls (`held_out`)** | **2** | `C02` (Tally), `C05` (Polar) | Active/growing notes, **0 source URLs, 0 cutoffs** | Source-verify & freeze in `held_out` *(do not tune or run yet)* |
+| **Acquired (non-failure)** | **2** | `F06` (Elucify, `dev`), `F14` (Fello, `held_out`) | Reclassify out of `F*`; missing distressed/successful evidence | **Ineligible** for initial failure baseline |
+| **Disputed outcome** | **1** | `F24` (CrowdMed, `held_out`) | Unconfirmed 2024 acquisition claim vs. offline Oct 2023 | **Quarantined / ineligible** |
+| **Status-only shutdowns** | **15** | `dev`: `F01, F02, F04, F10, F13, F16, F19, F20, F22`; `held_out`: `F03, F05, F07, F11, F17, F21` | No verified primary failure cause (`F20` notes insolvency court filing) | **Ineligible** for failure-attribution accuracy; expand only after source verification |
+| **Memorisation controls** | **0** | `controls.jsonl` is empty (`0/20`) | None migrated yet | Add a small isolated verified starter set (4–6 cases) if readily sourced; expand to 20 post-baseline |
+
+**Honest takeaway:** **0 of 29 cases** are immediately backtest-eligible without adding source URLs and `assessment_cutoff` dates. Up to **7 `dev` cases** (`F08, F09, F12, F18, C01, C03, C04`) are **candidates** with substantive founder-stated/active evidence worth verifying first to establish a real initial baseline — not 7 guaranteed eligible cases. Report the actual verified sample without forcing inclusion of any candidate that fails source verification.
+
+---
+
+## 2. Simplified Phase 2 Execution Plan (3 PRs to First Genuine Baseline)
 
 ```text
-Wave 0 (prerequisite — must merge to main first!)
-  └─ PR-0: Merge feature/ai-design docs & AGENTS.md → main
-           Cut immutable tag `baseline-v0.8` from resulting main
-
-Wave 1 (base: main — 4 independent PRs, zero file overlap)
-  ├─ PR-A: Loot Drop Client Hardening             [required for frozen-evidence tests]
-  ├─ PR-B: Eval v1 Gate Bugfixes                  [essential — fixes false passes]
-  ├─ PR-C: Eval v2 Rubrics, Schema & Zod Validator
-  └─ PR-D: Opt-In JSONL Telemetry Emitter         [optional for first baseline]
-
-Wave 2 (stacked on Wave 1)
-  ├─ PR-E1: Domain, Scoring & Privacy Fixes       ← depends on PR-A
-  ├─ PR-E2: Transport Security & MCP/REST Parity  ← depends on PR-E1
-  ├─ PR-E3: Wire 5 Telemetry Spans (owns Loot Drop + domain + transport)
-  │                                               ← depends on PR-A, PR-D, PR-E1, PR-E2 [optional for first baseline]
-  ├─ PR-F1: Eval v2 Deterministic Scorers         ← depends on PR-C
-  └─ PR-F2: Evidence-Gated Eval v2 Seed Corpus    ← depends on PR-C [independently evidence-gated]
-
-Wave 3 (stacked on Wave 2)
-  └─ PR-G: Eval v2 Runners (E0–E4 + baseline-v0.8 vs. hardened-v0.8)
-                                                  ← depends on PR-F1, PR-F2 (plus baseline-v0.8 & PR-E2)
+PR-1: Minimum Isolation & Provenance Fixes (reuse eval/runners + scorers + schema)
+  │
+  ▼
+PR-2: Source-Verify Eligible Baseline Cohort (eval/datasets/v3-baseline/; v2 stays immutable)
+  │
+  ▼
+PR-3: First Genuine Baseline Run — Native Web Search (E0) vs. Current Falsify (E3)
+      (dev + isolated controls; plain JSON + concise Markdown + human claim check)
+  │
+  ▼
+[STOP & REVIEW WITH OWNER]
+  Let baseline findings determine:
+    1. Whether Falsify helps vs. trails native web search
+    2. Which cohorts to prioritize while expanding toward 110 cases
+    3. Which hypotheses (E1/E2/E4/E5–E7) and backend fixes actually merit PRs
 ```
 
 ---
 
-## 3. PR Scope & File Ownership
+### `PR-1` — Minimum Isolation & Provenance Fixes
 
-| PR | Branch | Required? | Scope | Owned Files |
-| --- | --- | --- | --- | --- |
-| **PR-0** | `feature/ai-design` | Required | Merge design docs, eval v2 spec, plan, and updated `AGENTS.md` Engineering Principles into `main` so Wave 1 branches start with latest rules. Tag `baseline-v0.8` on `main`. | Existing `feature/ai-design` commits + `docs/eval-v2-plan.md` *(exclude unstaged `README.md` link)* |
-| **PR-A** | `feat/lootdrop-hardening` | Required | HTML fallback respects `deps.fetcher`/`deps.useCache`; in-flight dedup on `getArticles`/`getDatabaseStats`/`getExploreCount`; bounded monotonic TTL cache + normalized keys; `parseStats` regex fixes; string caps & `avgLifespan` guard; cancel non-2xx/3xx `res.body` + fatal UTF-8. | `src/loot-drop/site.ts`, `src/loot-drop/site-json.ts`, `tests/unit/site-json.test.ts`, `tests/unit/core.test.ts` |
-| **PR-B** | `fix/eval-v1-gate` | Essential | Fix `evaluateRegression()` false passes: reject `NaN`/`Infinity`/out-of-range coverage & `judgeAlignment`; reject duplicate/unknown IDs; require `REGRESSION_SLICE` completeness; prevent vacuous `internalNullRate: 1`; catch duplicate readiness entries; compare thresholds **before** rounding; distinguish `statsUnavailable`. | `tests/eval/eval-regression.ts`, `tests/eval/eval-regression.test.ts` |
-| **PR-C** | `feat/eval-v2-rubrics-schema` | Required | Freeze v2 taxonomy, per-cause schema, temporal-contamination source metadata, run-provenance schema, grading rubrics, **and an executable Zod validator** (using existing `zod` dependency) with unit tests. | `eval/rubrics/v2/metrics.md`, `eval/rubrics/v2/grading.md`, `eval/schema/case.schema.json`, `eval/schema/run-metadata.schema.json`, `eval/schema/validate.ts`, `tests/eval/schema.test.ts` |
-| **PR-D** | `feat/telemetry-emitter` | Optional for 1st baseline | Zero-dependency opt-in JSONL telemetry (`FALSIFY_TRACE_FILE`, off by default) with allowlisted fields and safe error handling. | `src/domain/telemetry.ts`, `tests/unit/telemetry.test.ts` |
-| **PR-E1** | `fix/domain-scoring-privacy` | Required | `plan()` implicit-name & empty-`norm` bugs; single `SMALL_SAMPLE_THRESHOLD`; `research()`/`assess()` trim & `status` parity; `assess()` privacy note / `proposalName` guard; `sanitizeWarnings()` dead branch & `enrichmentWarnings` separation; `coveragePercent: 100` vs `score: null` and normalized-base consistency; invoke `plan()` once in REST; `unitCost: -0`. | `src/domain/research.ts`, `src/domain/prebuild-scoring.ts`, `src/domain/scoring.ts`, `src/domain/schemas.ts`, `src/rest/contract.ts`, `tests/unit/rest-contract.test.ts`, `tests/unit/prebuild-scoring.test.ts` |
-| **PR-E2** | `fix/transport-security-parity` | Required | `/mcp` strict `content-type`/`content-encoding`/fatal UTF-8/rate-limit/error envelope/`413` drain + `connection: 'close'`; `server.ts` empty `Origin:`/`Host` validation & `cache-control: no-store`; `rest.ts` `charset` quote parsing & `415` `connection: 'close'`; `createDedupeReader` slug key + wiring in `server.ts`; abort upstream fetches on disconnect. | `src/server.ts`, `src/rest/rest.ts`, `src/mcp/mcp.ts`, `tests/api/rest-http.test.ts`, `tests/integration/sdk.test.ts` |
-| **PR-E3** | `feat/telemetry-wiring` | Optional for 1st baseline | Wire all 5 JSONL spans (`transport.request`, `domain.plan`, `lootdrop.bundle`, `lootdrop.html_fallback`, `domain.assess`). **Explicitly owns Loot Drop + domain + transport files** for this step. | `src/loot-drop/site.ts`, `src/loot-drop/site-json.ts`, `src/domain/research.ts`, `src/rest/rest.ts`, `src/mcp/mcp.ts`, `src/server.ts`, `tests/unit/telemetry.test.ts`, `tests/api/rest-http.test.ts` |
-| **PR-F1** | `feat/eval-v2-scorers` | Required | Deterministic metric calculators (`Precision@5`, `Recall@5`, `nDCG@5`, `Macro F1`, `unsupported attribution rate`, `citation validity`, temporal-filter checker, SHA-256 manifest builder) + unit tests. | `eval/scorers/*.ts`, `tests/eval/scorers.test.ts` |
-| **PR-F2** | `data/eval-v2-seed-corpus` | Required *(evidence-gated)* | Independently evidence-gated dataset curation: migrate existing 29 cases into v2 Zod-validated schema (explicitly flagging missing sources/`assessment_cutoff`), entity-level 60/40 split across `dev.jsonl`, `held_out.jsonl`, `controls.jsonl`, `manifest.json`. Never fabricate unsupported causes or sources. | `eval/datasets/v2/*` |
-| **PR-G** | `feat/eval-v2-runners` | Required | Controlled runners for `E0–E4` (backtest & live-search modes) stamping model+release, prompt SHA, scoring SHA, and corpus SHA — **including explicit run comparing Original `v0.8` (`baseline-v0.8`) vs. Hardened `v0.8`**. | `eval/runners/*.ts`, `eval/runs/README.md`, `tests/eval/runners.test.ts` |
+- **Objective & justification:** Close the verified contamination and leakage bugs in existing `eval/` code so the very first baseline run obeys `AGENTS.md` §5 invariants (opaque blinding, fail-closed temporal provenance, independent `E0` baseline, self-match exclusion, and snapshot hashing).
+- **Existing code reused:**
+  - `eval/schema/validate.ts` (`EvalCaseSchema`, `ManifestSchema`, `RunMetadataSchema`, `normalizeEntityName`)
+  - `eval/schema/run-metadata.schema.json`
+  - `eval/scorers/{retrieval,temporal,manifest}.ts`
+  - `eval/runners/{types,provenance,run-experiment}.ts`
+  - `tests/eval/{schema,scorers,runners}.test.ts`
+- **Minimum necessary implementation:**
+  1. **Universal opaque blinding** (`eval/runners/run-experiment.ts`): strip all answer-key & evaluator fields (`id`, `legacy_id`, `company`, `outcome`, `causes`, `externally_observable_signals`, `internal_only_signals`, `comparable_companies`, `changed_conditions`, `split`, `evidence_gaps`, `notes`) in **both** `backtest` and `live-search`, exposing only an opaque `case_ref` (e.g., `case_001`) + `{ category, idea_blinded }` (+ `assessment_cutoff` and frozen pre-cutoff evidence items in `backtest`).
+  2. **Fail-closed temporal & Loot Drop isolation** (`eval/runners/run-experiment.ts`, `eval/scorers/temporal.ts`):
+     - Reject `assessment_cutoff: null` in `backtest`.
+     - Verify `searchResults` and cited sources strictly against the frozen pre-cutoff evidence snapshot (never trust provider-supplied `available_at_cutoff`/`reveals_outcome`/`published_at` alone; unknown/unapproved sources fail closed).
+     - Fix `citationValidity()` to validate against `allowedSources` in `backtest` and return simple counts for `broken_url`, `unmatched_source`, `temporal_leak`, `outcome_leak`.
+     - In `backtest`, exclude Loot Drop bundles whose `staticSnapshotDate` is missing, invalid, or `> assessment_cutoff` (`categoryData = null`, `statsSource = null`, `lootDropExcludedReason` set; never synthesise stats or claim lift).
+  3. **Self-match exclusion & `E0` independence** (`eval/scorers/retrieval.ts`, `eval/runners/run-experiment.ts`): add optional `targetCompany` to exclude self-matches (`0` credit, count leaks); do **not** call Falsify `plan()` in `E0`; require `confirmHeldOutMilestone: true` before executing `split: 'held_out'`.
+  4. **Minimal provenance hash fields** (`eval/schema/run-metadata.schema.json`, `eval/schema/validate.ts` `ManifestSchema`, `eval/scorers/manifest.ts`, `eval/runners/provenance.ts`): add `evidence_snapshot_sha256` (required 64-hex in `backtest`, nullable in `live-search`) and optional `lootdrop_snapshot_sha256` (nullable) for **new** runs only; verify `changelog_ref` when `repoRoot` is present.
+  5. **Update existing tests** (`tests/eval/{schema,scorers,runners}.test.ts`): use temporary frozen evidence fixtures for `backtest` tests without modifying `eval/datasets/v2/`.
+- **Explicit acceptance criteria:**
+  - Adversarial tests prove no answer-key fields or raw IDs (`F*`/`C*`/`A*`) reach `hostProvider` or `searchProvider` in either `backtest` or `live-search`.
+  - Spoofed provider temporal flags on unknown/unapproved sources fail closed in `backtest`.
+  - Missing/post-cutoff Loot Drop snapshots are excluded in `backtest` (`categoryData === null`, never counted as valid scored results).
+  - Self-matches score `0` retrieval credit and increment `selfMatchLeakCount`.
+  - `E0` calls neither `plan()` nor `lootDropReader`; `held_out` throws without `confirmHeldOutMilestone: true`.
+  - `ManifestSchema` and `RunMetadataSchema` validate `evidence_snapshot_sha256`; existing `eval/runs/2027-01-01-baseline-v0.8-vs-hardened-v0.8/` remains untouched.
+  - `npm run format:check && npm run lint && npm test` green (offline).
+- **Dependencies:** None (branches off `main` post-`PR #15`).
+- **Exclusions:** No `src/` or `prompt.md` edits; no `grade-sheet.schema.json`; no `prebuild.ts`/`rebuild.ts`/`operational.ts` frameworks; no `E5`–`E7`; no DeepEval; no new dependencies.
 
 ---
 
-## 4. Independent Adversarial Verification Contract
+### `PR-2` — Evidenced Baseline Cohort (`eval/datasets/v3-baseline/`)
 
-Every PR gets a dedicated adversarial checker subagent with **zero dependency on the builder's account of what works**. Before any PR is opened/merged, the checker must independently:
-
-1. **Inspect the implementation directly against the spec** (verify acceptance criteria and invariants from code, not the builder's summary).
-2. **Write or execute independent adversarial tests** covering edge cases, boundary conditions, malformed inputs, privacy leaks, and error paths.
-3. **Audit `git diff` for out-of-scope changes** (confirm only the PR's declared owned files were touched, no unrelated formatting churn, no new dependencies).
-4. **Verify MCP/REST parity** wherever domain, schema, warning, error, or transport behavior is affected.
-5. **Report all unresolved findings before merge** (any unresolved High or Medium finding blocks auto-merge until fixed and re-verified).
+- **Objective & justification:** Produce a small, **genuinely evidenced, benchmark-eligible** subset from the existing 29 cases so we can measure Falsify immediately without blocking on full 110-case curation. Keep `eval/datasets/v2/` immutable.
+- **Existing code reused:** `eval/datasets/v2/{dev,held_out}.jsonl` (read-only seed), `eval/schema/validate.ts`, `eval/scorers/manifest.ts` (`buildManifest`/`verifyManifest`).
+- **Minimum necessary implementation:**
+  1. Source-verify the **up to 7 candidate `dev` cases** (`F08, F09, F12, F18, C01, C03, C04`) with real `url`, `published_at`, `retrieved_at`, `available_at_cutoff`, `reveals_outcome`, `assessment_cutoff`, `comparable_companies` (where verifiable), `externally_observable_signals`, `internal_only_signals`, and non-empty `source_ids` on every high-confidence cause. **Exclude any candidate that cannot be verified with primary/established sources rather than forcing inclusion**, and report the actual verified count (`n_eligible` / `n_excluded`).
+  2. Save frozen pre-cutoff evidence excerpts under `eval/datasets/v3-baseline/evidence/` and hash them into `manifest.json` (`evidence_snapshot_sha256`).
+  3. Source-verify the **up to 4 candidate `held_out` cases** (`F15, F23, C02, C05`) and keep them strictly frozen (do **not** inspect for tuning or run in `PR-3`).
+  4. If readily source-verified, include **4–6 isolated memorisation controls** (e.g., 2–3 iconic winners + 2–3 infamous failures) in `controls.jsonl`, reported separately. Do not hold up `PR-2` if a specific control lacks clean pre-cutoff sources.
+  5. Add concise `eval/datasets/v3-baseline/ELIGIBILITY.md` recording every case's eligibility decision (incl. any dropped candidates from the 7 `dev` / 4 `held_out` pools, plus why `15` status-only, `F06`/`F14`, and `F24` are excluded from the initial baseline) and noting the **small-sample caveat** (actual verified `dev` count out of `90` core target; `0`–`6` of `20` controls).
+- **Explicit acceptance criteria:**
+  - `node eval/schema/validate.ts eval/datasets/v3-baseline` exits `0` with verified `manifest.json` and `evidence_snapshot_sha256`.
+  - Zero cross-split entity overlap across `dev.jsonl`, `held_out.jsonl`, and `controls.jsonl`.
+  - `100%` of included cases have `assessment_cutoff !== null`, `>= 1` frozen pre-cutoff non-outcome evidence item, and `0` high-confidence causes with empty `source_ids`.
+  - Zero fabricated URLs, dates, cutoffs, or causes; `eval/datasets/v2/` completely untouched.
+- **Dependencies:** `PR-1` merged.
+- **Exclusions:** Does **not** attempt all 110 cases yet (post-baseline expansion continues toward 110 under `eval/datasets/v3/`); zero `src/` edits; zero changes to `eval/datasets/v2/`.
 
 ---
 
-## 5. Orchestrator Execution Playbook (Gemini Neon High / Multi-Agent Ready)
+### `PR-3` — First Genuine Baseline Run (`E0` Native Web Search vs. `E3` Current Falsify)
 
-This plan is structured so an orchestrator (e.g., **Orchestrator (Neon)** / **Gemini Neon (High)** coordinating parallel subagents) can execute each wave deterministically without hidden context.
+- **Objective & justification:** Answer the core product question first: **does the current Falsify workflow outperform plain native web search on real, blinded, evidenced cases under equivalent conditions?** Clearly distinguish genuine model-based runs from the synthetic `baseline-v0.8-vs-hardened-v0.8` engine test.
+- **Existing code reused:** `eval/runners/run-experiment.ts`, `eval/runners/provenance.ts`, `eval/scorers/{retrieval,attribution,temporal}.ts`, existing `prompt.md` (read-only), `eval/rubrics/v2/{metrics,grading}.md`.
+- **Minimum necessary implementation:**
+  1. Run **genuine model-based** evaluations with a single pinned model + concrete `model.release` (identical search budget & opaque dataset-side blinding rules across both arms; **no offline fixture substitution**):
+     - **`live-search` (primary comparable pair on verified `dev` cases + isolated `controls` if present):**
+       - **`E0` (native web search):** plain baseline prompt, no `plan()`, no Loot Drop, no Falsify MCP tools.
+       - **`E3` (actual Falsify MCP workflow):** **must exercise the real existing Falsify MCP server** (`createFalsifyServer()` / `falsify_assessment` prompt → `research_idea` tool → host web search → `score_assessment` tool) with pinned `retrieved_at` — **not** a separately re-implemented approximation inside `eval/runners/`. *(Because live web results can legitimately surface historical outcomes, record any outcome disclosure observed via web search as a diagnostic rather than failing a zero-outcome-leakage gate; dataset-side answer-key blinding still applies strictly.)*
+     - **`backtest` (strictly frozen pre-cutoff snapshots on verified `dev` cases + isolated `controls`):**
+       - Run **`E0`** against `eval/datasets/v3-baseline/evidence/` with **strict zero temporal/outcome leakage**.
+       - Record **`E3`** as **ineligible** wherever verified pre-cutoff Loot Drop snapshots do not exist (`lootdrop_snapshot_sha256: null`, `n_excluded` reported explicitly — zero synthesised historical stats, zero claimed lift). **Explicitly label `E0` `backtest` alone as an incomplete historical comparison — it cannot establish Falsify's predictive advantage without matched pre-cutoff Falsify/Loot Drop snapshots.**
+  2. Save straightforward, reproducible artifacts under `eval/runs/YYYY-MM-DD-baseline-<exp>-<mode>-dev/` (and separate `*-control/`):
+     - `metadata.json` (valid `RunMetadataSchema` incl. `evidence_snapshot_sha256`, `lootdrop_snapshot_sha256`, pinned `model.release`, git SHAs, `corpus_sha256`)
+     - `results.json` (raw per-case outputs, wall-clock latency, and token/cost counts where measurable)
+     - `metrics.json` (deterministic `P@5`, `R@5`, `nDCG@5`, `Macro F1` on failed cases, `unsupported attribution rate`, `citation validity` breakdown, `internalNullRate`, abstention counts, latency, cost)
+     - `summary.md` (concise side-by-side `E0` vs. `E3` comparison, **explicitly recording:** genuine vs. synthetic label, actual verified sample size & limitations, `E0`-only backtest warning where Loot Drop snapshots are unavailable, and observed backend weaknesses **without fixing them yet**)
+     - `review.md` (concise human-completed evidence check per [eval/rubrics/v2/grading.md](../eval/rubrics/v2/grading.md) verifying factual claims, cited excerpts, abstention, and assessment quality — **zero LLM-as-a-judge**).
+  3. Update `eval/runs/README.md` with exact reproduction steps and the genuine-vs-synthetic distinction.
+- **Explicit acceptance criteria:**
+  - Genuine pinned-model outputs recorded separately for `E0` and `E3` (`live-search`, with **`E3` invoking the actual Falsify MCP server tools/prompt rather than a runner-side approximation**) plus `E0` (`backtest`), with `E3` `backtest` clearly marked ineligible and `E0` `backtest` explicitly labeled **insufficient by itself to establish Falsify's predictive advantage** where historical Loot Drop snapshots are absent.
+  - Every **new** `metadata.json` passes `RunMetadataSchema.parse()`. Existing `2027-01-01-baseline-v0.8-vs-hardened-v0.8/` untouched.
+  - **`backtest`:** `0` temporal leaks and `0` outcome leaks strictly enforced. **`live-search`:** `0` ground-truth/raw-ID leaks into provider inputs; web-retrieved historical outcome disclosures are logged as diagnostics rather than mislabeled as `backtest` contamination. Across both modes: `0` self-match retrieval hits.
+  - `review.md` documents claim-level evidence checks, abstention, assessment quality, latency, and cost (or explicitly marks unavailable provider metrics `null` — never `0` or `1.0`).
+  - `controls` (if included) reported in a dedicated isolated section, never mixed into `dev` scores.
+  - `held_out.jsonl` remains untouched.
+  - Actual verified sample size (not assumed `n = 7`), small-sample limitations, and discovered backend weaknesses are documented explicitly; **zero `src/` fixes included**.
+- **Dependencies:** `PR-2` merged.
+- **Exclusions:** No `E1`, `E2`, `E4`, `E5`–`E7` runs yet; no `held_out` run; no DeepEval; no custom TUI/SQLite/dashboard; no `src/` edits; no new dependencies.
 
-### 5.1 Execution Order & Hard Gates
+---
 
-| Step | Action | Entry Gate | Exit Gate |
+## 3. Post-Baseline Evidence-Driven Roadmap (Not Pre-Built)
+
+Only **after** reviewing `PR-3` results with the project owner do we pick the next PRs:
+
+1. **Expand `eval/datasets/v3/` toward 110 cases** (`54` dev / `36` held-out across 9 cohorts + `20` household-name controls), prioritizing cohorts where `PR-3` exposed weak discrimination or missing coverage. *(Stop for owner approval if strict evidence gating falls short of 110 cases before freezing.)*
+2. **Targeted ablations from the design matrix (hypotheses, not a mandatory backlog):** e.g., run `E1`/`E2` only if `E3` differs meaningfully from `E0` and we need to separate prompt lift from Loot Drop lift; run `E4` only if `E3`'s weighting looks suspicious; defer `E5`–`E7` until sample size justifies them.
+3. **Dedicated benchmark scorers (`prebuild.ts`, `rebuild.ts`, `operational.ts`, `grade-sheet.schema.json`):** build only if manual `review.md` grading becomes a real bottleneck at larger sample sizes (e.g., 30–110 cases).
+4. **Backend fixes (only after approval):** address weaknesses measured in `PR-3` (plus existing §9 residuals like `mcp.ts` warning sanitization, `telemetry.ts` arrays, `rate-limit.ts` burst/concurrency limits) under a separate backend milestone.
+
+---
+
+## 4. Reconciliation Against [eval-v2-design.md](eval-v2-design.md)
+
+No requirement from the design specification is silently dropped. Every item is marked as **Phase 1 Done**, **Phase 2 Baseline (`PR-1`–`PR-3`)**, or **Deferred (with explicit trigger)**:
+
+| Req ID | Design Requirement ([eval-v2-design.md](eval-v2-design.md)) | Status / Plan Mapping | Reason / Trigger if Deferred |
 | --- | --- | --- | --- |
-| **Wave 0** | Commit `docs/eval-v2-plan.md` (+ changelog), merge `feature/ai-design` → `main`, create immutable tag `baseline-v0.8` on resulting `main`, push tag. | Explicit owner approval | `PR-0` merged; `git rev-parse baseline-v0.8` equals `origin/main` SHA; `AGENTS.md` on `main` |
-| **Wave 1** | Spawn **4 parallel builders** in isolated workspaces (`Workspace: "share"` or `"branch"`), all based on `baseline-v0.8` (`main`): `PR-A`, `PR-B`, `PR-C`, `PR-D`. As each finishes, spawn its **independent adversarial checker** (read-only, fresh context — never fork from the builder). | Wave 0 exit gate | Each PR passes checker (`0` unresolved High/Medium), `format:check && lint && npm test && changelog:check`, and GitHub CI → merge `PR-A`, `PR-B`, `PR-C`, `PR-D` to `main` |
-| **Wave 2** | Create stacked branches from latest `main`: run **`PR-E1`**, **`PR-F1`**, and **`PR-F2`** in parallel. After `PR-E1` merges, run **`PR-E2`** (base: `main` or stacked on `PR-E1`). After `PR-E2` merges (and if `PR-D` merged), optionally run **`PR-E3`**. Each PR gets its own fresh adversarial checker. | Wave 1 PRs merged | All required Wave 2 PRs pass checker + CI + merge; `PR-F2` passes `eval/schema/validate.ts` with zero entity overlap across splits |
-| **Wave 3** | Build **`PR-G`** (stacked on merged Wave 2): run **Original `v0.8`** (`baseline-v0.8` detached worktree) and **Hardened `v0.8`** (current `main`) against the frozen `eval/datasets/v2/` SHA-256. Spawn fresh adversarial checker. | `PR-E2`, `PR-F1`, `PR-F2` merged | Comparison report committed under `eval/runs/`; checker confirms `held_out.jsonl` untouched by tuning and corpus SHA-256 matches `manifest.json` |
+| **R1.1** | §1 Separate 5 outcomes from 10 canonical causes | **Phase 1 Done** (`#8`) | Retained. |
+| **R1.2** | §1 Multi-label causes w/ role, confidence, `source_ids` | **Phase 1 Done** (`#8`) | Retained. |
+| **R2.1** | §2 Pre-run frozen rubrics & thresholds | **Phase 1 Done** (`#8`) | Retained (`eval/rubrics/v2/`). |
+| **R2.2** | §2 Benchmark 1 (`P@5`, `R@5`, `nDCG@5`, `0` self-matches) | **`PR-1` + `PR-3`** *(graded `0`–`3` sheet deferred)* | Self-match exclusion + binary scoring now; graded `0`–`3` relevance sheet automated later when corpus scales. |
+| **R2.3** | §2 Benchmark 2 (`Macro F1` on failed cases, `unsupported attribution rate`) | **`PR-1` + `PR-3`** *(extra stratifications deferred)* | Core `Macro F1` + `unsupported attribution rate` + manual `review.md` check now; automated high-conf/primary stratifications deferred until corpus expands. |
+| **R2.4** | §2 Benchmark 3: Pre-build assessment | **`PR-3` (manual `review.md`)**; automated `prebuild.ts` **Deferred** | Evaluated honestly via human `review.md` in `PR-3`; automate only once manual review bottlenecks at scale. |
+| **R2.5** | §2 Benchmark 4: Rebuild assessment | **Deferred** (post-baseline) | Requires curated `changed_conditions` across failed cases; add alongside `v3` expansion after baseline proves core pre-build value. |
+| **R2.6** | §2 Cross-cutting (`abstention`, `citation validity`, `latency`, `cost`, `reproducibility`) | **`PR-1` + `PR-3`** *(automated `operational.ts` & multi-run `k>=3` deferred)* | Capture citation breakdown, abstention, latency, and cost directly in `PR-3` (`null` where unmeasurable); automate percentiles & multi-run `k>=3` reproducibility post-baseline. |
+| **R3.1** | §3 Core 90-case corpus (54 dev / 36 held-out) | **`PR-2` (verified eligible subset)** → **Expand post-baseline** | Target 110 retained; initial baseline runs on the actually verified eligible subset (up to `7` `dev` candidates, no forced inclusion) rather than blocking on full 90. |
+| **R3.2** | §3 20 memorisation controls (12 dev / 8 held-out) | **`PR-2` (4–6 starter if verifiable)** → **Expand to 20 post-baseline** | Keep controls strictly isolated; finish full 20 during `v3` expansion. |
+| **R3.3** | §3 Evidence-gated inclusion & entity-level split isolation | **Phase 1 Done** (`#8`, `#9`) + **`PR-2`** | Retained. |
+| **R4.1** | §4 Source metadata, `assessment_cutoff`, frozen snapshots | **`PR-2`** (eligible subset) → **Expand post-baseline** | Full provenance + `evidence_snapshot_sha256` required on every case entering `PR-3`. |
+| **R4.2** | §4 Opaque universal blinding & fail-closed temporal isolation | **`PR-1`** | Required before the very first genuine baseline run. |
+| **R4.3** | §4 No hardcoded `expected_verdict` | **Phase 1 Done** (`#8`) | Retained. |
+| **R5.1** | §5 Experiment matrix `E0`–`E4` | **`PR-3`: `E0` vs. `E3` first**; `E1, E2, E4` **Deferred** | Treat matrix as hypotheses; run ablations only after `E0` vs. `E3` shows a signal worth decomposing. |
+| **R5.2** | §5 Experiments `E5`–`E7` | **Deferred** (post-baseline) | Small sample (`n=7`–`29`) cannot support empirical weight fitting (`E7`) or justify ranking changes (`E5`/`E6`) yet. |
+| **R6.1** | §6 Run metadata & provenance (new runs only) | **`PR-1` + `PR-3`** | `evidence_snapshot_sha256` & `lootdrop_snapshot_sha256` added for new runs; existing Phase 1 artifact untouched. |
+| **R7.1** | §7 Storage, versioning & ownership | **Phase 1 Done** (`#5`, `#8`–`#10`, `#15`) | `experiments/`, `v2/`, and Phase 1 comparison run stay immutable. |
+| **R8.1** | §8 DeepEval TypeScript Beta | **Deferred** (spike completed) | Isolated spike verified `deepeval@0.9.26` adds 234 deps, 15 audit alerts, Node 24 req for SQLite, `skipped → success: true` mismatch, and saves only ~200 LOC of runner/reporting glue for non-LLM evals. Revisit only if LLM-as-a-judge / `deepeval inspect` TUI / AI-SDK tracing is later approved. |
+| **R9.1** | §9.2 Telemetry arrays vs. counts delta | **Deferred** (backend frozen) | Zero `src/` changes in Phase 2; log for post-baseline backend review. |
+| **R9.2–R9.4, R9.6** | §9.1/§9.3 Loot Drop, eval-v1, domain fixes, baseline tag | **Phase 1 Done** (`#5`, `#7`, `#11`, `#12`, `#15`) | Retained untouched. |
+| **R9.5** | §9.1/§9.3 MCP warning parity, `rate-limit.ts`, concurrency cap | **Deferred** (backend frozen) | Zero `src/` changes in Phase 2; document alongside any issues discovered in `PR-3`. |
 
-### 5.2 Subagent Brief Contract (Pass Verbatim, Zero Implicit Context)
+---
 
-Every **Builder** subagent brief must specify:
-- `pr_id`, `branch`, `base_ref` (exact branch/tag SHA)
-- `owned_files` (exact allowlist) and `forbidden_files` (everything else, plus `README.md` unstaged link if present, `tests/scaffold/*`, `CHANGELOG.md`/`PROMPT_CHANGELOG.md` except via `npm run changelog`)
-- `scope` and concrete acceptance criteria copied from Section 3
-- `verification`: `npm run format:check && npm run lint && npm test` (note Node 22 quoted test globs from `AGENTS.md`)
-- `constraints`: zero new dependencies, 100% offline tests, explicit `.ts` imports, no LLM-as-a-judge / DeepEval
+## 5. Independent Verification Contract (Kept Lightweight)
 
-Every **Independent Adversarial Checker** subagent brief must be launched in a **fresh context** (do **not** forward the builder's prose summary — pass only the spec section, `base_ref`, and PR diff/branch) and must return:
-```text
-VERDICT: PASS | BLOCKED
-SCOPE_CHECK: OK | OUT_OF_SCOPE (<file list>)
-PARITY_CHECK: N/A | PASS | FAIL (<details>)
-TESTS_EXECUTED: <exact commands + pass/fail counts>
-FINDINGS:
-  - [HIGH|MEDIUM|LOW] <file>:<line> — <concrete repro + expected vs actual>
-```
-
-### 5.3 Orchestrator Stop & Escalation Rules
-- **Stop immediately** and escalate to the owner if: a PR requires a new dependency, a CI/workflow change, a mutation to `baseline-v0.8`, a mutation to frozen `eval/datasets/v2/` after hashing, or a checker reports `BLOCKED` twice on the same finding.
-- **Auto-merge policy:** merge only with `gh pr merge <num> --merge` (per `AGENTS.md`) after `VERDICT: PASS` **and** all required GitHub checks report green.
-- **No silent edits:** never touch unrelated working-tree files (`README.md` unstaged edit if present), and always run `npm run changelog` + commit `chore(changelog): update generated changelogs` before pushing.
-
+Each of `PR-1`, `PR-2`, and `PR-3` still gets one fresh-context adversarial checker before merge verifying:
+1. **Scope & backend freeze:** zero changes to `src/`, `prompt.md`, `package.json`, `experiments/`, `eval/datasets/v2/`, or `eval/runs/2027-01-01-baseline-v0.8-vs-hardened-v0.8/`.
+2. **Isolation & honesty:** opaque blinding, fail-closed temporal/snapshot checks, genuine vs. synthetic labeling, `null` for missing/ineligible metrics, and honest small-sample caveats.
+3. **Offline checks:** `npm run format:check && npm run lint && npm test && npm run changelog:check` passing.
+4. **Traceability:** report each PR's touched requirements as `complete`, `partial`, `missing`, or `deferred` (passing CI alone never declares an initiative complete).
