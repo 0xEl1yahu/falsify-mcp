@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(eval): tighten legacy/malformed readiness and control alignment checks ([`52ddf64`](https://github.com/0xEl1yahu/falsify-mcp/commit/52ddf64b760f37253dce2570a654865e327ba4e5))
 - fix(eval): harden evaluateRegression v1 gate checks ([`3b17184`](https://github.com/0xEl1yahu/falsify-mcp/commit/3b171843410c556baab27dd0926e2e65af00a8f9))
 - Merge pull request #5 from 0xEl1yahu/feature/ai-design ([`4d83eba`](https://github.com/0xEl1yahu/falsify-mcp/commit/4d83ebaf236511a3a12ff8501fcd5bd52ba075c5), PR [#5](https://github.com/0xEl1yahu/falsify-mcp/pull/5))
 - docs: add approved eval v2 multi-PR execution plan ([`182290a`](https://github.com/0xEl1yahu/falsify-mcp/commit/182290aa25ce9bffb1f076197142aa2c70ec2c01))
