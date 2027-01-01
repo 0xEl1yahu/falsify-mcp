@@ -1168,6 +1168,30 @@ test('error paths never leak raw error.detail in lootdrop.bundle, lootdrop.html_
     assert.equal(abortBundle.error?.detail, undefined)
     assert.equal(abortBundle.error?.code, 'aborted')
 
+    // 2b. Abort with plain non-"abort" message classifies as 'aborted' via signal.aborted
+    for (const [idx, reasonMsg] of ['Client disconnected', 'PLAIN_SENTINEL'].entries()) {
+      const plainAbortFile = path.join(dir, `plain-abort-${idx}.jsonl`)
+      const plainController = new AbortController()
+      await withEnv(plainAbortFile, async () => {
+        const promise = readCategoryBundle('SaaS', {
+          useCache: false,
+          signal: plainController.signal,
+          fetcher: (async (_input: string | URL | Request, init?: RequestInit) => {
+            plainController.abort(new Error(reasonMsg))
+            init?.signal?.throwIfAborted()
+            return jsonResponse({ articles: {} })
+          }) as typeof fetch,
+        })
+        await assert.rejects(() => promise, new RegExp(reasonMsg))
+      })
+      const plainRaw = fs.readFileSync(plainAbortFile, 'utf8')
+      assert.equal(plainRaw.includes(reasonMsg), false)
+      const plainBundle = readSpans(plainAbortFile).find((s) => s.op === 'lootdrop.bundle')!
+      assert.equal(plainBundle.status, 'error')
+      assert.equal(plainBundle.error?.detail, undefined)
+      assert.equal(plainBundle.error?.code, 'aborted')
+    }
+
     // 3. MCP score_assessment with mismatched categoryEvidence.url and sentinel category
     const mismatchFile = path.join(dir, 'mismatch.jsonl')
     const catSentinel = 'sentcatmismatchedxyz'

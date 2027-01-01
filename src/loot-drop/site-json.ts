@@ -270,7 +270,8 @@ function classifyFallbackReason(err: unknown): FallbackReasonCode {
   return 'json_error'
 }
 
-function classifyBundleErrorCode(err: unknown): BundleErrorCode {
+function classifyBundleErrorCode(err: unknown, signal?: AbortSignal): BundleErrorCode {
+  if (signal?.aborted) return 'aborted'
   const reason = classifyFallbackReason(err)
   if (reason === 'timeout' || reason === 'aborted' || reason === 'http_error') return reason
   return 'html_fallback_error'
@@ -580,7 +581,7 @@ async function runFallbackWithSpan(
     return readMeta
   } catch (err) {
     status = 'error'
-    spanError = { name: 'Error', code: classifyBundleErrorCode(err) }
+    spanError = { name: 'Error', code: classifyBundleErrorCode(err, deps.signal) }
     throw err
   } finally {
     emitSpan({
@@ -853,7 +854,7 @@ export async function readCategoryBundle(
     )
   } catch (err) {
     status = 'error'
-    spanError = { name: 'Error', code: classifyBundleErrorCode(err) }
+    spanError = { name: 'Error', code: classifyBundleErrorCode(err, deps.signal) }
     throw err
   } finally {
     emitSpan({
