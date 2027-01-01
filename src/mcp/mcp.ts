@@ -10,6 +10,30 @@ const result = (payload: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(payload) }],
 })
 
+const toolError = (code: 'invalid_input' | 'internal_error', message: string) => ({
+  isError: true,
+  content: [{ type: 'text' as const, text: JSON.stringify({ error: { code, message } }) }],
+})
+
+function isInvalidInputMessage(message: string): boolean {
+  return (
+    message === 'Invalid product category' ||
+    message === 'Describe the proposal or supply functional terms.' ||
+    message === 'Supply a generic Loot Drop product category.' ||
+    message === 'Supply the matching category for the excerpt.' ||
+    message === 'Unit cost must be nonnegative and finite.' ||
+    message.startsWith('The excerpt URL must match ') ||
+    message === 'Precomputed search spec category does not match input category.'
+  )
+}
+
+function handleToolError(err: unknown) {
+  if (err instanceof Error && isInvalidInputMessage(err.message)) {
+    return toolError('invalid_input', err.message)
+  }
+  return toolError('internal_error', 'An unexpected error occurred.')
+}
+
 const annotations = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -43,8 +67,12 @@ export function createFalsifyServer(
       inputSchema: researchSchema,
     },
     async (input) => {
-      const output = await research(input, deps.category)
-      return result({ method, ...output })
+      try {
+        const output = await research(input, deps.category)
+        return result({ method, ...output })
+      } catch (err) {
+        return handleToolError(err)
+      }
     },
   )
   server.registerTool(
@@ -55,7 +83,13 @@ export function createFalsifyServer(
       annotations,
       inputSchema: assessmentSchema,
     },
-    async (input) => result(await assess(input, deps.category)),
+    async (input) => {
+      try {
+        return result(await assess(input, deps.category))
+      } catch (err) {
+        return handleToolError(err)
+      }
+    },
   )
   return server
 }
