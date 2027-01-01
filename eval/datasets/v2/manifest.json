@@ -1,0 +1,22 @@
+{
+  "version": "v2",
+  "created_at": "2027-01-01",
+  "files": {
+    "dev": {
+      "path": "dev.jsonl",
+      "sha256": "4dad870ef16124ab240852fc6abcc764f826a893c53be005f3cedc0dbf4e96e8",
+      "count": 17
+    },
+    "held_out": {
+      "path": "held_out.jsonl",
+      "sha256": "387c75062e364e67f0f71d781eb83c138e6981a3eccd907437756e35238104d6",
+      "count": 12
+    },
+    "controls": {
+      "path": "controls.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "count": 0
+    }
+  },
+  "notes": "Evidence-gated seed migration of all 29 legacy cases from experiments/data/ground_truth.json (joined with experiments/data/prompts.json). Zero fabricated URLs, publication dates, or assessment cutoffs. Household-name controls remain empty until source-verified."
+}
