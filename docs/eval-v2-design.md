@@ -211,3 +211,133 @@ Ownership & governance rules:
 - **Scorers & CI gates (`eval/scorers/`, `tests/eval/`):** owned by engineering; deterministic and unit-tested offline.
 - **Run records (`eval/runs/`):** append-only (never overwrite past runs; preserve failed experiments). If raw `results.json` traces grow large, keep `metadata.json`, `metrics.json`, and `summary.md` in git and store bulky raw traces externally referenced by SHA-256.
 - **Hard dev/held-out split:** separate files make it straightforward to hash, restrict access, and verify that `E7` or prompt changes never touch `held_out.jsonl`.
+
+---
+
+## 8. Optional Judge & Tracing Layer (DeepEval TypeScript Beta)
+
+> **Status:** Deferred design option (implementation plan **not yet approved**). **Decision:** avoid adding LLM-as-a-judge for now—validate with our deterministic dataset and baseline evals first, then revisit DeepEval later. No dependencies installed and no `src/` or `tests/` changes made.
+
+If adopted, DeepEval TypeScript (`deepeval`, replacing deprecated `deepeval-ts`) lives **strictly inside `eval/`** as an optional LLM-as-judge runner and tracer. Falsify's fast, 100% offline `node --test` PR gate (`npm test`) remains untouched.
+
+### 8.1 Mapping Against the Eval Architecture
+
+| Area | DeepEval TS Capability | Replace | Strengthen / Augment | Keep Ours |
+| --- | --- | --- | --- | --- |
+| **Golden datasets** | `EvaluationDataset`, `Golden`, `saveAs()` / `addGoldensFromJsonlFile()`, optional local SQLite store (`npx deepeval set-local-store sqlite`) | Ad-hoc queue/packet formatting glue in `experiments/scripts/build-fixtures.mjs` | Loads `eval/datasets/v2/{dev,held_out,controls}.jsonl` cleanly into runner loops with optional local run history | Canonical JSONL schema + SHA-256 `manifest.json` remain source of truth; map `assessment_cutoff`, `available_at_cutoff`, `reveals_outcome`, and per-cause `{ label, role, confidence, source_ids }` into `Golden` metadata |
+| **Component evals** | `observe({ type: 'retriever' \| 'tool' \| 'agent', metrics })` + `updateCurrentSpan(...)` | Nothing in `tests/unit/` | Attach semantic metrics directly to individual steps (`plan()`, Loot Drop retrieval, `assess()`, host web-search step) to isolate regressions per stage | All deterministic unit tests (`prebuild-scoring`, `rest-contract`, `rest-rate-limit`, `site-json`) — never replace exact math checks with LLM judges |
+| **E2E & MCP evals** | `LLMTestCase`, `evaluate()`, `MCPServer`, `MCPUseMetric` (tool selection, argument correctness, task completion) | Custom judge scripts such as `experiments/scripts/run_judge_workflow.py` | Directly scores Falsify's **2 tools** (`research_idea`, `score_assessment`) + **1 prompt** (`falsify_assessment`) → final output | `tests/eval/eval-regression.ts`, `tests/api/rest-http.test.ts`, and `tests/integration/sdk.test.ts` remain offline and deterministic |
+| **Tracing** | Hierarchical spans via `observe` / `updateCurrentSpan` and `configureAiSdkTracing` | Nothing exists today | Fills observability gaps documented in Section 8.3 | Client-facing HTTP/MCP error responses remain strictly sanitized; tracing stays server-side / runner-side |
+
+### 8.2 MCP Evaluation Boundaries
+
+- **Tools (`research_idea`, `score_assessment`):** evaluate tool selection, argument validity/privacy (no `proposalName` leaking into `terms` or `category`), calling `score_assessment` after search, and faithfulness to tool outputs.
+- **Prompts (`falsify_assessment`):** record alongside available tools in `MCPServer` metadata and link each run to its `PROMPT_CHANGELOG.md` commit SHA.
+- **Resources:** Falsify currently exposes **0 MCP resources**; resource-usage evaluation only becomes active if resources are added later.
+- **Domain-specific gates retained in `eval/scorers/`:** `internalNullRate === 1.0`, `PrebuildCoveragePct`, `Precision@5` / `Recall@5` / `nDCG@5`, `Macro F1`, and `available_at_cutoff` temporal filtering.
+
+### 8.3 Tracing Gap Audit (Current `v0.8` Codebase)
+
+| Gap | Where in Current Code | DeepEval Coverage & Limit |
+| --- | --- | --- |
+| **No trace / correlation IDs** | `research_idea` and `score_assessment` are stateless and unlinked across a session | `observe` groups nested spans inside a single eval trace, linking both tool calls and the final output |
+| **No step timing / latency spans** | `plan()`, `readCategoryBundle()`, HTML fallback, `assess()`, and `serveJson()` emit zero timings | Span start/end durations provide per-step latency for the cross-cutting `latency` metric |
+| **Silent error swallowing** | `serveJson` returns `500 internal_error` with no internal error event logged; `sanitizeWarnings` drops raw upstream reasons without internal telemetry | Captures exceptions, status, and error events internally on the span while keeping public responses sanitized |
+| **No host thinking / reasoning traces** | Claude, Codex, and Antigravity execute outside Falsify's MCP server process | **Limit:** Server-side tracing cannot observe external host reasoning; full thinking/reasoning and web-search trajectories require an **instrumented eval runner** (e.g. Vercel AI SDK + `configureAiSdkTracing`) |
+| **No fallback / cache-hit / dedup events** | `site-json.ts` and `site.ts` switch JSON → HTML or hit the 15m TTL cache without emitting events | `updateCurrentSpan` can record metadata flags (`statsSource`, `cacheHit`, `deduped`, `droppedDirtyRows`) |
+
+### 8.4 CI Separation & Pre-Adoption Spike
+
+- **Keep untouched in `npm test` (offline PR gate, <1s):** `tests/unit/*`, `tests/integration/sdk.test.ts`, `tests/api/rest-http.test.ts`, `tests/eval/eval-regression.test.ts`.
+- **DeepEval execution:** separate manual / milestone workflow inside `eval/runners/` (uses Vitest/Jest rather than `node --test`, requires LLM judge API keys and explicit dev-dependency approval per `AGENTS.md`).
+- **Required spike before committing:** run a 2-case spike on `dev.jsonl` to verify exact `deepeval` TS beta API parity for `MCPServer`, `MCPUseMetric`, and `observe` (as Python has historically shipped MCP metrics ahead of TS).
+
+---
+
+## 9. Known Coverage / Limit Discrepancies & Zero-Dependency Telemetry
+
+### 9.1 Coverage & Limit Discrepancies (`v0.8` Audit)
+
+| Area | Discrepancy | Where |
+| --- | --- | --- |
+| **In-flight dedup gap** | `readCategory` (HTML fallback) deduplicates concurrent cold-cache requests via `inFlightCategories`, but **`readCategoryBundle` (primary JSON path) has no in-flight dedup** on `getArticles()`, `getDatabaseStats()`, or `getExploreCount()`. Also, `server.ts` does not wrap production `handleRest` with `createDedupeReader`. | `src/loot-drop/site.ts` vs. `src/loot-drop/site-json.ts`, `src/server.ts` |
+| **REST vs. MCP transport guards** | Both cap POST bodies at `1,000,000` bytes, but `/mcp` only checks `content-type?.startsWith('application/json')` (accepts `application/jsonp`, ignores `content-encoding`), decodes UTF-8 non-fatally, has **no rate limit**, and echoes raw `e.message` on `400` errors. REST enforces strict media type, fatal UTF-8, rate limits, and safe error envelopes. | `src/server.ts` vs. `src/rest/rest.ts` |
+| **REST vs. MCP warning & `status` parity** | REST sanitizes `warnings` / `enrichmentWarnings` (dropping raw error messages with no internal log) and adds `status: 'ok' \| 'partial'` on assessments. MCP returns raw `errorMessage(e)` strings and omits `status` on `score_assessment`. | `src/rest/contract.ts` vs. `src/domain/research.ts` |
+| **Silent truncation / filtering** | `plan()` silently drops terms matching `proposalName` or `/[:/@]/` and caps at `.slice(0, 4)` without reporting dropped reasons. `site-json.ts` silently caps `redFlags` (4), `metricsToWatch` (4), `keyTakeaways` (3), `relatedTypes` (3), and `reason` (240 chars) with no truncation flag. | `src/domain/research.ts`, `src/loot-drop/site-json.ts` |
+| **Percentage & sample thresholds** | `distributionError()` allows totals within `±1%` (`99.0%–101.0%`), while `prebuildRiskIndex()` requires `missing < 1e-9` for a weighted score. `smallSampleWarning` (`failures < 40`) is duplicated in `research.ts` and `site-json.ts`. | `src/domain/scoring.ts`, `src/domain/prebuild-scoring.ts` |
+| **Rate-limit & concurrency limits** | Fixed window (`20 / 60s` plans, `40 / 60s` assessments) limits request *starts*—allows up to `2×` bursts across window resets and imposes no cap on concurrent slow upstream lookups. | `src/rest/rate-limit.ts`, `src/server.ts` |
+| **Eval coverage vs. weighted score** | `V08_THRESHOLDS.minPrebuildCoveragePct` is `80%`, which passes even when `risk.weighted.score` is `null` (weighted score requires `100%` of positive external weights). When `stats` is `null`, coverage falls back to `0%`, conflating upstream outages with missing model answers. | `tests/eval/eval-regression.ts` |
+
+### 9.2 Proposed Zero-Dependency Telemetry (Opt-In JSONL Spans)
+
+Before adding any external tracing/judge SDK, emit **opt-in structured JSONL spans** (enabled only via an env flag such as `FALSIFY_TRACE_FILE`; off by default; **never** returned in client-facing HTTP/MCP responses).
+
+```jsonc
+{
+  "traceId": "tr_01j...",
+  "spanId": "sp_02",
+  "parentSpanId": "sp_01",
+  "ts": "2027-01-01T16:00:00.123Z",
+  "durationMs": 142,
+  "interface": "rest",          // "mcp-stdio" | "mcp-http" | "rest"
+  "op": "lootdrop.bundle",      // transport.request | domain.plan | lootdrop.bundle | lootdrop.html_fallback | domain.assess
+  "status": "partial",          // "ok" | "partial" | "error" | "rate_limited"
+  "attrs": {},                  // safe counts/flags only (no raw proposal/evidence text)
+  "error": { "name": "Error", "code": "upstream_429", "detail": "HTTP 429" } // internal only
+}
+```
+
+Five core spans:
+1. **`transport.request`**: `route` / `tool`, `method`, `bodyBytes`, `statusCode`, `rateLimitDecision`, `retryAfterSeconds`, `aborted`.
+2. **`domain.plan`**: `rawTermCount`, `finalQueryCount`, `droppedTerms` *(counts by reason: `name_leak`, `special_char`, `duplicate`, `over_limit`)*, `implicitNameDetected`.
+3. **`lootdrop.bundle`**: `slug`, `statsSource`, `cacheHit`, `deduped`, `droppedDirtyRows`, `freshnessGap`, `smallSampleWarning`, `softFailures[]`, `truncatedFields[]`.
+4. **`lootdrop.html_fallback`** *(when triggered)*: `reason`, `cacheHit`, `deduped`, `durationMs`.
+5. **`domain.assess`**: `answeredDimensions`, `nullDimensions`, `coveragePercent`, `weightedScorePresent`, `omittedCount`, `internalNullCompliant`, `unitCostPresent`.
+
+Privacy & compatibility invariants:
+- Never log raw `idea`, `proposalName`, `evidence`, or `categoryEvidence.excerpt` (record lengths, counts, booleans, and hashes only).
+- Raw `error.detail` goes only to the internal trace sink; client responses stay sanitized.
+- Standard `traceId` / `spanId` / `parentSpanId` / `durationMs` JSONL can be analyzed immediately with `jq` / `eval/scorers/` and later ingested by OpenTelemetry or DeepEval without rewriting `src/`.
+
+### 9.3 Additional Gaps Found by Codebase Audit (Prioritized)
+
+#### High
+1. **`plan()` implicit-name & empty-`norm` bugs** (`src/domain/research.ts:34-39, 51, 57`):
+   - Implicit regex captures common openers (e.g. `"It is a productivity app"` → `name = 'It'`) and raw substring matching falsely rejects `category: 'Productivity'`, `Fitness`, `Security`, etc.
+   - `proposalName: '---'` gives `norm('')`, so `.includes('')` is always `true` — rejects every category and drops all terms.
+   - Regex stripping in `description` lacks `\b`, mutating words containing short names (e.g. `"Go"` in `"google"`).
+2. **`readCategoryBundle()` HTML fallback bypasses `deps.fetcher` & `deps.useCache`** (`src/loot-drop/site-json.ts:285-286`, `src/loot-drop/site.ts:121-131`):
+   - When JSON fails with an injected `deps.fetcher` (and no `deps.htmlReader`), fallback calls global `fetch` and reads/writes global `categoryCache` even when `deps.useCache: false`.
+3. **Unbounded caches, missing shared-endpoint dedup & key mismatches** (`src/loot-drop/site-json.ts:41, 148-194, 279-283, 349-360`, `src/loot-drop/site.ts:7, 134`, `src/rest/rest.ts:15`):
+   - `getArticles()` and `getDatabaseStats()` lack in-flight dedup even across different categories.
+   - `exploreCache` and `categoryCache` have no max size/eviction and use non-monotonic `Date.now()`.
+   - `exploreCache` is case-sensitive (`"SaaS"` vs `"saas"`), `createDedupeReader` keys on lowercased input instead of the `categoryUrl` slug (`"Developer Tools"` vs `"developer-tools"`), and slug inputs trigger a redundant second `/api/database-explore` call when `meta.name` differs.
+4. **`evaluateRegression()` silent pass-through edge cases** (`tests/eval/eval-regression.ts:87-106, 127-134, 162-167`):
+   - `coveragePercent: NaN` makes `NaN < 80` false → **`passed: true`**; unbounded values (`800`, `Infinity`) and `judgeAlignment` aren't domain-checked.
+   - Duplicate `run.id` double-counts verified shutdowns; omitted `active_control` runs skip both control gates; unknown IDs are accepted.
+   - Omitting both `internalReadiness` and `legacyInternalLevels` scores `internalNullRate: 1`; duplicate entries are masked by `.find()`.
+   - Thresholds are checked *after* rounding (`20001 / 20002` rounds to `1`, defeating zero-tolerance).
+
+#### Medium
+5. **Unhandled MCP category/plan errors & `server.ts` error envelope mismatch** (`src/domain/research.ts`, `src/rest/contract.ts`, `src/server.ts`):
+   - `category: '---'`, mismatched `categoryEvidence.url`, and `plan()` errors return structured `422 invalid_input` in REST but throw raw errors in MCP; `server.ts` `end()` omits `cache-control: no-store` and returns `{ error: '<string>' }` for `403`/`404`.
+   - `research()` returns trimmed `category`, while `assess()` returns raw `input.category ?? null`; REST calls `plan(input)` twice per request.
+6. **`sanitizeWarnings()` dead branch & misleading `enrichmentWarnings` mapping** (`src/rest/contract.ts:62-74`):
+   - `distributionError()` contains `'%'` (not `'percent'`), so it falls through to generic `'Category data unavailable...'`.
+   - `'HTTP response exceeded size limit'` matches `'exceed'` and falsely reports invalid distribution; `'rate'`/`'429'` substrings can false-positive; `enrichmentWarnings` from a *succeeded* HTML fallback can falsely report rate-limited partial guidance.
+7. **`parseStats()` regex bugs** (`src/loot-drop/site.ts:49-65`):
+   - `/([\d,]+)\s+failures\b/i` lacks a left boundary (`'10.5 failures'` → `5`; `'-10 failures'` → `10`) and matches the first occurrence in boilerplate text.
+   - Negative percentages (`'Competition -5%'`) are silently skipped instead of failing `distributionError`; `capital`/`averageYears` accept punctuation-only strings.
+8. **Scoring edge cases** (`src/domain/prebuild-scoring.ts:138-167`):
+   - `{ Competition: 0.001, 'No Market Need': 99.999 }` unanswered yields `coveragePercent: 100`, `score: null`, `possibleRange: [0, 0]`.
+   - `reportedExternalPercentTotal` is un-normalized while `excludedInternalWeightPercent` is normalized by `totalAll`.
+9. **Uncapped upstream string sizes & missing warnings in `site-json.ts`**:
+   - `cleanStringList()` does not cap individual string length; `parseRelatedTypes()` does not cap `slug` length or drop whitespace-only `reason`; `parsePlaybook()` returns empty arrays instead of `null`; missing/empty `topCauses` and negative `freshnessGap` emit no warning; `avgLifespan: {}` stringifies to `"[object Object]"`.
+10. **HTTP stream / abort / socket-leak gaps** (`src/server.ts`, `src/rest/rest.ts`, `src/loot-drop/site.ts`, `src/loot-drop/site-json.ts`):
+    - Non-2xx / 3xx responses in `site.ts` and `site-json.ts` do not cancel `res.body`, and decode UTF-8 non-fatally.
+    - `/mcp` `413` omits `req.resume()` and `connection: 'close'`; REST `415` omits `connection: 'close'`; upstream fetches aren't aborted on client disconnect.
+
+#### Low
+11. **Header & minor input edge cases**:
+    - `isSupportedJsonContentType` accepts malformed `charset="utf-8` and `charset=utf-8=foo` (`src/rest/rest.ts:55-59`).
+    - `server.ts` accepts trailing host junk (`localhost:bad`, `127.0.0.1:80:90`) and ignores empty `Origin: ` headers; `unitCost: -0` passes Zod and returns `-0`; `idea: '   ---   '` yields `queries: []`; `assess()` has no `proposalName` field to block proposal names in `category`; `htmlText`/`parseStats` regexes can backtrack on adversarial 4 MB HTML; non-monotonic injected clocks can return `retryAfterSeconds > windowMs / 1000`.
