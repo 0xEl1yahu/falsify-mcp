@@ -3,6 +3,11 @@
 
 Generated deterministically from git history via `npm run changelog`. Changelog-only commits are excluded.
 
+## 2027-01-01
+
+- feat(rest): implement fixed-window rate limiter and unit tests ([`6d05f8c`](https://github.com/0xEl1yahu/falsify-mcp/commit/6d05f8c1986e10e357f64e8a4fb5c3f2218a1f39))
+- Merge pull request #3 from 0xEl1yahu/chore/repo-cleanup-and-rest-prep ([`dc56207`](https://github.com/0xEl1yahu/falsify-mcp/commit/dc56207ea805d0a8de0dbbae40d74f3103da7766), PR [#3](https://github.com/0xEl1yahu/falsify-mcp/pull/3))
+
 ## 2026-12-31
 
 - fix(ci): handle pull_request synthetic merge commit in changelog check ([`110af73`](https://github.com/0xEl1yahu/falsify-mcp/commit/110af73d8c054d1487c0a13dcfe8ea5d95e50749))
