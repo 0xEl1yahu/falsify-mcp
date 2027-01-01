@@ -2,12 +2,20 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createServer, get, request as httpRequest } from 'node:http'
+import { createConnection } from 'node:net'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { createDedupeReader, handleRest, sendJson, serveJson } from '../../src/rest/rest.ts'
+import {
+  createDedupeReader,
+  handleRest,
+  isIdentityEncoding,
+  isSupportedJsonContentType,
+  sendJson,
+  serveJson,
+} from '../../src/rest/rest.ts'
 import { createLimiter } from '../../src/rest/rate-limit.ts'
 import { REST_NEXT_STEP, dimensionIds } from '../../src/rest/contract.ts'
 import type { DimensionId } from '../../src/rest/contract.ts'
@@ -585,4 +593,441 @@ test('the same evidence yields the same diagnostic over both protocols', async (
       assert.equal(mcpBody.risk.weighted.score, 50)
     }
   }
+})
+
+async function rawRequest(
+  url: string,
+  options: { method?: string; headers?: Record<string, string>; body?: string | Buffer } = {},
+) {
+  return new Promise<{
+    status: number
+    headers: Record<string, string | string[] | undefined>
+    body: string
+  }>((resolve, reject) => {
+    const req = httpRequest(
+      url,
+      { method: options.method ?? 'GET', headers: options.headers },
+      (res) => {
+        const parts: Buffer[] = []
+        res.on('data', (c) => parts.push(Buffer.from(c)))
+        res.on('end', () =>
+          resolve({
+            status: res.statusCode ?? 0,
+            headers: res.headers,
+            body: Buffer.concat(parts).toString('utf8'),
+          }),
+        )
+      },
+    )
+    req.on('error', reject)
+    if (options.body !== undefined) req.write(options.body)
+    req.end()
+  })
+}
+
+test('strict Host and Origin guards plus unified no-store error envelopes', async (t) => {
+  const origin = await startListener(t)
+  const port = new URL(origin).port
+  const url = origin + '/v1/framework'
+
+  // Empty Origin header must be rejected with 403 and unified envelope
+  const emptyOrigin = await rawRequest(url, { headers: { Origin: '' } })
+  assert.equal(emptyOrigin.status, 403)
+  assert.equal(emptyOrigin.headers['cache-control'], 'no-store')
+  const emptyOriginBody = JSON.parse(emptyOrigin.body)
+  assert.equal(emptyOriginBody.error.code, 'forbidden')
+  assert.equal(typeof emptyOriginBody.error.message, 'string')
+
+  // Malformed loopback Host headers must be rejected with 403
+  for (const badHost of [
+    'localhost:bad',
+    '127.0.0.1:80:90',
+    '127.0.0.1:0',
+    '127.0.0.1:65536',
+    'localhost:',
+    '127.0.0.1:080',
+    '127.0.0.1 :80',
+    'localhost: 80',
+    '127.0.0.1@evil.invalid',
+    '127.0.0.1.evil.invalid',
+  ]) {
+    const res = await rawRequest(url, { headers: { Host: badHost } })
+    assert.equal(res.status, 403, `Expected 403 for Host: ${JSON.stringify(badHost)}`)
+    assert.equal(res.headers['cache-control'], 'no-store')
+    assert.equal(JSON.parse(res.body).error.code, 'forbidden')
+  }
+
+  // Case-insensitive valid loopback Host is allowed
+  const upperHost = await rawRequest(url, { headers: { Host: `LOCALHOST:${port}` } })
+  assert.equal(upperHost.status, 200)
+
+  // Unknown path returns 404 with no-store and structured envelope
+  const missing = await rawRequest(origin + '/does-not-exist')
+  assert.equal(missing.status, 404)
+  assert.equal(missing.headers['cache-control'], 'no-store')
+  const missingBody = JSON.parse(missing.body)
+  assert.equal(missingBody.error.code, 'not_found')
+  assert.equal(typeof missingBody.error.message, 'string')
+})
+
+test('strict content-type charset parsing and identity encoding helpers', async (t) => {
+  // Valid content-types
+  for (const valid of [
+    'application/json',
+    'APPLICATION/JSON',
+    'application/json; charset=utf-8',
+    'application/json ; charset = "UTF-8"',
+    'application/json;charset=utf-8',
+  ]) {
+    assert.equal(isSupportedJsonContentType(valid), true, `Expected valid: ${valid}`)
+  }
+
+  // Invalid content-types
+  for (const invalid of [
+    undefined,
+    '',
+    'text/plain',
+    'application/jsonp',
+    'application/json; charset="utf-8',
+    'application/json; charset=utf-8"',
+    'application/json; charset="',
+    'application/json; charset=utf-8=foo',
+    'application/json; charset=iso-8859-1',
+    'application/json; charset=utf-8; charset=utf-8',
+    'application/json; charset=',
+    'application/json; ',
+  ]) {
+    assert.equal(isSupportedJsonContentType(invalid), false, `Expected invalid: ${String(invalid)}`)
+  }
+
+  assert.equal(isIdentityEncoding(undefined), true)
+  assert.equal(isIdentityEncoding('identity'), true)
+  assert.equal(isIdentityEncoding(' IDENTITY '), true)
+  assert.equal(isIdentityEncoding('gzip'), false)
+  assert.equal(isIdentityEncoding('identity, gzip'), false)
+
+  // Verify serveJson returns 415 with connection: close for malformed charsets
+  const server = createServer((req, res) => {
+    void serveJson(req, res, async () => ({ ok: true }))
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+  const url = `http://127.0.0.1:${addr.port}/echo`
+
+  for (const contentType of [
+    'application/json; charset="utf-8',
+    'application/json; charset=utf-8"',
+    'application/json; charset=utf-8=foo',
+    'application/json; charset=iso-8859-1',
+    'application/json; charset=utf-8; charset=utf-8',
+  ]) {
+    const res = await rawRequest(url, {
+      method: 'POST',
+      headers: { 'content-type': contentType },
+      body: '{}',
+    })
+    assert.equal(res.status, 415, `Expected 415 for ${contentType}`)
+    assert.equal(res.headers.connection, 'close')
+    assert.equal(res.headers['cache-control'], 'no-store')
+    assert.equal(JSON.parse(res.body).error.code, 'unsupported_media_type')
+  }
+})
+
+test('/mcp enforces REST-grade media, UTF-8, size, envelope, and rate-limit guards', async (t) => {
+  const origin = await startListener(t)
+  const mcpUrl = origin + '/mcp'
+
+  // 405 with allow: POST and unified envelope
+  const wrongMethod = await rawRequest(mcpUrl, { method: 'GET' })
+  assert.equal(wrongMethod.status, 405)
+  assert.equal(wrongMethod.headers.allow, 'POST')
+  assert.equal(wrongMethod.headers['cache-control'], 'no-store')
+  assert.equal(JSON.parse(wrongMethod.body).error.code, 'method_not_allowed')
+
+  // 415 + connection: close for jsonp and gzip
+  const badMcpHeaders: Record<string, string>[] = [
+    { 'content-type': 'application/jsonp' },
+    { 'content-type': 'application/json', 'content-encoding': 'gzip' },
+  ]
+  for (const headers of badMcpHeaders) {
+    const res = await rawRequest(mcpUrl, { method: 'POST', headers, body: '{}' })
+    assert.equal(res.status, 415)
+    assert.equal(res.headers.connection, 'close')
+    assert.equal(res.headers['cache-control'], 'no-store')
+    assert.equal(JSON.parse(res.body).error.code, 'unsupported_media_type')
+  }
+
+  // 400 safe error on empty body, invalid UTF-8, and malformed JSON (no raw exception echo)
+  for (const body of ['', Buffer.from([0xff, 0xfe]), '{broken']) {
+    const res = await rawRequest(mcpUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    })
+    assert.equal(res.status, 400)
+    assert.equal(res.headers['cache-control'], 'no-store')
+    assert.equal(res.body.includes('SyntaxError'), false)
+    assert.equal(res.body.includes('Expected property name'), false)
+    assert.equal(res.body.includes('Unexpected token'), false)
+    assert.equal(res.body.includes('invalid byte'), false)
+    const parsed = JSON.parse(res.body)
+    assert.equal(parsed.error.code, 'invalid_json')
+    assert.equal(parsed.error.message, 'Request body must be valid UTF-8 JSON.')
+  }
+
+  // 413 byte cap drains and sets connection: close
+  const overPayload = '{"s":"' + 'a'.repeat(1_000_001) + '"}'
+  const tooLarge = await rawRequest(mcpUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: overPayload,
+  })
+  assert.equal(tooLarge.status, 413)
+  assert.equal(tooLarge.headers.connection, 'close')
+  assert.equal(tooLarge.headers['cache-control'], 'no-store')
+  assert.equal(JSON.parse(tooLarge.body).error.code, 'body_too_large')
+
+  // Exhaust remaining /mcp rate-limit budget (limit is 60/min; 4 valid-route requests used above)
+  let rateLimited: Awaited<ReturnType<typeof rawRequest>> | undefined
+  for (let i = 0; i < 65; i += 1) {
+    const res = await rawRequest(mcpUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{',
+    })
+    if (res.status === 429) {
+      rateLimited = res
+      break
+    }
+  }
+  assert.ok(rateLimited, 'Expected /mcp to hit 429 rate limit')
+  assert.equal(rateLimited.headers.connection, 'close')
+  assert.equal(rateLimited.headers['cache-control'], 'no-store')
+  assert.ok(Number(rateLimited.headers['retry-after']) >= 1)
+  assert.equal(JSON.parse(rateLimited.body).error.code, 'rate_limited')
+})
+
+test('createDedupeReader keys by slug and isolates per-caller AbortSignals', async () => {
+  const sampleStats = {
+    url: 'https://www.loot-drop.io/deep-dive/developer-tools',
+    failures: 100,
+    sharesPercent: {
+      Competition: 40,
+      'No Market Need': 20,
+      'Unit Economics': 20,
+      'Ran Out of Cash': 20,
+    },
+    capital: null,
+    averageYears: null,
+  }
+
+  let calls = 0
+  let release!: () => void
+  let upstreamAborted = false
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+
+  const deduped = createDedupeReader(async (_category: string, signal?: AbortSignal) => {
+    calls += 1
+    const onAbort = () => {
+      upstreamAborted = true
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+    await gate
+    signal?.removeEventListener('abort', onAbort)
+    signal?.throwIfAborted()
+    return sampleStats
+  })
+
+  // Already-aborted signal rejects immediately without starting a lookup
+  const preAborted = new AbortController()
+  preAborted.abort(new Error('pre-aborted'))
+  await assert.rejects(() => deduped('Developer Tools', preAborted.signal), /pre-aborted/)
+  assert.equal(calls, 0)
+
+  // "Developer Tools" and "developer-tools" share one lookup; caller 1 aborting does NOT abort caller 2
+  const c1 = new AbortController()
+  const c2 = new AbortController()
+  const p1 = deduped('Developer Tools', c1.signal)
+  const p2 = deduped('developer-tools', c2.signal)
+  c1.abort(new Error('caller-1-cancelled'))
+  await assert.rejects(() => p1, /caller-1-cancelled/)
+  assert.equal(upstreamAborted, false)
+  release()
+  const r2 = await p2
+  assert.deepEqual(r2, sampleStats)
+  assert.equal(calls, 1)
+
+  // Sole caller disconnecting aborts the upstream signal
+  let soleSignalAborted = false
+  const soleGate = new Promise<void>(() => {})
+  const soloReader = createDedupeReader(async (_category: string, signal?: AbortSignal) => {
+    signal?.addEventListener(
+      'abort',
+      () => {
+        soleSignalAborted = true
+      },
+      { once: true },
+    )
+    await soleGate
+    return sampleStats
+  })
+  const soloController = new AbortController()
+  const soloPromise = soloReader('Developer Tools', soloController.signal)
+  await Promise.resolve()
+  soloController.abort(new Error('sole-disconnect'))
+  await assert.rejects(() => soloPromise, /sole-disconnect/)
+  assert.equal(soleSignalAborted, true)
+
+  // Synchronous pre-microtask abort never invokes upstream reader
+  let syncAbortCalls = 0
+  const syncAbortReader = createDedupeReader(async () => {
+    syncAbortCalls += 1
+    return sampleStats
+  })
+  const syncController = new AbortController()
+  const syncPromise = syncAbortReader('Developer Tools', syncController.signal)
+  syncController.abort(new Error('sync-abort'))
+  await assert.rejects(() => syncPromise, /sync-abort/)
+  assert.equal(syncAbortCalls, 0)
+})
+
+async function rawTcpHttp(port: number, payload: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const socket = createConnection({ host: '127.0.0.1', port }, () => {
+      socket.write(payload)
+    })
+    let data = ''
+    socket.setEncoding('utf8')
+    socket.on('data', (chunk) => {
+      data += chunk
+    })
+    socket.on('end', () => resolve(data))
+    socket.on('error', reject)
+  })
+}
+
+function parseRawHttpResponse(raw: string): {
+  status: number
+  headers: Record<string, string>
+  body: string
+} {
+  const split = raw.indexOf('\r\n\r\n')
+  assert.ok(split > 0, `Malformed raw HTTP response: ${JSON.stringify(raw)}`)
+  const headLines = raw.slice(0, split).split('\r\n')
+  const statusMatch = /^HTTP\/1\.\d (\d{3})\b/.exec(headLines[0])
+  assert.ok(statusMatch, `Missing status line: ${JSON.stringify(headLines[0])}`)
+  const headers: Record<string, string> = {}
+  for (const line of headLines.slice(1)) {
+    const colon = line.indexOf(':')
+    if (colon === -1) continue
+    headers[line.slice(0, colon).trim().toLowerCase()] = line.slice(colon + 1).trim()
+  }
+  let body = raw.slice(split + 4)
+  if (headers['transfer-encoding']?.toLowerCase() === 'chunked') {
+    let decoded = ''
+    let offset = 0
+    while (offset < body.length) {
+      const lineEnd = body.indexOf('\r\n', offset)
+      if (lineEnd === -1) break
+      const size = parseInt(body.slice(offset, lineEnd).trim(), 16)
+      if (size === 0) break
+      const start = lineEnd + 2
+      decoded += body.slice(start, start + size)
+      offset = start + size + 2
+    }
+    body = decoded
+  }
+  return { status: Number(statusMatch[1]), headers, body }
+}
+
+test('duplicate Host and Content-Type headers are rejected via raw TCP', async (t) => {
+  const origin = await startListener(t)
+  const port = Number(new URL(origin).port)
+
+  // Duplicate Host headers must be rejected with 403
+  const dupHostRaw = await rawTcpHttp(
+    port,
+    `GET /v1/framework HTTP/1.1\r\n` +
+      `Host: 127.0.0.1:${port}\r\n` +
+      `Host: evil.example\r\n` +
+      `Connection: close\r\n\r\n`,
+  )
+  const dupHost = parseRawHttpResponse(dupHostRaw)
+  assert.equal(dupHost.status, 403)
+  assert.equal(dupHost.headers['cache-control'], 'no-store')
+  assert.equal(JSON.parse(dupHost.body).error.code, 'forbidden')
+
+  // Duplicate Content-Type headers must be rejected with 415 + connection: close on REST and MCP
+  for (const path of ['/v1/research-plans', '/mcp']) {
+    const raw = await rawTcpHttp(
+      port,
+      `POST ${path} HTTP/1.1\r\n` +
+        `Host: 127.0.0.1:${port}\r\n` +
+        `Content-Type: application/json\r\n` +
+        `Content-Type: text/plain\r\n` +
+        `Content-Length: 2\r\n` +
+        `Connection: keep-alive\r\n\r\n` +
+        `{}`,
+    )
+    const res = parseRawHttpResponse(raw)
+    assert.equal(res.status, 415, `Expected 415 for duplicate Content-Type on ${path}`)
+    assert.equal(res.headers.connection, 'close')
+    assert.equal(res.headers['cache-control'], 'no-store')
+    assert.equal(JSON.parse(res.body).error.code, 'unsupported_media_type')
+  }
+})
+
+test('handleRest client disconnect aborts upstream read signal', async (t) => {
+  let started!: () => void
+  let aborted!: () => void
+  const readStarted = new Promise<void>((resolve) => {
+    started = resolve
+  })
+  const signalAborted = new Promise<void>((resolve) => {
+    aborted = resolve
+  })
+
+  const server = createServer(async (req, res) => {
+    await handleRest(req, res, {
+      read: async (_category: string, signal?: AbortSignal) => {
+        started()
+        await new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener(
+            'abort',
+            () => {
+              aborted()
+              reject(signal.reason ?? new Error('aborted'))
+            },
+            { once: true },
+          )
+        })
+        throw new Error('unreachable')
+      },
+    })
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+
+  const req = httpRequest(`http://127.0.0.1:${addr.port}/v1/research-plans`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+  })
+  req.on('error', () => {})
+  req.write(JSON.stringify({ idea: 'Detect flaky tests', category: 'Developer Tools' }))
+  req.end()
+
+  await readStarted
+  req.destroy()
+  await Promise.race([
+    signalAborted,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('Timed out waiting for upstream abort')), 2000),
+    ),
+  ])
 })

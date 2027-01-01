@@ -110,3 +110,97 @@ test('SDK v0.8 workflow: research_idea -> score_assessment and strict 5-dim vali
     await server.close()
   }
 })
+
+test('MCP tool handlers return structured invalid_input errors without stack traces', async () => {
+  const server = createFalsifyServer({
+    category: async () => stats,
+  })
+  const client = new Client({ name: 'error-envelope-test', version: '1.0.0' })
+  const [ct, st] = InMemoryTransport.createLinkedPair()
+  try {
+    await server.connect(st)
+    await client.connect(ct)
+
+    const cases: Array<{
+      name: 'research_idea' | 'score_assessment'
+      args: Record<string, unknown>
+    }> = [
+      {
+        name: 'research_idea',
+        args: { idea: 'CI flake detector', category: '---' },
+      },
+      {
+        name: 'score_assessment',
+        args: { category: '---', answers: {} },
+      },
+      {
+        name: 'research_idea',
+        args: {
+          idea: 'CI flake detector',
+          category: 'Developer Tools',
+          categoryEvidence: {
+            url: 'https://www.loot-drop.io/deep-dive/other-category',
+            excerpt: '100 failures\nCompetition 100%',
+          },
+        },
+      },
+      {
+        name: 'score_assessment',
+        args: {
+          category: 'Developer Tools',
+          categoryEvidence: {
+            url: 'https://www.loot-drop.io/deep-dive/other-category',
+            excerpt: '100 failures\nCompetition 100%',
+          },
+          answers: {},
+        },
+      },
+      {
+        name: 'research_idea',
+        args: {
+          idea: 'CI flake detector',
+          proposalName: 'FlakeGuard',
+          category: 'FlakeGuard Tools',
+        },
+      },
+      {
+        name: 'score_assessment',
+        args: {
+          proposalName: 'FlakeGuard',
+          category: 'FlakeGuard Tools',
+          answers: {},
+        },
+      },
+      {
+        name: 'research_idea',
+        args: { idea: '---' },
+      },
+    ]
+
+    for (const tc of cases) {
+      const res = await client.callTool({ name: tc.name, arguments: tc.args })
+      assert.equal(res.isError, true, `Expected isError for ${tc.name}: ${JSON.stringify(tc.args)}`)
+      const text = (res.content as Array<{ text: string }>)[0].text
+      assert.equal(text.includes('\n    at '), false, `Unexpected stack trace in ${text}`)
+      const parsed = JSON.parse(text)
+      assert.equal(parsed.error.code, 'invalid_input')
+      assert.equal(typeof parsed.error.message, 'string')
+      assert.ok(parsed.error.message.length > 0)
+    }
+
+    // Verify MCP parity fields remain intact (status, trimmed category, risk, internalReadiness)
+    const trimmed = await client.callTool({
+      name: 'score_assessment',
+      arguments: { category: '  Energy  ', answers: {} },
+    })
+    assert.ok(!trimmed.isError)
+    const payload = JSON.parse((trimmed.content as Array<{ text: string }>)[0].text)
+    assert.equal(payload.status, 'ok')
+    assert.equal(payload.category, 'Energy')
+    assert.ok(payload.risk)
+    assert.ok(payload.internalReadiness)
+  } finally {
+    await client.close()
+    await server.close()
+  }
+})

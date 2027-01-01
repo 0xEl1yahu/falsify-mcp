@@ -5,6 +5,8 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(transport): reject duplicate Host/Content-Type headers and drain 404/405 bodies ([`a03c15e`](https://github.com/0xEl1yahu/falsify-mcp/commit/a03c15e59a73b2377e80e279c0c5e4d54f40db31))
+- fix(transport): harden HTTP/MCP guards, dedupe abort isolation, and MCP error envelopes ([`6fc3c3d`](https://github.com/0xEl1yahu/falsify-mcp/commit/6fc3c3d24609e83cad28fa921fdedc8b7ac76bea))
 - Merge pull request #12 from 0xEl1yahu/fix/domain-scoring-privacy ([`99b031b`](https://github.com/0xEl1yahu/falsify-mcp/commit/99b031bd0e19cb5a26b052c2b844c8cf2ad7ba9f), PR [#12](https://github.com/0xEl1yahu/falsify-mcp/pull/12))
 - fix(domain): close short-name separator bypass and validate precomputed spec ([`d98b14b`](https://github.com/0xEl1yahu/falsify-mcp/commit/d98b14be556cdc02804a79a236a719886f404484))
 - fix(domain): harden privacy guards, scoring invariants, and REST warning sanitization ([`841ca7f`](https://github.com/0xEl1yahu/falsify-mcp/commit/841ca7f32c37e1c9ab3be2665b720757453dffd9))
