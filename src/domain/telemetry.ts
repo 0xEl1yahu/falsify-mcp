@@ -113,12 +113,27 @@ function clamp(value: string, maxLength: number): string {
   return value.length > maxLength ? value.slice(0, maxLength) : value
 }
 
+const MAX_ATTR_ARRAY_SCAN = MAX_ATTR_ARRAY_LENGTH * 4
+
+function mergeAttrs(target: SpanAttrs, source?: SpanAttrs): void {
+  if (!source || typeof source !== 'object') return
+  try {
+    for (const key of Object.keys(source)) {
+      if (!ALLOWED_ATTR_KEYS.has(key)) continue
+      target[key] = source[key]
+    }
+  } catch {
+    // Never throw telemetry errors into callers.
+  }
+}
+
 function sanitizeAttrs(attrs?: SpanAttrs): SpanAttrs {
-  const out: SpanAttrs = {}
+  const out: SpanAttrs = Object.create(null) as SpanAttrs
   if (!attrs || typeof attrs !== 'object') return out
 
-  for (const [key, value] of Object.entries(attrs)) {
+  for (const key of Object.keys(attrs)) {
     if (!ALLOWED_ATTR_KEYS.has(key)) continue
+    const value = attrs[key]
     if (value === null || typeof value === 'boolean') {
       out[key] = value
     } else if (typeof value === 'number') {
@@ -129,8 +144,9 @@ function sanitizeAttrs(attrs?: SpanAttrs): SpanAttrs {
       out[key] = clamp(value, MAX_ATTR_STRING_LENGTH)
     } else if (Array.isArray(value)) {
       const items: string[] = []
-      for (const item of value) {
-        if (items.length >= MAX_ATTR_ARRAY_LENGTH) break
+      const limit = Math.min(value.length, MAX_ATTR_ARRAY_SCAN)
+      for (let i = 0; i < limit && items.length < MAX_ATTR_ARRAY_LENGTH; i++) {
+        const item: unknown = value[i]
         if (typeof item === 'string') {
           items.push(clamp(item, MAX_ATTR_ARRAY_ITEM_LENGTH))
         }
@@ -158,26 +174,30 @@ function sanitizeError(error: SpanError): SpanError {
 }
 
 function toSpanError(error: unknown): SpanError {
-  if (error instanceof Error) {
-    const withCode = error as Error & { code?: unknown }
+  try {
+    if (error instanceof Error) {
+      const withCode = error as Error & { code?: unknown }
+      return sanitizeError({
+        name: error.name || 'Error',
+        code: typeof withCode.code === 'string' ? withCode.code : undefined,
+        detail: error.message || undefined,
+      })
+    }
+    if (error && typeof error === 'object') {
+      const record = error as { name?: unknown; code?: unknown; message?: unknown }
+      return sanitizeError({
+        name: typeof record.name === 'string' && record.name.length > 0 ? record.name : 'Error',
+        code: typeof record.code === 'string' ? record.code : undefined,
+        detail: typeof record.message === 'string' ? record.message : undefined,
+      })
+    }
     return sanitizeError({
-      name: error.name || 'Error',
-      code: typeof withCode.code === 'string' ? withCode.code : undefined,
-      detail: error.message || undefined,
+      name: 'Error',
+      detail: String(error),
     })
+  } catch {
+    return { name: 'Error' }
   }
-  if (error && typeof error === 'object') {
-    const record = error as { name?: unknown; code?: unknown; message?: unknown }
-    return sanitizeError({
-      name: typeof record.name === 'string' && record.name.length > 0 ? record.name : 'Error',
-      code: typeof record.code === 'string' ? record.code : undefined,
-      detail: typeof record.message === 'string' ? record.message : undefined,
-    })
-  }
-  return sanitizeError({
-    name: 'Error',
-    detail: String(error),
-  })
 }
 
 function normalizeDurationMs(durationMs: number): number {
@@ -260,14 +280,14 @@ export async function withSpan<T>(
   const spanId = createSpanId()
   const parentSpanId = parentCtx?.parentSpanId ?? null
   const iface = meta.interface ?? parentCtx?.interface ?? 'rest'
-  const collectedAttrs: SpanAttrs = meta.attrs ? { ...meta.attrs } : {}
+  const collectedAttrs: SpanAttrs = Object.create(null) as SpanAttrs
+  mergeAttrs(collectedAttrs, meta.attrs)
   const state: { status: TelemetryStatus } = { status: 'ok' }
   let spanError: SpanError | undefined
 
   const handle: SpanHandle = {
     setAttrs(next: SpanAttrs): void {
-      if (!next || typeof next !== 'object') return
-      Object.assign(collectedAttrs, next)
+      mergeAttrs(collectedAttrs, next)
     },
     setStatus(next: TelemetryStatus): void {
       state.status = next
@@ -283,7 +303,9 @@ export async function withSpan<T>(
     if (state.status !== 'rate_limited') {
       state.status = 'error'
     }
-    spanError = toSpanError(error)
+    if (isTelemetryEnabled()) {
+      spanError = toSpanError(error)
+    }
     throw error
   } finally {
     const durationMs = performance.now() - start

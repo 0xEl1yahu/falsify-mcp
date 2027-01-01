@@ -323,3 +323,169 @@ test('sync and async withSpan preserve thrown errors identically and record erro
     })
   })
 })
+
+test('throwing error getters and Symbol.toPrimitive never replace caller errors', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'throwing-errors.jsonl')
+    let getterHits = 0
+
+    const hostileErr = new Error('original')
+    Object.defineProperty(hostileErr, 'code', {
+      get() {
+        getterHits += 1
+        throw new Error('code getter exploded')
+      },
+    })
+    Object.defineProperty(hostileErr, 'message', {
+      get() {
+        getterHits += 1
+        throw new Error('message getter exploded')
+      },
+    })
+
+    const hostilePrimitive = Object.create(null) as Record<symbol, () => never>
+    hostilePrimitive[Symbol.toPrimitive] = () => {
+      getterHits += 1
+      throw new Error('toPrimitive exploded')
+    }
+
+    // Disabled: toSpanError is skipped entirely.
+    await withEnv(undefined, async () => {
+      await assert.rejects(
+        () =>
+          withSpan({ op: 'domain.plan', interface: 'rest' }, () => {
+            throw hostileErr
+          }),
+        (err) => err === hostileErr,
+      )
+      await assert.rejects(
+        () =>
+          withSpan({ op: 'domain.plan', interface: 'rest' }, () => {
+            throw hostilePrimitive
+          }),
+        (err) => err === hostilePrimitive,
+      )
+    })
+    assert.equal(getterHits, 0)
+
+    // Enabled: toSpanError catches getter/conversion errors and falls back to { name: 'Error' }.
+    await withEnv(traceFile, async () => {
+      await assert.rejects(
+        () =>
+          withSpan({ op: 'domain.plan', interface: 'rest' }, () => {
+            throw hostileErr
+          }),
+        (err) => err === hostileErr,
+      )
+      await assert.rejects(
+        () =>
+          withSpan({ op: 'domain.assess', interface: 'rest' }, () => {
+            throw hostilePrimitive
+          }),
+        (err) => err === hostilePrimitive,
+      )
+    })
+    assert.equal(getterHits > 0, true)
+
+    const spans = readSpans(traceFile)
+    assert.equal(spans.length, 2)
+    assert.deepEqual(spans[0].error, { name: 'Error' })
+    assert.deepEqual(spans[1].error, { name: 'Error' })
+  })
+})
+
+test('throwing attr getters and __proto__ properties never throw into callers or invoke disallowed getters', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'hostile-attrs.jsonl')
+    let disallowedGetterHits = 0
+
+    const hostileMetaAttrs = Object.create(null) as Record<string, unknown>
+    Object.defineProperty(hostileMetaAttrs, 'route', {
+      enumerable: true,
+      get() {
+        throw new Error('route getter exploded')
+      },
+    })
+    Object.defineProperty(hostileMetaAttrs, 'idea', {
+      enumerable: true,
+      get() {
+        disallowedGetterHits += 1
+        throw new Error('disallowed getter exploded')
+      },
+    })
+    Object.defineProperty(hostileMetaAttrs, '__proto__', {
+      enumerable: true,
+      value: { polluted: true },
+    })
+
+    const hostileSetAttrs = {} as Record<string, unknown>
+    Object.defineProperty(hostileSetAttrs, 'slug', {
+      enumerable: true,
+      get() {
+        throw new Error('slug getter exploded')
+      },
+    })
+    Object.defineProperty(hostileSetAttrs, 'proposalName', {
+      enumerable: true,
+      get() {
+        disallowedGetterHits += 1
+        return 'SecretName'
+      },
+    })
+
+    await withEnv(traceFile, async () => {
+      const value = await withSpan(
+        {
+          op: 'lootdrop.bundle',
+          interface: 'rest',
+          attrs: hostileMetaAttrs as never,
+        },
+        (span) => {
+          span.setAttrs(hostileSetAttrs as never)
+          span.setAttrs({ cacheHit: true })
+          return 'ok'
+        },
+      )
+      assert.equal(value, 'ok')
+    })
+
+    assert.equal(disallowedGetterHits, 0)
+    const [span] = readSpans(traceFile)
+    assert.equal(span.attrs.cacheHit, true)
+    assert.equal('polluted' in ({} as Record<string, unknown>), false)
+    assert.equal('idea' in span.attrs, false)
+    assert.equal('proposalName' in span.attrs, false)
+  })
+})
+
+test('sanitizeAttrs bounds array scanning on huge sparse and non-string arrays', async () => {
+  await withTempDir(async (dir) => {
+    const traceFile = path.join(dir, 'sparse-array.jsonl')
+    const sparse: unknown[] = []
+    sparse[0] = 'first'
+    sparse[100_000] = 'too-far'
+    let tailAccessed = false
+    Object.defineProperty(sparse, 64, {
+      get() {
+        tailAccessed = true
+        return 'past-scan-limit'
+      },
+    })
+
+    await withEnv(traceFile, () => {
+      emitSpan({
+        durationMs: 1,
+        interface: 'rest',
+        op: 'lootdrop.bundle',
+        status: 'ok',
+        attrs: {
+          softFailures: sparse as string[],
+        },
+      })
+    })
+
+    assert.equal(tailAccessed, false)
+    const [span] = readSpans(traceFile)
+    assert.deepEqual(span.attrs.softFailures, ['first'])
+  })
+})
