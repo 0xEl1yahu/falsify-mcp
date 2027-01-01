@@ -5,6 +5,11 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- docs: add approved eval v2 multi-PR execution plan ([`182290a`](https://github.com/0xEl1yahu/falsify-mcp/commit/182290aa25ce9bffb1f076197142aa2c70ec2c01))
+- docs: add telemetry format, DeepEval deferral, and codebase gap audit ([`7486c97`](https://github.com/0xEl1yahu/falsify-mcp/commit/7486c9713e6af3d1371b4787eb8e9bbb0ee3d194))
+- docs: add eval v2 storage, versioning, and ownership layout ([`3b7101b`](https://github.com/0xEl1yahu/falsify-mcp/commit/3b7101b7be6fd0f88663164dfe46d96d01ed829f))
+- docs: add eval v2 design spec and engineering principles ([`14a7693`](https://github.com/0xEl1yahu/falsify-mcp/commit/14a7693bfe6b6c3efb2001bcde7026e64dce6454))
+- docs: add MCP architecture/signals and eval suite guides ([`4acc1db`](https://github.com/0xEl1yahu/falsify-mcp/commit/4acc1db72985405fad8f2daff77ebcc2048fa07f))
 - docs: add local chat study and loot-drop signals inventory ([`ebb8429`](https://github.com/0xEl1yahu/falsify-mcp/commit/ebb84295e77571564a78ad4269131773d4ca2eab))
 - Merge pull request #4 from 0xEl1yahu/feature/rest-api-v1 ([`c3f87fb`](https://github.com/0xEl1yahu/falsify-mcp/commit/c3f87fb467442a4b5ff31596668e1027e8087a51), PR [#4](https://github.com/0xEl1yahu/falsify-mcp/pull/4))
 - docs: allow agents to run git merge and gh pr merge after checks pass ([`b00c2f6`](https://github.com/0xEl1yahu/falsify-mcp/commit/b00c2f676a3fb82c2e2d4339d54b5c436b972673))
