@@ -396,7 +396,7 @@ function parseAvgLifespan(value: unknown): string | null {
 function parseArticleStats(article: Record<string, unknown>, url: string): CategoryStats {
   const meta = article.meta
   if (!isRecord(meta)) throw Error('Missing article meta')
-  if (typeof meta.count !== 'number' || !Number.isInteger(meta.count) || meta.count <= 0) {
+  if (typeof meta.count !== 'number' || !Number.isSafeInteger(meta.count) || meta.count <= 0) {
     throw Error('Invalid article failure count')
   }
   if (!Array.isArray(meta.codBreakdown)) throw Error('Missing article codBreakdown')
@@ -429,6 +429,7 @@ export async function readCategoryBundle(
   category: string,
   deps: SiteJsonDeps = {},
 ): Promise<CategoryBundle> {
+  deps.signal?.throwIfAborted()
   const url = categoryUrl(category)
   const slug = url.slice((origin + '/deep-dive/').length)
   const fetcher = deps.fetcher ?? fetch
@@ -448,8 +449,10 @@ export async function readCategoryBundle(
   explorePromise?.catch(() => {})
 
   const [articlesResult] = await Promise.allSettled([articlesPromise])
+  deps.signal?.throwIfAborted()
 
   const fallback = async (reason: string): Promise<CategoryBundle> => {
+    deps.signal?.throwIfAborted()
     const stats = deps.htmlReader
       ? await deps.htmlReader(category)
       : await readCategory(
@@ -507,6 +510,7 @@ export async function readCategoryBundle(
         deps.signal,
       ),
   ])
+  deps.signal?.throwIfAborted()
 
   const enrichmentWarnings: string[] = []
   const staticSnapshotDate =

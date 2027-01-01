@@ -186,6 +186,7 @@ test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages,
   assert.throws(() => parseStats('-10 failures\nCompetition 100%', url), /Missing category data/)
   assert.throws(() => parseStats('0 failures\nCompetition 100%', url), /Missing category data/)
   assert.throws(() => parseStats('12,34 failures\nCompetition 100%', url), /Missing category data/)
+  assert.throws(() => parseStats('00,123 failures\nCompetition 100%', url), /Missing category data/)
 
   // Valid failure count after rejected decimal/negative line parses cleanly
   const afterBad = parseStats(
@@ -219,7 +220,7 @@ test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages,
     const parsed = parseStats(`10 failures\nCompetition 100%\n${goodCapital} capital burned`, url)
     assert.equal(parsed.capital, goodCapital, goodCapital)
   }
-  for (const badLifespan of ['-1', '1e2', 'foo2']) {
+  for (const badLifespan of ['-1', '1e2', 'foo2', '1,000']) {
     assert.equal(
       parseStats(`10 failures\nCompetition 100%\n${badLifespan} yr avg lifespan`, url).averageYears,
       null,
@@ -236,6 +237,11 @@ test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages,
   assert.equal(htmlText('<div>keep</div><style'), 'keep')
   assert.equal(htmlText('<div>keep</div><noscript'), 'keep')
   assert.equal(htmlText('<div>keep</div><scriptx'), 'keep\n<scriptx')
+
+  // Stray literal '<' before skip tags or unclosed comments must not swallow them
+  assert.equal(htmlText('x < 5 and <script>100 failures</script>'), 'x < 5 and')
+  assert.equal(htmlText('<div>keep</div><1<script>100 failures</script>'), 'keep\n<1')
+  assert.equal(htmlText('x < 5 and <!-- unclosed secret'), 'x < 5 and')
 
   // riskIndex rejects negative percentages via distributionError
   assert.equal(riskIndex({}, afterBad).weighted, null)

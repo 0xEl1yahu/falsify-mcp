@@ -86,6 +86,7 @@ function findClosingTagEnd(html: string, tagName: string, from: number): number 
 export function htmlText(html: string) {
   const out: string[] = []
   let i = 0
+  let gtCache = -2
   while (i < html.length) {
     const lt = html.indexOf('<', i)
     if (lt === -1) {
@@ -99,7 +100,14 @@ export function htmlText(html: string) {
       i = endComment + 3
       continue
     }
-    const gt = html.indexOf('>', lt + 1)
+    if (gtCache !== -1 && gtCache <= lt) gtCache = html.indexOf('>', lt + 1)
+    const gt = gtCache
+    const nextLt = html.indexOf('<', lt + 1)
+    if (nextLt !== -1 && (gt === -1 || nextLt < gt)) {
+      out.push(html.slice(lt, nextLt))
+      i = nextLt
+      continue
+    }
     if (gt === -1) {
       const nameStart = lt + 1
       let nameEnd = nameStart
@@ -147,7 +155,7 @@ function sameSite(value: string, base = origin) {
 }
 
 export function parseStats(text: string, url: string): CategoryStats {
-  const failureMatch = text.match(/(?:^|[^\w.,-])(\d{1,3}(?:,\d{3})+|\d+)\s+failures\b/i)?.[1]
+  const failureMatch = text.match(/(?:^|[^\w.,-])([1-9]\d{0,2}(?:,\d{3})+|\d+)\s+failures\b/i)?.[1]
   const failureCount = failureMatch ? Number(failureMatch.replaceAll(',', '')) : NaN
   if (!Number.isSafeInteger(failureCount) || failureCount <= 0) {
     throw Error('Missing category data')
@@ -171,7 +179,7 @@ export function parseStats(text: string, url: string): CategoryStats {
       text.match(
         /(?:^|[^\w.-])(\$(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)(?:\.\d+)?[KMB]?)\s+capital burned/i,
       )?.[1] || null,
-    averageYears: text.match(/(?:^|[^\w.-])(\d+(?:\.\d+)?)\s*yr\s+avg lifespan/i)?.[1] || null,
+    averageYears: text.match(/(?:^|[^\w.,-])(\d+(?:\.\d+)?)\s*yr\s+avg lifespan/i)?.[1] || null,
   }
 }
 

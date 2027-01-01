@@ -769,3 +769,85 @@ test('getExploreCount rejects unsafe integer totals', async () => {
   assert.equal(bundle.freshnessGap, null)
   assert.ok(bundle.enrichmentWarnings.some((w) => /Invalid database-explore total/i.test(w)))
 })
+
+test('readCategoryBundle short-circuits on pre-aborted and mid-flight aborted signals without HTML fallback', async () => {
+  for (const useCache of [true, false]) {
+    clearSiteJsonCache()
+    let fetches = 0
+    let htmlCalls = 0
+    const preAborted = new AbortController()
+    preAborted.abort(Error('pre-aborted'))
+
+    await assert.rejects(
+      () =>
+        readCategoryBundle('SaaS', {
+          useCache,
+          signal: preAborted.signal,
+          fetcher: async () => {
+            fetches++
+            return jsonResponse(baseArticlesPayload())
+          },
+          htmlReader: async () => {
+            htmlCalls++
+            return fallbackStats
+          },
+        }),
+      /pre-aborted/,
+    )
+    assert.equal(fetches, 0)
+    assert.equal(htmlCalls, 0)
+
+    const midController = new AbortController()
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const pending = readCategoryBundle('SaaS', {
+      useCache,
+      signal: midController.signal,
+      fetcher: async (input) => {
+        const url = String(input)
+        await gate
+        if (url === articlesUrl) return jsonResponse(baseArticlesPayload())
+        if (url === dbStatsUrl) {
+          return jsonResponse({ topCauses: [{ cause: 'Competition', count: 100 }] })
+        }
+        return jsonResponse({ total: 100 })
+      },
+      htmlReader: async () => {
+        htmlCalls++
+        return fallbackStats
+      },
+    })
+    midController.abort(Error('mid-flight abort'))
+    release()
+    await assert.rejects(() => pending, /mid-flight abort/)
+    assert.equal(htmlCalls, 0)
+  }
+})
+
+test('parseArticleStats rejects unsafe integer meta.count and triggers fallback', async () => {
+  clearSiteJsonCache()
+  const payload = {
+    generatedAt: '2026-04-01T00:00:00Z',
+    articles: {
+      saas: {
+        meta: {
+          name: 'SaaS',
+          slug: 'saas',
+          count: Number.MAX_SAFE_INTEGER + 1,
+          codBreakdown: [{ cause: 'Competition', count: 100, percentage: 100 }],
+        },
+      },
+    },
+  }
+  const bundle = await readCategoryBundle('SaaS', {
+    fetcher: async (input) => {
+      if (String(input) === articlesUrl) return jsonResponse(payload)
+      return jsonResponse({ topCauses: [] })
+    },
+    htmlReader: async () => fallbackStats,
+  })
+  assert.equal(bundle.statsSource, 'html')
+  assert.ok(bundle.enrichmentWarnings.some((w) => /Invalid article failure count/i.test(w)))
+})
