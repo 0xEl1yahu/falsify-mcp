@@ -119,9 +119,14 @@ evaluation methodology independently.
 
 **Permanent evaluation governance invariants:**
 
-- Ground truth must remain isolated from model-visible inputs.
-- Historical evaluations must fail closed when temporal
-  provenance is missing or invalid.
+- Ground truth must remain isolated from model-visible inputs
+  (including gold risk lists, outcome-revealing case
+  identifiers, evaluator annotations and other answer-key
+  fields; expose only opaque provider-facing identifiers).
+- Historical evaluations must use independently verified,
+  frozen evidence snapshots and fail closed when temporal
+  provenance is missing, invalid, or unapproved—never trusting
+  provider-supplied temporal metadata alone.
 - Native baselines must remain independent of the system under
   evaluation.
 - Dataset completeness, evidence quality and benchmark
