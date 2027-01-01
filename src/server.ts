@@ -2,10 +2,15 @@ import { createServer } from 'node:http'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { createFalsifyServer } from './mcp/mcp.ts'
+import { createLimiter } from './rest/rate-limit.ts'
 import { handleRest } from './rest/rest.ts'
 
 if (process.argv.includes('--http')) {
   const port = Number(process.env.PORT || 8765)
+  const limiters = {
+    '/v1/research-plans': createLimiter({ limit: 20, windowMs: 60_000 }),
+    '/v1/assessments': createLimiter({ limit: 40, windowMs: 60_000 }),
+  }
   const listener = createServer(async (req, res) => {
     const end = (code: number, message: string) => {
       res.writeHead(code, { 'content-type': 'application/json' })
@@ -16,7 +21,7 @@ if (process.argv.includes('--http')) {
       !['127.0.0.1', 'localhost'].includes(req.headers.host?.split(':')[0] ?? '')
     )
       return end(403, 'Forbidden')
-    if (await handleRest(req, res)) return
+    if (await handleRest(req, res, { limiters })) return
     if (req.url !== '/mcp') return end(404, 'Not found')
     if (req.method !== 'POST') return end(405, 'POST only; stateless HTTP')
     if (!req.headers['content-type']?.startsWith('application/json'))

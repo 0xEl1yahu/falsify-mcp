@@ -1,6 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { InputError, assessment, researchPlan, restFramework } from './contract.ts'
 import type { Reader } from './contract.ts'
+import type { Decision } from './rate-limit.ts'
+
+export type RestLimiters = Partial<Record<'/v1/research-plans' | '/v1/assessments', () => Decision>>
 
 const MAX_BODY_BYTES = 1_000_000
 const utf8 = new TextDecoder('utf-8', { fatal: true })
@@ -131,10 +134,32 @@ export async function serveJson(
   }
 }
 
+function checkRateLimit(req: IncomingMessage, res: ServerResponse, take?: () => Decision): boolean {
+  if (!take) return true
+  const decision = take()
+  if (decision.allowed) return true
+  req.resume()
+  sendJson(
+    res,
+    429,
+    {
+      error: {
+        code: 'rate_limited',
+        message: 'Request limit reached. Wait before retrying.',
+      },
+    },
+    {
+      'retry-after': String(decision.retryAfterSeconds),
+      connection: 'close',
+    },
+  )
+  return false
+}
+
 export async function handleRest(
   req: IncomingMessage,
   res: ServerResponse,
-  options: { read?: Reader } = {},
+  options: { read?: Reader; limiters?: RestLimiters } = {},
 ): Promise<boolean> {
   if (req.url === '/v1/framework') {
     if (req.method !== 'GET') {
@@ -149,6 +174,7 @@ export async function handleRest(
       sendMethodNotAllowed(res, 'POST')
       return true
     }
+    if (!checkRateLimit(req, res, options.limiters?.['/v1/research-plans'])) return true
     await serveJson(req, res, (body) => researchPlan(body, options.read))
     return true
   }
@@ -157,6 +183,7 @@ export async function handleRest(
       sendMethodNotAllowed(res, 'POST')
       return true
     }
+    if (!checkRateLimit(req, res, options.limiters?.['/v1/assessments'])) return true
     await serveJson(req, res, (body) => assessment(body, options.read))
     return true
   }

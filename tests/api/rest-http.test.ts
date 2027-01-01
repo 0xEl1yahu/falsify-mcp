@@ -5,7 +5,8 @@ import { createServer, get, request as httpRequest } from 'node:http'
 import { createInterface } from 'node:readline'
 import test from 'node:test'
 import type { TestContext } from 'node:test'
-import { serveJson } from '../../src/rest/rest.ts'
+import { handleRest, serveJson } from '../../src/rest/rest.ts'
+import { createLimiter } from '../../src/rest/rate-limit.ts'
 
 // Use the real entry point so the shared access checks run before your route.
 async function startListener(t: TestContext) {
@@ -260,5 +261,129 @@ test('GET /v1/assessments returns 405 and synthetic POST returns 75% coverage', 
   assert.equal(body.requiredPriceFor20PercentGrossMarginAfter25PercentCostReduction, 93.75)
 })
 
-test.todo('exhaustion returns 429 and Retry-After before body parsing')
-test.todo('an upstream throttle still allows partial guidance')
+test('exhaustion returns 429 and Retry-After before body parsing', async (t) => {
+  let ms = 100
+  const limiters = {
+    '/v1/research-plans': createLimiter({ limit: 2, windowMs: 5000 }, () => ms),
+    '/v1/assessments': createLimiter({ limit: 2, windowMs: 5000 }, () => ms),
+  }
+  const server = createServer(async (req, res) => {
+    if (
+      req.headers.origin ||
+      !['127.0.0.1', 'localhost'].includes(req.headers.host?.split(':')[0] ?? '')
+    ) {
+      res.writeHead(403, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ error: 'Forbidden' }))
+      return
+    }
+    if (await handleRest(req, res, { limiters })) return
+    res.writeHead(404, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ error: 'Not found' }))
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+  const origin = `http://127.0.0.1:${addr.port}`
+  const planUrl = origin + '/v1/research-plans'
+
+  // Wrong method and Origin guard must not consume budget.
+  assert.equal((await fetch(planUrl, { method: 'GET' })).status, 405)
+  assert.equal(
+    (await fetch(planUrl, { method: 'POST', headers: { Origin: 'https://example.invalid' } }))
+      .status,
+    403,
+  )
+
+  // Admit a valid plan, then malformed JSON (uses remaining slot).
+  const first = await fetch(planUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idea: 'Detect flaky tests' }),
+  })
+  assert.equal(first.status, 200)
+  const second = await fetch(planUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{broken',
+  })
+  assert.equal(second.status, 400)
+
+  // Advance 3750ms (time 3850, 1250ms left). Malformed body must be blocked with 429 before parsing.
+  ms = 3850
+  const blocked = await fetch(planUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9' },
+    body: '{broken',
+  })
+  assert.equal(blocked.status, 429)
+  assert.equal(blocked.headers.get('retry-after'), '2')
+  assert.equal(blocked.headers.get('cache-control'), 'no-store')
+  const blockedBody = await blocked.json()
+  assert.equal(blockedBody.error.code, 'rate_limited')
+  assert.equal('issues' in blockedBody.error, false)
+
+  // Framework and assessment remain available while planning is blocked.
+  assert.equal((await fetch(origin + '/v1/framework')).status, 200)
+  assert.equal(
+    (
+      await fetch(origin + '/v1/assessments', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ answers: {} }),
+      })
+    ).status,
+    200,
+  )
+
+  // 1ms before reset: Retry-After is 1. At exact reset: 200 with no Retry-After.
+  ms = 5099
+  const almost = await fetch(planUrl, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idea: 'Detect flaky tests' }),
+  })
+  assert.equal(almost.status, 429)
+  assert.equal(almost.headers.get('retry-after'), '1')
+
+  ms = 5100
+  const burst = await Promise.all(
+    [1, 2, 3].map(() =>
+      fetch(planUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ idea: 'Detect flaky tests' }),
+      }),
+    ),
+  )
+  const statuses = burst.map((r) => r.status).sort((a, b) => a - b)
+  assert.deepEqual(statuses, [200, 200, 429])
+  for (const r of burst) {
+    if (r.status === 200) assert.equal(r.headers.get('retry-after'), null)
+  }
+})
+
+test('an upstream throttle still allows partial guidance', async (t) => {
+  const server = createServer(async (req, res) => {
+    await handleRest(req, res, {
+      read: async () => {
+        throw new Error('HTTP 429 Too Many Requests from upstream')
+      },
+    })
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())))
+  const addr = server.address()
+  assert(addr && typeof addr === 'object')
+  const res = await fetch(`http://127.0.0.1:${addr.port}/v1/research-plans`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idea: 'Detect flaky tests', category: 'Developer Tools' }),
+  })
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('retry-after'), null)
+  const body = await res.json()
+  assert.equal(body.status, 'partial')
+  assert.equal(body.stats, null)
+  assert.ok(body.warnings.length > 0)
+})
