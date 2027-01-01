@@ -5,10 +5,15 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- chore(changelog): merge main into feat/eval-v2-rubrics-schema ([`c1589a0`](https://github.com/0xEl1yahu/falsify-mcp/commit/c1589a0bdf819d01247921996a0a4da219a03e1c))
+- fix(eval): preserve Unicode combining marks in entity normalization and harden URL checks ([`b471761`](https://github.com/0xEl1yahu/falsify-mcp/commit/b47176183e9529cd7de0db68fae74641d767b4a6))
+- Merge pull request #7 from 0xEl1yahu/fix/eval-v1-gate ([`2ad9613`](https://github.com/0xEl1yahu/falsify-mcp/commit/2ad961338eb4bfdee71bdf5b9d79a5cac19541d7), PR [#7](https://github.com/0xEl1yahu/falsify-mcp/pull/7))
 - chore(changelog): merge main and regenerate changelogs ([`f14e477`](https://github.com/0xEl1yahu/falsify-mcp/commit/f14e477ad95c323bc3be72e9cd38eca272e33de3))
 - Merge pull request #6 from 0xEl1yahu/feat/telemetry-emitter ([`237f1c1`](https://github.com/0xEl1yahu/falsify-mcp/commit/237f1c145d6076b6aee1dae452a1f70a0668550e), PR [#6](https://github.com/0xEl1yahu/falsify-mcp/pull/6))
+- fix(eval): tighten v2 schema validation, entity normalization, and CLI checks ([`f06ce31`](https://github.com/0xEl1yahu/falsify-mcp/commit/f06ce31152958b4af87a687ffe53a69c08916d80))
 - fix(eval): tighten legacy/malformed readiness and control alignment checks ([`52ddf64`](https://github.com/0xEl1yahu/falsify-mcp/commit/52ddf64b760f37253dce2570a654865e327ba4e5))
 - fix(telemetry): guard error/attr extraction and bound array scanning ([`052b61c`](https://github.com/0xEl1yahu/falsify-mcp/commit/052b61ce7442c9a1291acea33222e057e0fa4eb4))
+- feat(eval): add v2 rubrics, JSON schemas, and Zod validator ([`c393fbd`](https://github.com/0xEl1yahu/falsify-mcp/commit/c393fbd944f7231f80a9bf9a6df06e1aca29afab))
 - fix(eval): harden evaluateRegression v1 gate checks ([`3b17184`](https://github.com/0xEl1yahu/falsify-mcp/commit/3b171843410c556baab27dd0926e2e65af00a8f9))
 - feat(telemetry): add opt-in zero-dependency JSONL span emitter ([`51aa36f`](https://github.com/0xEl1yahu/falsify-mcp/commit/51aa36f2449cf921df9d4625a64002c4f78ae3c7))
 - Merge pull request #5 from 0xEl1yahu/feature/ai-design ([`4d83eba`](https://github.com/0xEl1yahu/falsify-mcp/commit/4d83ebaf236511a3a12ff8501fcd5bd52ba075c5), PR [#5](https://github.com/0xEl1yahu/falsify-mcp/pull/5))
