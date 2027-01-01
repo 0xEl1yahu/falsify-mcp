@@ -458,6 +458,14 @@ test('plan avoids capturing common English openers and generic domain nouns as p
     'Analytics helps revenue teams forecast churn',
     'SaaS provides invoice reconciliation workflows',
     'Security automates cloud posture checks',
+    'Apps helps teams coordinate releases',
+    'Tools automates changelog generation',
+    'Startups builds workflow software',
+    'Founders manages customer feedback',
+    'Customers runs automated checks',
+    'Users schedules recurring reports',
+    'Mobile provides offline syncing',
+    'Web lets teams preview builds',
   ]) {
     const spec = plan({ idea })
     assert.equal(spec.name, '', `unexpected implicit name for: ${idea}`)
@@ -467,8 +475,17 @@ test('plan avoids capturing common English openers and generic domain nouns as p
 test('plan and containsProposalName handle empty norm, short names, and punctuation-only ideas', () => {
   assert.equal(containsProposalName('Developer Tools', '---'), false)
   assert.equal(containsProposalName('google', 'Go'), false)
+  assert.equal(containsProposalName('Algorithms', 'Go'), false)
+  assert.equal(containsProposalName('Good tools', 'Go'), false)
   assert.equal(containsProposalName('go-lang', 'Go'), true)
   assert.equal(containsProposalName('Go Tools', 'Go'), true)
+  assert.equal(containsProposalName('a-b-saas', 'A.B'), true)
+  assert.equal(containsProposalName('a-b-saas', 'A B'), true)
+  assert.equal(containsProposalName('a b', 'A-B'), true)
+  assert.equal(containsProposalName('f-o-o-tools', 'F.O.O'), true)
+  assert.equal(containsProposalName('a-b-c-tools', 'a.b(c)'), true)
+  assert.equal(containsProposalName('a-i-tools', 'A.I.'), true)
+  assert.equal(containsProposalName('x-y-platform', 'X/Y'), true)
   assert.equal(containsProposalName('Productivity', 'It'), false)
   assert.equal(containsProposalName('Acme Tools', 'Acme'), true)
 
@@ -510,7 +527,7 @@ test('researchPlan rejects punctuation-only ideas and research reuses precompute
     },
   )
 
-  // Supplying a precomputedSpec bypasses re-running plan() inside research().
+  // Supplying a precomputedSpec with a matching category bypasses re-running plan() inside research().
   const out = await research(
     { idea: '   ---   ', category: '  Developer Tools  ' },
     async () => {
@@ -521,6 +538,40 @@ test('researchPlan rejects punctuation-only ideas and research reuses precompute
   assert.deepEqual(out.queries, ['flaky tests'])
   assert.equal(out.category, 'Developer Tools')
   assert.equal(out.status, 'partial')
+
+  let calls = 0
+  const spy = async () => {
+    calls += 1
+    throw new Error('should not be called')
+  }
+  await assert.rejects(
+    () =>
+      research({ idea: 'Detect flaky tests', category: 'Developer Tools' }, spy, {
+        name: '',
+        queries: ['flaky tests'],
+        category: 'Other Category',
+      }),
+    /Precomputed search spec category does not match input category\./,
+  )
+  await assert.rejects(
+    () =>
+      research({ idea: 'Detect flaky tests', category: 'Acme Tools' }, spy, {
+        name: 'Acme',
+        queries: ['flaky tests'],
+        category: 'Acme Tools',
+      }),
+    /Supply a generic Loot Drop product category\./,
+  )
+  await assert.rejects(
+    () =>
+      research({ idea: 'Detect flaky tests', proposalName: 'Acme', category: 'Acme Tools' }, spy, {
+        name: '',
+        queries: ['flaky tests'],
+        category: 'Acme Tools',
+      }),
+    /Supply a generic Loot Drop product category\./,
+  )
+  assert.equal(calls, 0)
 })
 
 test('assess enforces proposalName category privacy, trims category, and emits status', async () => {
@@ -593,7 +644,9 @@ test('sanitizeWarnings fixes size-limit ordering, rate-limit false positives, an
       'HTTP response exceeded size limit (100%)',
       'Failed to parse generated JSON',
       'Loot Drop HTTP 429',
+      'ERR_429_TOO_MANY',
       'Upstream rate-limit reached',
+      'Upstream rate_limited',
       'Reported failure shares are missing or do not approximately sum to 100%.',
       'Duplicate failure cause: Competition',
       'Missing category data',
@@ -603,6 +656,8 @@ test('sanitizeWarnings fixes size-limit ordering, rate-limit false positives, an
       'Category response exceeded size limit; continuing with partial guidance.',
       'Category response exceeded size limit; continuing with partial guidance.',
       'Category data unavailable; continuing with partial guidance.',
+      'Category lookup was rate limited upstream; continuing with partial guidance.',
+      'Category lookup was rate limited upstream; continuing with partial guidance.',
       'Category lookup was rate limited upstream; continuing with partial guidance.',
       'Category lookup was rate limited upstream; continuing with partial guidance.',
       'Category failure distribution could not be used.',

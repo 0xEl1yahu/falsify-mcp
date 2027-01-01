@@ -81,6 +81,14 @@ const NON_PROPOSAL_OPENERS = new Set([
   'saas',
   'b2b',
   'b2c',
+  'apps',
+  'tools',
+  'startups',
+  'founders',
+  'customers',
+  'users',
+  'mobile',
+  'web',
 ])
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -96,6 +104,16 @@ export function containsProposalName(text: string, name: string): boolean {
   if (target.length <= 3) {
     if (
       new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(trimmed)}(?![\\p{L}\\p{N}])`, 'iu').test(text)
+    ) {
+      return true
+    }
+    const nameWords = words(trimmed)
+    if (
+      nameWords.length > 1 &&
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])${nameWords.map(escapeRegExp).join('[^\\p{L}\\p{N}]+')}(?![\\p{L}\\p{N}])`,
+        'iu',
+      ).test(text)
     ) {
       return true
     }
@@ -245,7 +263,24 @@ export async function research(
   read: CategoryBundleReader | CategoryReader = readCategoryBundle,
   precomputedSpec?: SearchSpec,
 ) {
-  const spec = precomputedSpec ?? plan(input)
+  let spec: SearchSpec
+  if (precomputedSpec) {
+    const inputCategory = input.category?.trim() || null
+    const specCategory = precomputedSpec.category?.trim() || null
+    if (specCategory !== inputCategory) {
+      throw Error('Precomputed search spec category does not match input category.')
+    }
+    if (
+      specCategory &&
+      (containsProposalName(specCategory, precomputedSpec.name) ||
+        containsProposalName(specCategory, input.proposalName ?? ''))
+    ) {
+      throw Error('Supply a generic Loot Drop product category.')
+    }
+    spec = { ...precomputedSpec, category: specCategory }
+  } else {
+    spec = plan(input)
+  }
   const data = await guidance({ ...input, category: spec.category ?? undefined }, read)
   const priorities = PREBUILD_DIMENSIONS.map((dimension) => {
     const mappedCause = PREBUILD_TO_CAUSE[dimension]

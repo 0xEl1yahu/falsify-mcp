@@ -57,7 +57,7 @@ function toInputIssues(error: z.ZodError): InputIssue[] {
   }))
 }
 
-const RATE_LIMIT_RE = /\b429\b|rate[\s-]*limit/i
+const RATE_LIMIT_RE = /(?:^|[\W_])429(?:$|[\W_])|rate[\s_-]*limit/i
 
 export function sanitizeWarnings(warnings: string[]): string[] {
   return warnings.map((warning) => {
