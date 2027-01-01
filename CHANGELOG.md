@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- Merge pull request #11 from 0xEl1yahu/feat/lootdrop-hardening ([`44e5aa5`](https://github.com/0xEl1yahu/falsify-mcp/commit/44e5aa59fb5cacd837255c69e7f720a3903adeb6), PR [#11](https://github.com/0xEl1yahu/falsify-mcp/pull/11))
 - chore(changelog): merge main into feat/lootdrop-hardening ([`69b92f5`](https://github.com/0xEl1yahu/falsify-mcp/commit/69b92f51b75fc44f4095437a5d65d47ea0d8af3a))
 - Merge pull request #10 from 0xEl1yahu/feat/eval-v2-scorers ([`7c37422`](https://github.com/0xEl1yahu/falsify-mcp/commit/7c37422b5039ec40b6234a0084b4bfc378ef8ea5), PR [#10](https://github.com/0xEl1yahu/falsify-mcp/pull/10))
 - chore(changelog): merge main into feat/lootdrop-hardening ([`ea9869c`](https://github.com/0xEl1yahu/falsify-mcp/commit/ea9869cfc8788489dc7b46261be658ef854127ca))
