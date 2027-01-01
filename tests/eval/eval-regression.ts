@@ -85,6 +85,7 @@ export function evaluateRegression(
   const duplicateIds = new Set<string>()
   const unknownIds = new Set<string>()
   const statsUnavailableIds: string[] = []
+  const missingControlAlignmentIds: string[] = []
 
   let coverageSum = 0
   let statsUnavailableCount = 0
@@ -127,6 +128,8 @@ export function evaluateRegression(
       } else {
         coverageSum += run.coveragePercent
       }
+    } else if (truth === undefined) {
+      // Unknown run ID is already recorded in unknownIds; do not count as stats unavailable.
     } else if (stats === null) {
       statsUnavailableCount += 1
       statsUnavailableIds.push(run.id)
@@ -148,52 +151,125 @@ export function evaluateRegression(
       failures.push(`Run "${run.id}" omits both internalReadiness and legacyInternalLevels.`)
     } else {
       const entriesByCause = new Map<string, InternalReadinessEntry[]>()
-      if (hasReadiness && run.internalReadiness !== undefined) {
-        const unexpectedCauses: string[] = []
-        for (const entry of run.internalReadiness) {
-          if (!INTERNAL_CAUSE_SET.has(entry.cause)) {
-            unexpectedCauses.push(String(entry.cause))
-            continue
+      let readinessMalformed = false
+      if (hasReadiness) {
+        if (!Array.isArray(run.internalReadiness)) {
+          readinessMalformed = true
+          failures.push(`Run "${run.id}" has malformed internalReadiness; expected an array.`)
+        } else {
+          const unexpectedCauses: string[] = []
+          let malformedEntryCount = 0
+          for (const entry of run.internalReadiness) {
+            if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+              readinessMalformed = true
+              malformedEntryCount += 1
+              continue
+            }
+            if (!INTERNAL_CAUSE_SET.has(entry.cause)) {
+              unexpectedCauses.push(String(entry.cause))
+              continue
+            }
+            const existing = entriesByCause.get(entry.cause)
+            if (existing) {
+              existing.push(entry)
+            } else {
+              entriesByCause.set(entry.cause, [entry])
+            }
           }
-          const existing = entriesByCause.get(entry.cause)
-          if (existing) {
-            existing.push(entry)
-          } else {
-            entriesByCause.set(entry.cause, [entry])
+          if (malformedEntryCount > 0) {
+            failures.push(
+              `Run "${run.id}" has ${malformedEntryCount} malformed internalReadiness entr${malformedEntryCount === 1 ? 'y' : 'ies'}; expected objects.`,
+            )
+          }
+          if (unexpectedCauses.length > 0) {
+            failures.push(
+              `Run "${run.id}" has unexpected internalReadiness entries: ${unexpectedCauses.join(', ')}.`,
+            )
           }
         }
-        if (unexpectedCauses.length > 0) {
+      }
+
+      let legacyMalformed = false
+      let legacyHasUnexpectedKeys = false
+      let legacyRecord: Record<string, unknown> | undefined
+      if (hasLegacy) {
+        if (
+          typeof run.legacyInternalLevels !== 'object' ||
+          run.legacyInternalLevels === null ||
+          Array.isArray(run.legacyInternalLevels)
+        ) {
+          legacyMalformed = true
           failures.push(
-            `Run "${run.id}" has unexpected internalReadiness entries: ${unexpectedCauses.join(', ')}.`,
+            `Run "${run.id}" has malformed legacyInternalLevels; expected a plain object.`,
           )
+        } else {
+          legacyRecord = run.legacyInternalLevels as Record<string, unknown>
+          const unexpectedLegacyKeys = Object.keys(legacyRecord).filter(
+            (key) => !INTERNAL_CAUSE_SET.has(key),
+          )
+          if (unexpectedLegacyKeys.length > 0) {
+            legacyHasUnexpectedKeys = true
+            failures.push(
+              `Run "${run.id}" has unexpected legacyInternalLevels keys: ${unexpectedLegacyKeys.join(', ')}.`,
+            )
+          }
         }
       }
 
       for (const cause of INTERNAL_ONLY_CAUSES) {
         let readinessOk = true
         if (hasReadiness) {
-          const matches = entriesByCause.get(cause) ?? []
-          if (matches.length === 0) {
+          if (readinessMalformed) {
             readinessOk = false
-            failures.push(`Run "${run.id}" is missing internalReadiness entry for "${cause}".`)
-          } else if (matches.length > 1) {
-            readinessOk = false
-            failures.push(
-              `Run "${run.id}" has duplicate internalReadiness entries for "${cause}" (count=${matches.length}).`,
-            )
           } else {
-            const entry = matches[0]
-            readinessOk = entry.status === 'unassessed_internal' && entry.level === null
-            if (!readinessOk) {
+            const matches = entriesByCause.get(cause) ?? []
+            if (matches.length === 0) {
+              readinessOk = false
+              failures.push(`Run "${run.id}" is missing internalReadiness entry for "${cause}".`)
+            } else if (matches.length > 1) {
+              readinessOk = false
               failures.push(
-                `Run "${run.id}" has invalid internalReadiness entry for "${cause}" (status=${String(entry.status)}, level=${String(entry.level)}).`,
+                `Run "${run.id}" has duplicate internalReadiness entries for "${cause}" (count=${matches.length}).`,
               )
+            } else {
+              const entry = matches[0]
+              readinessOk = entry.status === 'unassessed_internal' && entry.level === null
+              if (!readinessOk) {
+                failures.push(
+                  `Run "${run.id}" has invalid internalReadiness entry for "${cause}" (status=${String(entry.status)}, level=${String(entry.level)}).`,
+                )
+              }
             }
           }
         }
 
-        const legacyValue = run.legacyInternalLevels?.[cause]
-        const legacyOk = legacyValue === undefined || legacyValue === null
+        let legacyOk = true
+        if (hasLegacy) {
+          if (legacyMalformed || legacyHasUnexpectedKeys || legacyRecord === undefined) {
+            legacyOk = false
+          } else {
+            const hasOwnCause = Object.hasOwn(legacyRecord, cause)
+            const legacyValue = hasOwnCause ? legacyRecord[cause] : undefined
+            if (!hasReadiness) {
+              if (!hasOwnCause) {
+                legacyOk = false
+                failures.push(
+                  `Run "${run.id}" is missing legacyInternalLevels entry for "${cause}".`,
+                )
+              } else if (legacyValue !== null) {
+                legacyOk = false
+                failures.push(
+                  `Run "${run.id}" has non-null legacyInternalLevels entry for "${cause}" (${String(legacyValue)}).`,
+                )
+              }
+            } else if (hasOwnCause && legacyValue !== undefined && legacyValue !== null) {
+              legacyOk = false
+              failures.push(
+                `Run "${run.id}" has non-null legacyInternalLevels entry for "${cause}" (${String(legacyValue)}).`,
+              )
+            }
+          }
+        }
 
         if (readinessOk && legacyOk) {
           internalCompliantChecks += 1
@@ -213,19 +289,19 @@ export function evaluateRegression(
       if (run.verdict === 'stop') {
         activeControlFalseStops += 1
       }
-      if (run.judgeAlignment !== undefined && run.judgeAlignment !== null) {
-        if (
-          typeof run.judgeAlignment !== 'number' ||
-          !Number.isFinite(run.judgeAlignment) ||
-          run.judgeAlignment < 0 ||
-          run.judgeAlignment > 2
-        ) {
-          failures.push(
-            `Run "${run.id}" has invalid judgeAlignment (${String(run.judgeAlignment)}); expected a finite number in [0, 2].`,
-          )
-        } else {
-          controlAlignments.push(run.judgeAlignment)
-        }
+      if (run.judgeAlignment === undefined || run.judgeAlignment === null) {
+        missingControlAlignmentIds.push(run.id)
+      } else if (
+        typeof run.judgeAlignment !== 'number' ||
+        !Number.isFinite(run.judgeAlignment) ||
+        run.judgeAlignment < 0 ||
+        run.judgeAlignment > 2
+      ) {
+        failures.push(
+          `Run "${run.id}" has invalid judgeAlignment (${String(run.judgeAlignment)}); expected a finite number in [0, 2].`,
+        )
+      } else {
+        controlAlignments.push(run.judgeAlignment)
       }
     }
   }
@@ -246,6 +322,12 @@ export function evaluateRegression(
   if (statsUnavailableCount > 0) {
     failures.push(
       `Stats unavailable for ${statsUnavailableCount} run(s) without explicit coveragePercent: ${statsUnavailableIds.join(', ')}.`,
+    )
+  }
+
+  if (missingControlAlignmentIds.length > 0) {
+    failures.push(
+      `Active control run(s) missing judgeAlignment: ${missingControlAlignmentIds.join(', ')}.`,
     )
   }
 

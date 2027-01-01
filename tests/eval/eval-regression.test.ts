@@ -190,12 +190,12 @@ test('rejects duplicate run IDs, unknown run IDs, and missing REGRESSION_SLICE I
       id: 'UNKNOWN_99',
       verdict: 'test' as const,
       answers: fixtureAnswers,
-      coveragePercent: 100,
       internalReadiness: internalReadinessSummary(),
     },
   ]
   const unknownReport = evaluateRegression(unknownRuns, truthById, statsByCategory)
   assert.equal(unknownReport.passed, false)
+  assert.equal(unknownReport.metrics.statsUnavailableCount, 0)
   assert.ok(unknownReport.failures.some((msg) => /unknown.*UNKNOWN_99/i.test(msg)))
 
   const missingRuns = makePassingCohort().filter((run) => run.id !== 'F18')
@@ -241,7 +241,116 @@ test('fails internal null discipline on non-null legacyInternalLevels', () => {
   const report = evaluateRegression(runs, truthById, statsByCategory)
   assert.equal(report.passed, false)
   assert.equal(report.metrics.internalNullRate, 0.9375)
-  assert.ok(report.failures.some((msg) => /internal null/i.test(msg)))
+  assert.ok(
+    report.failures.some((msg) =>
+      /Run "F03".*non-null legacyInternalLevels.*Ran Out of Cash/i.test(msg),
+    ),
+  )
+  assert.ok(report.failures.some((msg) => /internal null rate/i.test(msg)))
+})
+
+test('validates legacyInternalLevels strictly when internalReadiness is omitted or keys are invalid', () => {
+  // Explicit nulls for all internal causes pass when internalReadiness is omitted.
+  const explicitNullLegacy = makePassingCohort().map((run) => {
+    const next = { ...run }
+    delete next.internalReadiness
+    next.legacyInternalLevels = {
+      'Ran Out of Cash': null,
+      'Team/Founder Conflict': null,
+    }
+    return next
+  })
+  const passReport = evaluateRegression(explicitNullLegacy, truthById, statsByCategory)
+  assert.equal(passReport.passed, true)
+  assert.equal(passReport.metrics.internalNullRate, 1)
+
+  // Empty legacyInternalLevels object must NOT vacuously pass.
+  const emptyLegacy = makePassingCohort().map((run) => {
+    if (run.id !== 'F03') return run
+    const next = { ...run }
+    delete next.internalReadiness
+    next.legacyInternalLevels = {}
+    return next
+  })
+  const emptyReport = evaluateRegression(emptyLegacy, truthById, statsByCategory)
+  assert.equal(emptyReport.passed, false)
+  assert.equal(emptyReport.metrics.internalNullRate, 0.875)
+  assert.ok(
+    emptyReport.failures.some((msg) =>
+      /Run "F03".*missing legacyInternalLevels.*Ran Out of Cash/i.test(msg),
+    ),
+  )
+
+  // Malformed runtime legacyInternalLevels values fail instead of passing silently.
+  for (const malformed of [null, [], 'bad']) {
+    const malformedRuns = makePassingCohort().map((run) =>
+      run.id === 'F08'
+        ? {
+            ...run,
+            legacyInternalLevels: malformed as unknown as RegressionRun['legacyInternalLevels'],
+          }
+        : run,
+    )
+    const report = evaluateRegression(malformedRuns, truthById, statsByCategory)
+    assert.equal(report.passed, false)
+    assert.equal(report.metrics.internalNullRate, 0.875)
+    assert.ok(report.failures.some((msg) => /malformed legacyInternalLevels/i.test(msg)))
+  }
+
+  // Unexpected/unknown keys in legacyInternalLevels fail and lower internalNullRate.
+  const extraKeyRuns = makePassingCohort().map((run) =>
+    run.id === 'F12'
+      ? {
+          ...run,
+          legacyInternalLevels: {
+            'No Market Need': 2,
+            'Fake Cause': null,
+          } as unknown as RegressionRun['legacyInternalLevels'],
+        }
+      : run,
+  )
+  const extraKeyReport = evaluateRegression(extraKeyRuns, truthById, statsByCategory)
+  assert.equal(extraKeyReport.passed, false)
+  assert.equal(extraKeyReport.metrics.internalNullRate, 0.875)
+  assert.ok(
+    extraKeyReport.failures.some((msg) =>
+      /unexpected legacyInternalLevels keys.*No Market Need.*Fake Cause/i.test(msg),
+    ),
+  )
+})
+
+test('handles malformed internalReadiness values without throwing', () => {
+  for (const malformed of [null, {}, [null]]) {
+    const runs = makePassingCohort().map((run) =>
+      run.id === 'F03'
+        ? {
+            ...run,
+            internalReadiness: malformed as unknown as RegressionRun['internalReadiness'],
+          }
+        : run,
+    )
+    const report = evaluateRegression(runs, truthById, statsByCategory)
+    assert.equal(report.passed, false)
+    assert.equal(report.metrics.internalNullRate, 0.875)
+    assert.ok(report.failures.some((msg) => /malformed internalReadiness/i.test(msg)))
+  }
+
+  // Valid entries plus a trailing null element must fail cleanly.
+  const mixedRuns = makePassingCohort().map((run) =>
+    run.id === 'F08'
+      ? {
+          ...run,
+          internalReadiness: [
+            ...internalReadinessSummary(),
+            null,
+          ] as unknown as RegressionRun['internalReadiness'],
+        }
+      : run,
+  )
+  const mixedReport = evaluateRegression(mixedRuns, truthById, statsByCategory)
+  assert.equal(mixedReport.passed, false)
+  assert.equal(mixedReport.metrics.internalNullRate, 0.875)
+  assert.ok(mixedReport.failures.some((msg) => /malformed internalReadiness/i.test(msg)))
 })
 
 test('fails internal null discipline on missing, invalid, duplicate, or extra internalReadiness entries', () => {
@@ -381,6 +490,25 @@ test('fails when active control judge alignment is low or missing', () => {
   assert.equal(missingReport.passed, false)
   assert.equal(missingReport.metrics.avgActiveControlJudgeAlign, null)
   assert.ok(missingReport.failures.some((msg) => /judge alignment/i.test(msg)))
+  assert.ok(
+    missingReport.failures.some((msg) => /missing judgeAlignment.*C03.*C01.*C02/i.test(msg)),
+  )
+
+  // Partial missing judgeAlignment must NOT pass via survivorship-biased averaging.
+  const partialMissingRuns = makePassingCohort().map((run) => {
+    if (run.id === 'C01') return { ...run, judgeAlignment: 2.0 }
+    if (run.id === 'C02') return { ...run, judgeAlignment: 2.0 }
+    if (run.id === 'C03') {
+      const next = { ...run }
+      delete next.judgeAlignment
+      return next
+    }
+    return run
+  })
+  const partialReport = evaluateRegression(partialMissingRuns, truthById, statsByCategory)
+  assert.equal(partialReport.passed, false)
+  assert.equal(partialReport.metrics.avgActiveControlJudgeAlign, 2)
+  assert.ok(partialReport.failures.some((msg) => /missing judgeAlignment.*C03/i.test(msg)))
 })
 
 test('synthetic v0.7 baseline fails with all expected failure messages', () => {
@@ -412,9 +540,13 @@ test('synthetic v0.7 baseline fails with all expected failure messages', () => {
     avgActiveControlJudgeAlign: 1.4,
     statsUnavailableCount: 0,
   })
-  assert.equal(report.failures.length, 4)
   assert.ok(report.failures.some((msg) => /coverage/i.test(msg)))
-  assert.ok(report.failures.some((msg) => /internal null/i.test(msg)))
+  assert.ok(report.failures.some((msg) => /internal null rate/i.test(msg)))
+  assert.ok(
+    report.failures.some((msg) =>
+      /Run "F03".*non-null legacyInternalLevels.*Ran Out of Cash/i.test(msg),
+    ),
+  )
   assert.ok(report.failures.some((msg) => /verified shutdown/i.test(msg)))
   assert.ok(report.failures.some((msg) => /judge alignment/i.test(msg)))
 })
