@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(telemetry): guard error/attr extraction and bound array scanning ([`052b61c`](https://github.com/0xEl1yahu/falsify-mcp/commit/052b61ce7442c9a1291acea33222e057e0fa4eb4))
 - feat(telemetry): add opt-in zero-dependency JSONL span emitter ([`51aa36f`](https://github.com/0xEl1yahu/falsify-mcp/commit/51aa36f2449cf921df9d4625a64002c4f78ae3c7))
 - Merge pull request #5 from 0xEl1yahu/feature/ai-design ([`4d83eba`](https://github.com/0xEl1yahu/falsify-mcp/commit/4d83ebaf236511a3a12ff8501fcd5bd52ba075c5), PR [#5](https://github.com/0xEl1yahu/falsify-mcp/pull/5))
 - docs: add approved eval v2 multi-PR execution plan ([`182290a`](https://github.com/0xEl1yahu/falsify-mcp/commit/182290aa25ce9bffb1f076197142aa2c70ec2c01))
