@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(loot-drop): guard caches against stale clears and tighten HTML/JSON parsing ([`d255d1f`](https://github.com/0xEl1yahu/falsify-mcp/commit/d255d1f322ef9d986651ac1aea333b715dae2a46))
 - fix(loot-drop): harden HTTP clients, caching, HTML/JSON parsing, and fallback isolation ([`c42f5cd`](https://github.com/0xEl1yahu/falsify-mcp/commit/c42f5cd2056a0d3ce5278eeb0445c782ac5e72a4))
 - Merge pull request #5 from 0xEl1yahu/feature/ai-design ([`4d83eba`](https://github.com/0xEl1yahu/falsify-mcp/commit/4d83ebaf236511a3a12ff8501fcd5bd52ba075c5), PR [#5](https://github.com/0xEl1yahu/falsify-mcp/pull/5))
 - docs: add approved eval v2 multi-PR execution plan ([`182290a`](https://github.com/0xEl1yahu/falsify-mcp/commit/182290aa25ce9bffb1f076197142aa2c70ec2c01))
