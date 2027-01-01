@@ -1,0 +1,3646 @@
+{
+  "dev": [
+    {
+      "caseId": "F01",
+      "legacyId": "F01",
+      "split": "dev",
+      "category": "Developer Tools",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "sms rcs api startups",
+            "twilio alternative 10dlc",
+            "developer messaging api",
+            "cpaas sms pricing"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Developer Tools  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 96.9,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "sms rcs api startups",
+            "twilio alternative 10dlc",
+            "developer messaging api",
+            "cpaas sms pricing"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 97,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F02",
+      "legacyId": "F02",
+      "split": "dev",
+      "category": "Developer Tools",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "llm fine tuning data curation",
+            "open source llm eval platform",
+            "no code fine tuning saas",
+            "small model distillation platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Developer Tools  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 96.9,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "llm fine tuning data curation",
+            "open source llm eval platform",
+            "no code fine tuning saas",
+            "small model distillation platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 97,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F04",
+      "legacyId": "F04",
+      "split": "dev",
+      "category": "SaaS (B2B)",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "sales intelligence data platform",
+            "web crawl b2b enrichment",
+            "cloud analytics cli saas",
+            "automated lead scoring platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  SaaS (B2B)  ",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.5,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "sales intelligence data platform",
+            "web crawl b2b enrichment",
+            "cloud analytics cli saas",
+            "automated lead scoring platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.41,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F06",
+      "legacyId": "F06",
+      "split": "dev",
+      "category": "SaaS (B2B)",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "crm contact cleaning api",
+            "crowdsourced b2b data enrichment",
+            "salesforce data hygiene tool",
+            "automated crm deduplication"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  SaaS (B2B)  ",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.5,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "crm contact cleaning api",
+            "crowdsourced b2b data enrichment",
+            "salesforce data hygiene tool",
+            "automated crm deduplication"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.41,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F08",
+      "legacyId": "F08",
+      "split": "dev",
+      "category": "Marketplace",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "b2b construction materials marketplace",
+            "contractor procurement platform brazil",
+            "building supply marketplace latam",
+            "construction logistics marketplace"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Marketplace  ",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "b2b construction materials marketplace",
+            "contractor procurement platform brazil",
+            "building supply marketplace latam",
+            "construction logistics marketplace"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F09",
+      "legacyId": "F09",
+      "split": "dev",
+      "category": "Marketplace",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "online garden plant marketplace",
+            "local nursery marketplace",
+            "live plant delivery economics",
+            "home gardening ecommerce"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Marketplace  ",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "online garden plant marketplace",
+            "local nursery marketplace",
+            "live plant delivery economics",
+            "home gardening ecommerce"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F10",
+      "legacyId": "F10",
+      "split": "dev",
+      "category": "AI",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "AI",
+          "queries": [
+            "drive thru voice analytics ai",
+            "restaurant order audio ai",
+            "qsr drive thru upsell software",
+            "offline retail conversation intelligence"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 34,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  AI  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.97,
+          "reportedExternalPercentTotal": 79.3,
+          "excludedInternalWeightPercent": 20.54,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "AI",
+          "coveragePercent": 92.69,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "AI",
+          "queries": [
+            "drive thru voice analytics ai",
+            "restaurant order audio ai",
+            "qsr drive thru upsell software",
+            "offline retail conversation intelligence"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 34,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "coveragePercent": 100,
+          "weightedScore": 88.97,
+          "reportedExternalPercentTotal": 79.46,
+          "excludedInternalWeightPercent": 20.54,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "coveragePercent": 92.69,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F12",
+      "legacyId": "F12",
+      "split": "dev",
+      "category": "AI",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "AI",
+          "queries": [
+            "ai personal shopper app",
+            "autonomous fashion shopping agent",
+            "personalized apparel buying app",
+            "ai stylist ecommerce economics"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 34,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  AI  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.97,
+          "reportedExternalPercentTotal": 79.3,
+          "excludedInternalWeightPercent": 20.54,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "AI",
+          "coveragePercent": 92.69,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "AI",
+          "queries": [
+            "ai personal shopper app",
+            "autonomous fashion shopping agent",
+            "personalized apparel buying app",
+            "ai stylist ecommerce economics"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 34,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "coveragePercent": 100,
+          "weightedScore": 88.97,
+          "reportedExternalPercentTotal": 79.46,
+          "excludedInternalWeightPercent": 20.54,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "coveragePercent": 92.69,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F13",
+      "legacyId": "F13",
+      "split": "dev",
+      "category": "Financial & Fintech",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "gen z financial advisor app",
+            "subscription money manager app",
+            "credit builder debit teen",
+            "consumer personal finance subscription"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Financial & Fintech  ",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "gen z financial advisor app",
+            "subscription money manager app",
+            "credit builder debit teen",
+            "consumer personal finance subscription"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F16",
+      "legacyId": "F16",
+      "split": "dev",
+      "category": "Hardware",
+      "identicalAcrossAllChecks": false,
+      "differences": ["bundle", "research", "assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Hardware",
+          "queries": [
+            "3d printing resin materials",
+            "functional photopolymer startup",
+            "sla resin market competition",
+            "additive manufacturing consumables"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 59,
+          "smallSampleWarning": false,
+          "freshnessGap": -1,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Hardware  ",
+          "coveragePercent": 100,
+          "weightedScore": 57.27,
+          "reportedExternalPercentTotal": 69.5,
+          "excludedInternalWeightPercent": 30.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Hardware",
+          "coveragePercent": 77.99,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Hardware",
+          "queries": [
+            "3d printing resin materials",
+            "functional photopolymer startup",
+            "sla resin market competition",
+            "additive manufacturing consumables"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 59,
+          "smallSampleWarning": false,
+          "freshnessGap": -1,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 2,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 2
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "coveragePercent": 100,
+          "weightedScore": 57.27,
+          "reportedExternalPercentTotal": 69.5,
+          "excludedInternalWeightPercent": 30.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "coveragePercent": 77.99,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F18",
+      "legacyId": "F18",
+      "split": "dev",
+      "category": "Hardware",
+      "identicalAcrossAllChecks": false,
+      "differences": ["bundle", "research", "assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Hardware",
+          "queries": [
+            "enterprise commercial drone platform",
+            "industrial drone hardware saas",
+            "commercial drone market dji",
+            "aerial analytics drone startup"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 59,
+          "smallSampleWarning": false,
+          "freshnessGap": -1,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Hardware  ",
+          "coveragePercent": 100,
+          "weightedScore": 57.27,
+          "reportedExternalPercentTotal": 69.5,
+          "excludedInternalWeightPercent": 30.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Hardware",
+          "coveragePercent": 77.99,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Hardware",
+          "queries": [
+            "enterprise commercial drone platform",
+            "industrial drone hardware saas",
+            "commercial drone market dji",
+            "aerial analytics drone startup"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 59,
+          "smallSampleWarning": false,
+          "freshnessGap": -1,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 2,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 2
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "coveragePercent": 100,
+          "weightedScore": 57.27,
+          "reportedExternalPercentTotal": 69.5,
+          "excludedInternalWeightPercent": 30.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "coveragePercent": 77.99,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F19",
+      "legacyId": "F19",
+      "split": "dev",
+      "category": "CleanTech",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "CleanTech",
+          "queries": [
+            "commercial real estate ev charging",
+            "ev charger incentive automation",
+            "cre fleet charging software",
+            "evse installation workflow saas"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 16,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  CleanTech  ",
+          "coveragePercent": 100,
+          "weightedScore": 59.07,
+          "reportedExternalPercentTotal": 68.9,
+          "excludedInternalWeightPercent": 31.24,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "CleanTech",
+          "coveragePercent": 90.86,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "CleanTech",
+          "queries": [
+            "commercial real estate ev charging",
+            "ev charger incentive automation",
+            "cre fleet charging software",
+            "evse installation workflow saas"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 16,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "coveragePercent": 100,
+          "weightedScore": 59.07,
+          "reportedExternalPercentTotal": 68.76,
+          "excludedInternalWeightPercent": 31.24,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "coveragePercent": 90.86,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F20",
+      "legacyId": "F20",
+      "split": "dev",
+      "category": "CleanTech",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "CleanTech",
+          "queries": [
+            "spain residential solar subscription",
+            "zero upfront solar europe",
+            "home electrification financing",
+            "european rooftop solar market"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 16,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  CleanTech  ",
+          "coveragePercent": 100,
+          "weightedScore": 59.07,
+          "reportedExternalPercentTotal": 68.9,
+          "excludedInternalWeightPercent": 31.24,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "CleanTech",
+          "coveragePercent": 90.86,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "CleanTech",
+          "queries": [
+            "spain residential solar subscription",
+            "zero upfront solar europe",
+            "home electrification financing",
+            "european rooftop solar market"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 16,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "coveragePercent": 100,
+          "weightedScore": 59.07,
+          "reportedExternalPercentTotal": 68.76,
+          "excludedInternalWeightPercent": 31.24,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "coveragePercent": 90.86,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F22",
+      "legacyId": "F22",
+      "split": "dev",
+      "category": "Medical",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Medical",
+          "queries": [
+            "chronic pelvic pain medical device",
+            "pelvic venous compression device",
+            "femtech medical device fda",
+            "non opioid pelvic pain hardware"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 31,
+          "smallSampleWarning": true,
+          "freshnessGap": 3,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Medical  ",
+          "coveragePercent": 100,
+          "weightedScore": 71.67,
+          "reportedExternalPercentTotal": 74.3,
+          "excludedInternalWeightPercent": 25.77,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Medical",
+          "coveragePercent": 78.2,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Medical",
+          "queries": [
+            "chronic pelvic pain medical device",
+            "pelvic venous compression device",
+            "femtech medical device fda",
+            "non opioid pelvic pain hardware"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 31,
+          "smallSampleWarning": true,
+          "freshnessGap": 3,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "coveragePercent": 100,
+          "weightedScore": 71.67,
+          "reportedExternalPercentTotal": 74.23,
+          "excludedInternalWeightPercent": 25.77,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "coveragePercent": 78.2,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "C01",
+      "legacyId": "C01",
+      "split": "dev",
+      "category": "Developer Tools",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "privacy friendly web analytics",
+            "google analytics alternative saas",
+            "cookie free analytics gdpr",
+            "open source website analytics"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Developer Tools  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 96.9,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "privacy friendly web analytics",
+            "google analytics alternative saas",
+            "cookie free analytics gdpr",
+            "open source website analytics"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 97,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "C03",
+      "legacyId": "C03",
+      "split": "dev",
+      "category": "Marketplace",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "preowned wedding dress marketplace",
+            "used bridal gown flat fee",
+            "wedding dress resale platform",
+            "bridal marketplace zero commission"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Marketplace  ",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "preowned wedding dress marketplace",
+            "used bridal gown flat fee",
+            "wedding dress resale platform",
+            "bridal marketplace zero commission"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "C04",
+      "legacyId": "C04",
+      "split": "dev",
+      "category": "Developer Tools",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "developer email newsletter saas",
+            "markdown newsletter api tool",
+            "substack alternative developers",
+            "newsletter platform cli sync"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Developer Tools  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 96.9,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "developer email newsletter saas",
+            "markdown newsletter api tool",
+            "substack alternative developers",
+            "newsletter platform cli sync"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 97,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    }
+  ],
+  "held_out": [
+    {
+      "caseId": "F03",
+      "legacyId": "F03",
+      "split": "held_out",
+      "category": "Developer Tools",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "api usage based billing",
+            "metered billing developer tool",
+            "usage metering saas",
+            "api monetization platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Developer Tools  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 96.9,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Developer Tools",
+          "queries": [
+            "api usage based billing",
+            "metered billing developer tool",
+            "usage metering saas",
+            "api monetization platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 65,
+          "smallSampleWarning": false,
+          "freshnessGap": 6,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 100,
+          "weightedScore": 88.08,
+          "reportedExternalPercentTotal": 97,
+          "excludedInternalWeightPercent": 3,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Developer Tools",
+          "coveragePercent": 96.8,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F05",
+      "legacyId": "F05",
+      "split": "held_out",
+      "category": "SaaS (B2B)",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "winery pos inventory saas",
+            "small winery software",
+            "dtc wine club pos",
+            "vineyard inventory management"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  SaaS (B2B)  ",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.5,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "winery pos inventory saas",
+            "small winery software",
+            "dtc wine club pos",
+            "vineyard inventory management"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.41,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F07",
+      "legacyId": "F07",
+      "split": "held_out",
+      "category": "Marketplace",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "brazil b2b wholesale marketplace",
+            "independent retail sourcing platform",
+            "smb inventory trade credit latam",
+            "wholesale procurement marketplace"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Marketplace  ",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Marketplace",
+          "queries": [
+            "brazil b2b wholesale marketplace",
+            "independent retail sourcing platform",
+            "smb inventory trade credit latam",
+            "wholesale procurement marketplace"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 335,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 100,
+          "weightedScore": 78.94,
+          "reportedExternalPercentTotal": 88.1,
+          "excludedInternalWeightPercent": 11.9,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Marketplace",
+          "coveragePercent": 96.25,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F11",
+      "legacyId": "F11",
+      "split": "held_out",
+      "category": "AI",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "AI",
+          "queries": [
+            "voice ai patient collections",
+            "healthcare billing ai agent",
+            "automated medical debt collection",
+            "revenue cycle voice ai"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 34,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  AI  ",
+          "coveragePercent": 100,
+          "weightedScore": 88.97,
+          "reportedExternalPercentTotal": 79.3,
+          "excludedInternalWeightPercent": 20.54,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "AI",
+          "coveragePercent": 92.69,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "AI",
+          "queries": [
+            "voice ai patient collections",
+            "healthcare billing ai agent",
+            "automated medical debt collection",
+            "revenue cycle voice ai"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 34,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "coveragePercent": 100,
+          "weightedScore": 88.97,
+          "reportedExternalPercentTotal": 79.46,
+          "excludedInternalWeightPercent": 20.54,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "AI",
+          "coveragePercent": 92.69,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F14",
+      "legacyId": "F14",
+      "split": "held_out",
+      "category": "Financial & Fintech",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "gamified savings app india",
+            "prize linked savings fintech",
+            "gaming investing app gen z",
+            "india consumer savings regulation"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Financial & Fintech  ",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "gamified savings app india",
+            "prize linked savings fintech",
+            "gaming investing app gen z",
+            "india consumer savings regulation"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F15",
+      "legacyId": "F15",
+      "split": "held_out",
+      "category": "Financial & Fintech",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "marketplace payments api",
+            "split payout escrow api",
+            "stripe connect alternative",
+            "multi party payments processor"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Financial & Fintech  ",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "marketplace payments api",
+            "split payout escrow api",
+            "stripe connect alternative",
+            "multi party payments processor"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F17",
+      "legacyId": "F17",
+      "split": "held_out",
+      "category": "Hardware",
+      "identicalAcrossAllChecks": false,
+      "differences": ["bundle", "research", "assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Hardware",
+          "queries": [
+            "sidewalk delivery robot startup",
+            "autonomous last mile robot",
+            "food delivery robotics economics",
+            "urban sidewalk robot regulation"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 59,
+          "smallSampleWarning": false,
+          "freshnessGap": -1,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Hardware  ",
+          "coveragePercent": 100,
+          "weightedScore": 57.27,
+          "reportedExternalPercentTotal": 69.5,
+          "excludedInternalWeightPercent": 30.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Hardware",
+          "coveragePercent": 77.99,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Hardware",
+          "queries": [
+            "sidewalk delivery robot startup",
+            "autonomous last mile robot",
+            "food delivery robotics economics",
+            "urban sidewalk robot regulation"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 59,
+          "smallSampleWarning": false,
+          "freshnessGap": -1,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 2,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 2
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "coveragePercent": 100,
+          "weightedScore": 57.27,
+          "reportedExternalPercentTotal": 69.5,
+          "excludedInternalWeightPercent": 30.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Hardware",
+          "coveragePercent": 77.99,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F21",
+      "legacyId": "F21",
+      "split": "held_out",
+      "category": "CleanTech",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "CleanTech",
+          "queries": [
+            "direct air capture limestone",
+            "dac carbon removal cost ton",
+            "45q tax credit carbon capture",
+            "industrial co2 capture startup"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 16,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  CleanTech  ",
+          "coveragePercent": 100,
+          "weightedScore": 59.07,
+          "reportedExternalPercentTotal": 68.9,
+          "excludedInternalWeightPercent": 31.24,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "CleanTech",
+          "coveragePercent": 90.86,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "CleanTech",
+          "queries": [
+            "direct air capture limestone",
+            "dac carbon removal cost ton",
+            "45q tax credit carbon capture",
+            "industrial co2 capture startup"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 16,
+          "smallSampleWarning": true,
+          "freshnessGap": 0,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "topPriorityDimension": "Structural Unit Economics",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "coveragePercent": 100,
+          "weightedScore": 59.07,
+          "reportedExternalPercentTotal": 68.76,
+          "excludedInternalWeightPercent": 31.24,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "CleanTech",
+          "coveragePercent": 90.86,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F23",
+      "legacyId": "F23",
+      "split": "held_out",
+      "category": "Medical",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Medical",
+          "queries": [
+            "glowing plant synthetic biology",
+            "consumer gmo plant startup",
+            "usda engineered plant regulation",
+            "plant bioengineering platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 31,
+          "smallSampleWarning": true,
+          "freshnessGap": 3,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Medical  ",
+          "coveragePercent": 100,
+          "weightedScore": 71.67,
+          "reportedExternalPercentTotal": 74.3,
+          "excludedInternalWeightPercent": 25.77,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Medical",
+          "coveragePercent": 78.2,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Medical",
+          "queries": [
+            "glowing plant synthetic biology",
+            "consumer gmo plant startup",
+            "usda engineered plant regulation",
+            "plant bioengineering platform"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 31,
+          "smallSampleWarning": true,
+          "freshnessGap": 3,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "coveragePercent": 100,
+          "weightedScore": 71.67,
+          "reportedExternalPercentTotal": 74.23,
+          "excludedInternalWeightPercent": 25.77,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "coveragePercent": 78.2,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "F24",
+      "legacyId": "F24",
+      "split": "held_out",
+      "category": "Medical",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Medical",
+          "queries": [
+            "crowdsourced medical diagnosis",
+            "rare disease second opinion platform",
+            "online diagnostic crowdsourcing",
+            "patient diagnosis marketplace"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 31,
+          "smallSampleWarning": true,
+          "freshnessGap": 3,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Medical  ",
+          "coveragePercent": 100,
+          "weightedScore": 71.67,
+          "reportedExternalPercentTotal": 74.3,
+          "excludedInternalWeightPercent": 25.77,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Medical",
+          "coveragePercent": 78.2,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Medical",
+          "queries": [
+            "crowdsourced medical diagnosis",
+            "rare disease second opinion platform",
+            "online diagnostic crowdsourcing",
+            "patient diagnosis marketplace"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 31,
+          "smallSampleWarning": true,
+          "freshnessGap": 3,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "coveragePercent": 100,
+          "weightedScore": 71.67,
+          "reportedExternalPercentTotal": 74.23,
+          "excludedInternalWeightPercent": 25.77,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Medical",
+          "coveragePercent": 78.2,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "C02",
+      "legacyId": "C02",
+      "split": "held_out",
+      "category": "SaaS (B2B)",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "notion style form builder",
+            "free unlimited online form saas",
+            "typeform alternative pricing",
+            "no code form builder plg"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  SaaS (B2B)  ",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.5,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "SaaS (B2B)",
+          "queries": [
+            "notion style form builder",
+            "free unlimited online form saas",
+            "typeform alternative pricing",
+            "no code form builder plg"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 313,
+          "smallSampleWarning": false,
+          "freshnessGap": 12,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 100,
+          "weightedScore": 86.83,
+          "reportedExternalPercentTotal": 91.41,
+          "excludedInternalWeightPercent": 8.59,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "SaaS (B2B)",
+          "coveragePercent": 95.41,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    },
+    {
+      "caseId": "C05",
+      "legacyId": "C05",
+      "split": "held_out",
+      "category": "Financial & Fintech",
+      "identicalAcrossAllChecks": false,
+      "differences": ["assess_full", "assess_partial"],
+      "baseline": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "open source merchant of record",
+            "developer mor billing platform",
+            "global vat saas billing",
+            "usage based ai agent billing"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "  Financial & Fintech  ",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": true
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": null,
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      },
+      "hardened": {
+        "plan": {
+          "ok": true,
+          "error": null,
+          "name": "",
+          "category": "Financial & Fintech",
+          "queries": [
+            "open source merchant of record",
+            "developer mor billing platform",
+            "global vat saas billing",
+            "usage based ai agent billing"
+          ]
+        },
+        "bundle": {
+          "ok": true,
+          "error": null,
+          "statsSource": "json",
+          "failures": 96,
+          "smallSampleWarning": false,
+          "freshnessGap": 13,
+          "globalCanonicalTotal": 1747,
+          "enrichmentWarningCount": 1,
+          "hasPlaybook": true,
+          "relatedTypeCount": 3
+        },
+        "research": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "topPriorityDimension": "Market Crowding & Differentiation",
+          "warningCount": 0,
+          "enrichmentWarningCount": 1
+        },
+        "assessFull": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 100,
+          "weightedScore": 75.9,
+          "reportedExternalPercentTotal": 86.5,
+          "excludedInternalWeightPercent": 13.5,
+          "internalReadinessCompliant": true,
+          "requiredPriceIsNegZero": false
+        },
+        "assessPartial": {
+          "ok": true,
+          "error": null,
+          "status": "ok",
+          "category": "Financial & Fintech",
+          "coveragePercent": 79.54,
+          "weightedScore": null,
+          "unweightedScore": 50,
+          "internalReadinessCompliant": true
+        }
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "P01_plan_common_opener",
+      "area": "plan",
+      "description": "plan({ idea: 'It is a productivity app', category: 'Productivity' }) does not capture 'It' as proposalName",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "threw: Supply a generic Loot Drop product category.",
+      "hardenedDetail": "name='', category='Productivity'",
+      "status": "improved"
+    },
+    {
+      "id": "P02_plan_punctuation_proposal_name",
+      "area": "plan",
+      "description": "plan({ idea: 'Track metrics', proposalName: '---', category: 'SaaS (B2B)' }) ignores empty normalized name",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "threw: Supply a generic Loot Drop product category.",
+      "hardenedDetail": "queries=[\"track\",\"metrics\"], category='SaaS (B2B)'",
+      "status": "improved"
+    },
+    {
+      "id": "P03_plan_short_name_word_boundary",
+      "area": "plan",
+      "description": "plan({ idea: 'Go helps teams search google', category: 'Developer Tools' }) keeps 'google' intact",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "name='Go', queries=[\"teams\",\"search\",\"ogle\"]",
+      "hardenedDetail": "name='Go', queries=[\"teams\",\"search\",\"google\"]",
+      "status": "improved"
+    },
+    {
+      "id": "P04_plan_punctuation_only_idea",
+      "area": "plan",
+      "description": "plan({ idea: '   ---   ' }) rejects empty normalized idea instead of returning queries: []",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "did not throw; queries=[]",
+      "hardenedDetail": "threw: Describe the proposal or supply functional terms.",
+      "status": "improved"
+    },
+    {
+      "id": "P05_bundle_html_fallback_isolation",
+      "area": "site-json",
+      "description": "readCategoryBundle() HTML fallback uses injected deps.fetcher instead of global fetch when useCache: false",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "globalCalls=1, injectedHtmlCalls=0, statsSource=html",
+      "hardenedDetail": "globalCalls=0, injectedHtmlCalls=1, statsSource=html",
+      "status": "improved"
+    },
+    {
+      "id": "P06_bundle_dirty_fields_and_slug_dedup",
+      "area": "site-json",
+      "description": "readCategoryBundle() rejects avgLifespan:{}, warns on empty topCauses & negative freshnessGap, and avoids duplicate explore call on slug input",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "avgLifespan=\"[object Object]\", emptyTopCausesWarn=false, negGapWarn=false, exploreCalls=2",
+      "hardenedDetail": "avgLifespan=null, emptyTopCausesWarn=true, negGapWarn=true, exploreCalls=1",
+      "status": "improved"
+    },
+    {
+      "id": "P07_parse_stats_boundaries",
+      "area": "site",
+      "description": "parseStats() rejects '10.5 failures' & '-10 failures', captures '-5%' so distributionError catches it, and rejects '$.' / '.'",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "decimalRejected=false, negFailRejected=false, negPctCaptured=false, badCapYearsNull=false",
+      "hardenedDetail": "decimalRejected=true, negFailRejected=true, negPctCaptured=true, badCapYearsNull=true",
+      "status": "improved"
+    },
+    {
+      "id": "P08_prebuild_coverage_vs_score_invariant",
+      "area": "prebuild-scoring",
+      "description": "prebuildRiskIndex() caps coveragePercent below 100 when score is null (tiny unanswered weight 0.001)",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "coveragePercent=100, score=null",
+      "hardenedDetail": "coveragePercent=99.99, score=null",
+      "status": "improved"
+    },
+    {
+      "id": "P09_assess_negzero_trim_status",
+      "area": "research",
+      "description": "assess() normalizes unitCost -0 -> +0, trims category, and includes status: 'ok'",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "isPosZero=false, category=\"  Developer Tools  \", status=undefined",
+      "hardenedDetail": "isPosZero=true, category=\"Developer Tools\", status=\"ok\"",
+      "status": "improved"
+    },
+    {
+      "id": "P10_sanitize_warnings_accuracy",
+      "area": "rest-contract",
+      "description": "sanitizeWarnings() classifies '%' distribution errors and 'exceeded size limit' accurately",
+      "baselinePassed": false,
+      "hardenedPassed": true,
+      "baselineDetail": "dist='Category data unavailable; continuing with partial guidance.' | size='Category failure distribution could not be used.'",
+      "hardenedDetail": "dist='Category failure distribution could not be used.' | size='Category response exceeded size limit; continuing with partial guidance.'",
+      "status": "improved"
+    }
+  ]
+}

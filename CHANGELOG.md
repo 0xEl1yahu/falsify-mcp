@@ -5,6 +5,9 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(eval): guard writeRunDir symlinks, filter search URLs/dates, tighten alias split ([`fe54020`](https://github.com/0xEl1yahu/falsify-mcp/commit/fe540201bce41a233ba37ffc5586859dda06feb2))
+- fix(eval): harden model pinning, backtest isolation, run_id safety, and E4 weights ([`9bae800`](https://github.com/0xEl1yahu/falsify-mcp/commit/9bae8007bc2021d1baca69072fc17037bf804bf1))
+- feat(eval): add v2 runners, provenance, and baseline-v0.8 comparison ([`8331897`](https://github.com/0xEl1yahu/falsify-mcp/commit/8331897079eeb02549a83ec761ce567c1a2e86a8))
 - Merge pull request #14 from 0xEl1yahu/feat/telemetry-wiring ([`46cabb1`](https://github.com/0xEl1yahu/falsify-mcp/commit/46cabb13c78352fa75826782477a7ae4ac9d8d39), PR [#14](https://github.com/0xEl1yahu/falsify-mcp/pull/14))
 - fix(telemetry): classify aborted signal before error message matching in site-json ([`3128e86`](https://github.com/0xEl1yahu/falsify-mcp/commit/3128e8693efbf99c0c4af11ec0f25865e9363af2))
 - fix(telemetry): strip raw error.detail, track /mcp mid-body abort, reset fallback truncation count ([`6240a43`](https://github.com/0xEl1yahu/falsify-mcp/commit/6240a43e782f1a49ce8eac9c4cee07786b6f2070))
