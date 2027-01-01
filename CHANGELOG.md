@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- feat(eval): add v2 rubrics, JSON schemas, and Zod validator ([`c393fbd`](https://github.com/0xEl1yahu/falsify-mcp/commit/c393fbd944f7231f80a9bf9a6df06e1aca29afab))
 - Merge pull request #5 from 0xEl1yahu/feature/ai-design ([`4d83eba`](https://github.com/0xEl1yahu/falsify-mcp/commit/4d83ebaf236511a3a12ff8501fcd5bd52ba075c5), PR [#5](https://github.com/0xEl1yahu/falsify-mcp/pull/5))
 - docs: add approved eval v2 multi-PR execution plan ([`182290a`](https://github.com/0xEl1yahu/falsify-mcp/commit/182290aa25ce9bffb1f076197142aa2c70ec2c01))
 - docs: add telemetry format, DeepEval deferral, and codebase gap audit ([`7486c97`](https://github.com/0xEl1yahu/falsify-mcp/commit/7486c9713e6af3d1371b4787eb8e9bbb0ee3d194))
