@@ -1,8 +1,18 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { readFileSync } from 'node:fs'
+import { performance } from 'node:perf_hooks'
 import type { CategoryBundleReader, CategoryReader } from '../domain/types.ts'
 import { research, assess } from '../domain/research.ts'
 import { assessmentSchema, ideaText, researchSchema } from '../domain/schemas.ts'
+import {
+  createSpanId,
+  createTraceId,
+  emitSpan,
+  getTraceContext,
+  isTelemetryEnabled,
+  runWithTraceContext,
+} from '../domain/telemetry.ts'
+import type { TelemetryStatus } from '../domain/telemetry.ts'
 
 const method = readFileSync(new URL('../../prompt.md', import.meta.url), 'utf8')
 
@@ -41,6 +51,53 @@ const annotations = {
   openWorldHint: true,
 }
 
+interface ToolResponse {
+  content: { type: 'text'; text: string }[]
+  isError?: boolean
+}
+
+async function withToolSpan<T extends ToolResponse>(
+  tool: 'research_idea' | 'score_assessment',
+  fn: () => Promise<T>,
+): Promise<T> {
+  if (!isTelemetryEnabled()) return fn()
+  const existing = getTraceContext()
+  const traceId = existing?.traceId ?? createTraceId()
+  const parentSpanId = existing?.parentSpanId ?? null
+  const iface = existing?.interface ?? 'mcp-stdio'
+  const spanId = createSpanId()
+  const start = performance.now()
+  let status: TelemetryStatus = 'ok'
+  let spanError: { name: string; code: 'invalid_input' | 'internal_error' } | undefined
+
+  try {
+    const response = await runWithTraceContext(
+      { traceId, parentSpanId: spanId, interface: iface },
+      fn,
+    )
+    if (response.isError) {
+      status = 'error'
+    }
+    return response
+  } catch (err) {
+    status = 'error'
+    spanError = { name: 'Error', code: 'internal_error' }
+    throw err
+  } finally {
+    emitSpan({
+      traceId,
+      spanId,
+      parentSpanId,
+      durationMs: performance.now() - start,
+      interface: iface,
+      op: 'transport.request',
+      status,
+      attrs: { tool, method: 'tools/call' },
+      error: spanError,
+    })
+  }
+}
+
 export function createFalsifyServer(
   deps: { category?: CategoryBundleReader | CategoryReader } = {},
 ) {
@@ -66,14 +123,15 @@ export function createFalsifyServer(
       annotations,
       inputSchema: researchSchema,
     },
-    async (input) => {
-      try {
-        const output = await research(input, deps.category)
-        return result({ method, ...output })
-      } catch (err) {
-        return handleToolError(err)
-      }
-    },
+    async (input) =>
+      withToolSpan('research_idea', async () => {
+        try {
+          const output = await research(input, deps.category)
+          return result({ method, ...output })
+        } catch (err) {
+          return handleToolError(err)
+        }
+      }),
   )
   server.registerTool(
     'score_assessment',
@@ -83,13 +141,14 @@ export function createFalsifyServer(
       annotations,
       inputSchema: assessmentSchema,
     },
-    async (input) => {
-      try {
-        return result(await assess(input, deps.category))
-      } catch (err) {
-        return handleToolError(err)
-      }
-    },
+    async (input) =>
+      withToolSpan('score_assessment', async () => {
+        try {
+          return result(await assess(input, deps.category))
+        } catch (err) {
+          return handleToolError(err)
+        }
+      }),
   )
   return server
 }

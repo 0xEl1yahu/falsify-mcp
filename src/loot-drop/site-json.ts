@@ -1,11 +1,20 @@
 import { distributionError } from '../domain/scoring.ts'
 import {
+  createSpanId,
+  createTraceId,
+  emitSpan,
+  getTraceContext,
+  isTelemetryEnabled,
+  runWithTraceContext,
+} from '../domain/telemetry.ts'
+import type { SpanAttrs, TelemetryStatus } from '../domain/telemetry.ts'
+import {
   SMALL_SAMPLE_THRESHOLD,
   categoryUrl,
   errorMessage,
   httpReader,
   origin,
-  readCategory,
+  readCategoryWithMeta,
 } from './site.ts'
 import { CAUSES } from '../domain/types.ts'
 import type {
@@ -215,21 +224,81 @@ function raceWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T
   })
 }
 
+interface ArticlesFetchResult {
+  payload: ArticlesPayload
+  cacheHit: boolean
+  deduped: boolean
+}
+
+type FallbackReasonCode =
+  | 'missing_slug'
+  | 'invalid_article'
+  | 'invalid_stats'
+  | 'http_error'
+  | 'timeout'
+  | 'aborted'
+  | 'json_error'
+
+type BundleErrorCode = 'http_error' | 'timeout' | 'aborted' | 'html_fallback_error'
+
+function classifyFallbackReason(err: unknown): FallbackReasonCode {
+  if (err && typeof err === 'object') {
+    const name = 'name' in err ? String((err as { name?: unknown }).name) : ''
+    if (name === 'TimeoutError') return 'timeout'
+    if (name === 'AbortError') return 'aborted'
+    if ('cause' in err && err.cause && typeof err.cause === 'object') {
+      const causeName = 'name' in err.cause ? String((err.cause as { name?: unknown }).name) : ''
+      if (causeName === 'TimeoutError') return 'timeout'
+      if (causeName === 'AbortError') return 'aborted'
+    }
+  }
+  const msg = errorMessage(err).toLowerCase()
+  if (msg.includes('timeout') || msg.includes('timed out')) return 'timeout'
+  if (msg.includes('aborted') || msg.includes('cancel')) return 'aborted'
+  if (msg.includes('invalid json') || msg.includes('invalid product-type-articles payload')) {
+    return 'json_error'
+  }
+  if (
+    msg.includes('loot drop http') ||
+    msg.includes('redirect rejected') ||
+    msg.includes('empty http response') ||
+    msg.includes('exceeded size limit') ||
+    msg.includes('json request failed')
+  ) {
+    return 'http_error'
+  }
+  return 'json_error'
+}
+
+function classifyBundleErrorCode(err: unknown, signal?: AbortSignal): BundleErrorCode {
+  if (signal?.aborted) return 'aborted'
+  const reason = classifyFallbackReason(err)
+  if (reason === 'timeout' || reason === 'aborted' || reason === 'http_error') return reason
+  return 'html_fallback_error'
+}
+
 async function getArticles(
   fetcher: typeof fetch,
   timeoutMs: number,
   useCache: boolean,
   signal?: AbortSignal,
-): Promise<ArticlesPayload> {
+  onJoinInFlight?: () => void,
+): Promise<ArticlesFetchResult> {
   if (useCache) {
     if (signal?.aborted) {
       return Promise.reject(signal.reason ?? Error('Request aborted'))
     }
     if (articlesCache) {
-      if (articlesCache.expiresAt > performance.now()) return articlesCache.value
+      if (articlesCache.expiresAt > performance.now()) {
+        return { payload: articlesCache.value, cacheHit: true, deduped: false }
+      }
       articlesCache = null
     }
-    if (inFlightArticles) return raceWithSignal(inFlightArticles, signal)
+    if (inFlightArticles) {
+      onJoinInFlight?.()
+      const payload = await raceWithSignal(inFlightArticles, signal)
+      return { payload, cacheHit: false, deduped: true }
+    }
   }
   const generation = cacheGeneration
   const load = (async () => {
@@ -249,9 +318,10 @@ async function getArticles(
       if (inFlightArticles === load) inFlightArticles = null
     }
     load.then(cleanup, cleanup)
-    return raceWithSignal(load, signal)
+    const payload = await raceWithSignal(load, signal)
+    return { payload, cacheHit: false, deduped: false }
   }
-  return load
+  return { payload: await load, cacheHit: false, deduped: false }
 }
 
 async function getDatabaseStats(
@@ -346,47 +416,81 @@ async function getExploreCount(
   return load
 }
 
-function cleanStringList(value: unknown, limit: number, maxLen = MAX_ITEM_LENGTH): string[] {
+function cleanStringList(
+  value: unknown,
+  limit: number,
+  maxLen = MAX_ITEM_LENGTH,
+  onTruncate?: () => void,
+): string[] {
   if (!Array.isArray(value)) return []
-  return value
-    .filter((item): item is string => typeof item === 'string')
-    .map((item) => item.trim().slice(0, maxLen))
-    .filter(Boolean)
-    .slice(0, limit)
+  const nonEmpty: string[] = []
+  let itemTruncated = false
+  for (const item of value) {
+    if (typeof item !== 'string') continue
+    const trimmed = item.trim()
+    if (!trimmed) continue
+    if (nonEmpty.length >= limit) {
+      onTruncate?.()
+      if (itemTruncated) onTruncate?.()
+      return nonEmpty
+    }
+    if (trimmed.length > maxLen) itemTruncated = true
+    nonEmpty.push(trimmed.slice(0, maxLen))
+  }
+  if (itemTruncated) onTruncate?.()
+  return nonEmpty
 }
 
-function parsePlaybook(raw: unknown): Playbook | null {
+function parsePlaybook(raw: unknown, onTruncate?: () => void): Playbook | null {
   if (!isRecord(raw)) return null
-  const redFlags = cleanStringList(raw.redFlags, 4)
-  const metricsToWatch = cleanStringList(raw.metricsToWatch, 4)
-  const keyTakeaways = cleanStringList(raw.keyTakeaways, 3)
+  const redFlags = cleanStringList(raw.redFlags, 4, MAX_ITEM_LENGTH, onTruncate)
+  const metricsToWatch = cleanStringList(raw.metricsToWatch, 4, MAX_ITEM_LENGTH, onTruncate)
+  const keyTakeaways = cleanStringList(raw.keyTakeaways, 3, MAX_ITEM_LENGTH, onTruncate)
   if (!redFlags.length && !metricsToWatch.length && !keyTakeaways.length) return null
   return { redFlags, metricsToWatch, keyTakeaways }
 }
 
-function parseRelatedTypes(raw: unknown): RelatedType[] {
+function parseRelatedTypes(raw: unknown, onTruncate?: () => void): RelatedType[] {
   if (!Array.isArray(raw)) return []
   const items: RelatedType[] = []
+  let listTruncated = false
+  let slugTruncated = false
+  let reasonTruncated = false
   for (const entry of raw) {
     if (!isRecord(entry) || typeof entry.slug !== 'string' || typeof entry.reason !== 'string') {
       continue
     }
-    const slug = entry.slug.trim().slice(0, MAX_SLUG_LENGTH)
-    const reason = entry.reason.trim().slice(0, MAX_REASON_LENGTH)
-    if (!slug || !reason) continue
-    items.push({ slug, reason })
-    if (items.length >= 3) break
+    const rawSlug = entry.slug.trim()
+    const rawReason = entry.reason.trim()
+    if (!rawSlug || !rawReason) continue
+    if (items.length >= 3) {
+      listTruncated = true
+      break
+    }
+    if (rawSlug.length > MAX_SLUG_LENGTH) slugTruncated = true
+    if (rawReason.length > MAX_REASON_LENGTH) reasonTruncated = true
+    items.push({
+      slug: rawSlug.slice(0, MAX_SLUG_LENGTH),
+      reason: rawReason.slice(0, MAX_REASON_LENGTH),
+    })
   }
+  if (listTruncated) onTruncate?.()
+  if (slugTruncated) onTruncate?.()
+  if (reasonTruncated) onTruncate?.()
   return items
 }
 
-function parseAvgLifespan(value: unknown): string | null {
+function parseAvgLifespan(value: unknown, onTruncate?: () => void): string | null {
   if (typeof value === 'number') {
     return Number.isFinite(value) && value >= 0 ? String(value) : null
   }
   if (typeof value !== 'string') return null
   const trimmed = value.trim()
-  if (!trimmed || trimmed.length > MAX_AVG_LIFESPAN_LENGTH) return null
+  if (!trimmed) return null
+  if (trimmed.length > MAX_AVG_LIFESPAN_LENGTH) {
+    onTruncate?.()
+    return null
+  }
   if (trimmed.startsWith('-')) return null
   if (/^[+-]?(?:nan|infinity)$/i.test(trimmed)) return null
   if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
@@ -396,7 +500,11 @@ function parseAvgLifespan(value: unknown): string | null {
   return trimmed
 }
 
-function parseArticleStats(article: Record<string, unknown>, url: string): CategoryStats {
+function parseArticleStats(
+  article: Record<string, unknown>,
+  url: string,
+  onTruncate?: () => void,
+): CategoryStats {
   const meta = article.meta
   if (!isRecord(meta)) throw Error('Missing article meta')
   if (typeof meta.count !== 'number' || !Number.isSafeInteger(meta.count) || meta.count <= 0) {
@@ -421,20 +529,82 @@ function parseArticleStats(article: Record<string, unknown>, url: string): Categ
     typeof meta.totalBurnedFormatted === 'string' && meta.totalBurnedFormatted.trim()
       ? meta.totalBurnedFormatted.trim()
       : null
-  const averageYears = parseAvgLifespan(meta.avgLifespan)
+  const averageYears = parseAvgLifespan(meta.avgLifespan, onTruncate)
   const stats: CategoryStats = { url, failures: meta.count, sharesPercent, capital, averageYears }
   const issue = distributionError(stats)
   if (issue) throw Error(issue)
   return stats
 }
 
-export async function readCategoryBundle(
+interface BundleSpanReporter {
+  setAttrs(attrs: SpanAttrs): void
+  setStatus(status: TelemetryStatus): void
+}
+
+async function runFallbackWithSpan(
   category: string,
-  deps: SiteJsonDeps = {},
+  deps: SiteJsonDeps,
+  fetcher: typeof fetch,
+  useCache: boolean,
+  reasonCode: FallbackReasonCode,
+  emitTelemetry: boolean,
+): Promise<{ stats: CategoryStats; cacheHit: boolean; deduped: boolean }> {
+  const execute = async () =>
+    deps.htmlReader
+      ? { stats: await deps.htmlReader(category), cacheHit: false, deduped: false }
+      : await readCategoryWithMeta(
+          category,
+          deps.fetcher ? httpReader(fetcher, useCache ? undefined : deps.signal) : undefined,
+          useCache,
+          deps.signal,
+        )
+
+  if (!emitTelemetry) return execute()
+
+  const parentCtx = getTraceContext()
+  const traceId = parentCtx?.traceId ?? createTraceId()
+  const parentSpanId = parentCtx?.parentSpanId ?? null
+  const iface = parentCtx?.interface ?? 'rest'
+  const spanId = createSpanId()
+  const start = performance.now()
+  const attrs: SpanAttrs = { reasonCode }
+  let status: TelemetryStatus = 'ok'
+  let spanError: { name: string; code: string } | undefined
+
+  try {
+    const readMeta = await runWithTraceContext(
+      { traceId, parentSpanId: spanId, interface: iface },
+      execute,
+    )
+    attrs.cacheHit = readMeta.cacheHit
+    attrs.deduped = readMeta.deduped
+    return readMeta
+  } catch (err) {
+    status = 'error'
+    spanError = { name: 'Error', code: classifyBundleErrorCode(err, deps.signal) }
+    throw err
+  } finally {
+    emitSpan({
+      traceId,
+      spanId,
+      parentSpanId,
+      durationMs: performance.now() - start,
+      interface: iface,
+      op: 'lootdrop.html_fallback',
+      status,
+      attrs,
+      error: spanError,
+    })
+  }
+}
+
+async function readCategoryBundleImpl(
+  category: string,
+  url: string,
+  slug: string,
+  deps: SiteJsonDeps,
+  span?: BundleSpanReporter,
 ): Promise<CategoryBundle> {
-  deps.signal?.throwIfAborted()
-  const url = categoryUrl(category)
-  const slug = url.slice((origin + '/deep-dive/').length)
   const fetcher = deps.fetcher ?? fetch
   const useCache = deps.useCache ?? !deps.fetcher
   const primaryTimeoutMs = deps.primaryTimeoutMs ?? DEFAULT_PRIMARY_TIMEOUT_MS
@@ -442,8 +612,26 @@ export async function readCategoryBundle(
   const initialExploreName = category.trim()
   const deferExplore = initialExploreName.toLowerCase() === slug
   const bundleGeneration = cacheGeneration
+  let cacheHit = false
+  let deduped = false
+  let truncatedFieldCount = 0
+  const onTruncate = span
+    ? () => {
+        truncatedFieldCount += 1
+      }
+    : undefined
 
-  const articlesPromise = getArticles(fetcher, primaryTimeoutMs, useCache, deps.signal)
+  const articlesPromise = getArticles(
+    fetcher,
+    primaryTimeoutMs,
+    useCache,
+    deps.signal,
+    span
+      ? () => {
+          deduped = true
+        }
+      : undefined,
+  )
   const dbStatsPromise = getDatabaseStats(fetcher, softTimeoutMs, useCache, deps.signal)
   dbStatsPromise.catch(() => {})
   const explorePromise = deferExplore
@@ -454,18 +642,22 @@ export async function readCategoryBundle(
   const [articlesResult] = await Promise.allSettled([articlesPromise])
   deps.signal?.throwIfAborted()
 
-  const fallback = async (reason: string): Promise<CategoryBundle> => {
+  const fallback = async (
+    reason: string,
+    reasonCode: FallbackReasonCode,
+  ): Promise<CategoryBundle> => {
     deps.signal?.throwIfAborted()
-    const stats = deps.htmlReader
-      ? await deps.htmlReader(category)
-      : await readCategory(
-          category,
-          deps.fetcher ? httpReader(fetcher, useCache ? undefined : deps.signal) : undefined,
-          useCache,
-          deps.signal,
-        )
+    const { stats } = await runFallbackWithSpan(
+      category,
+      deps,
+      fetcher,
+      useCache,
+      reasonCode,
+      Boolean(span),
+    )
     deps.signal?.throwIfAborted()
-    return {
+    truncatedFieldCount = 0
+    const bundle: CategoryBundle = {
       stats,
       statsSource: 'html',
       staticSnapshotDate: null,
@@ -478,26 +670,45 @@ export async function readCategoryBundle(
       relatedTypes: [],
       enrichmentWarnings: ['JSON primary fetch failed; fell back to HTML: ' + reason],
     }
+    span?.setStatus('partial')
+    span?.setAttrs({
+      slug,
+      statsSource: 'html',
+      cacheHit,
+      deduped,
+      droppedDirtyRows: 0,
+      freshnessGap: null,
+      smallSampleWarning: bundle.smallSampleWarning,
+      softFailureCount: 1,
+      truncatedFieldCount: 0,
+    })
+    return bundle
   }
 
   if (articlesResult.status === 'rejected') {
-    return fallback(errorMessage(articlesResult.reason))
+    span?.setAttrs({ cacheHit, deduped })
+    return fallback(
+      errorMessage(articlesResult.reason),
+      classifyFallbackReason(articlesResult.reason),
+    )
   }
 
-  const payload = articlesResult.value
+  cacheHit = articlesResult.value.cacheHit
+  deduped = articlesResult.value.deduped
+  const payload = articlesResult.value.payload
   if (!Object.hasOwn(payload.articles, slug)) {
-    return fallback('Missing article for slug: ' + slug)
+    return fallback('Missing article for slug: ' + slug, 'missing_slug')
   }
   const article = payload.articles[slug]
   if (!isRecord(article)) {
-    return fallback('Invalid article entry for slug: ' + slug)
+    return fallback('Invalid article entry for slug: ' + slug, 'invalid_article')
   }
 
   let stats: CategoryStats
   try {
-    stats = parseArticleStats(article, url)
+    stats = parseArticleStats(article, url, onTruncate)
   } catch (e) {
-    return fallback(errorMessage(e))
+    return fallback(errorMessage(e), 'invalid_stats')
   }
 
   const metaName =
@@ -517,6 +728,8 @@ export async function readCategoryBundle(
   deps.signal?.throwIfAborted()
 
   const enrichmentWarnings: string[] = []
+  let droppedDirtyRows = 0
+  let softFailureCount = 0
   const staticSnapshotDate =
     typeof payload.generatedAt === 'string' && payload.generatedAt.trim()
       ? payload.generatedAt.trim()
@@ -526,10 +739,12 @@ export async function readCategoryBundle(
   let globalBaseline: GlobalBaseline | null = null
   if (dbStatsResult.status === 'fulfilled') {
     const parsed = parseCanonicalGlobalBaseline(dbStatsResult.value.topCauses)
+    droppedDirtyRows = parsed.droppedCount
     if (parsed.canonicalTotal > 0) {
       globalCanonicalTotal = parsed.canonicalTotal
       globalBaseline = parsed.baseline
     } else {
+      softFailureCount += 1
       enrichmentWarnings.push('database-stats topCauses missing or empty.')
     }
     if (parsed.droppedCount > 0) {
@@ -538,6 +753,7 @@ export async function readCategoryBundle(
       )
     }
   } else {
+    softFailureCount += 1
     enrichmentWarnings.push('database-stats unavailable: ' + errorMessage(dbStatsResult.reason))
   }
 
@@ -554,11 +770,13 @@ export async function readCategoryBundle(
       deps.signal?.throwIfAborted()
     } catch (e) {
       deps.signal?.throwIfAborted()
+      softFailureCount += 1
       enrichmentWarnings.push('database-explore unavailable: ' + errorMessage(e))
     }
   } else if (exploreResult.status === 'fulfilled') {
     liveCount = exploreResult.value
   } else {
+    softFailureCount += 1
     enrichmentWarnings.push('database-explore unavailable: ' + errorMessage(exploreResult.reason))
   }
 
@@ -569,8 +787,10 @@ export async function readCategoryBundle(
     )
   }
 
+  const playbook = parsePlaybook(article.foundersPlaybook, onTruncate)
+  const relatedTypes = parseRelatedTypes(article.relatedTypes, onTruncate)
   deps.signal?.throwIfAborted()
-  return {
+  const bundle: CategoryBundle = {
     stats,
     statsSource: 'json',
     staticSnapshotDate,
@@ -579,8 +799,74 @@ export async function readCategoryBundle(
     smallSampleWarning: stats.failures < SMALL_SAMPLE_THRESHOLD,
     globalCanonicalTotal,
     globalBaseline,
-    playbook: parsePlaybook(article.foundersPlaybook),
-    relatedTypes: parseRelatedTypes(article.relatedTypes),
+    playbook,
+    relatedTypes,
     enrichmentWarnings,
+  }
+  span?.setStatus(enrichmentWarnings.length > 0 ? 'partial' : 'ok')
+  span?.setAttrs({
+    slug,
+    statsSource: 'json',
+    cacheHit,
+    deduped,
+    droppedDirtyRows,
+    freshnessGap,
+    smallSampleWarning: bundle.smallSampleWarning,
+    softFailureCount,
+    truncatedFieldCount,
+  })
+  return bundle
+}
+
+export async function readCategoryBundle(
+  category: string,
+  deps: SiteJsonDeps = {},
+): Promise<CategoryBundle> {
+  deps.signal?.throwIfAborted()
+  const url = categoryUrl(category)
+  const slug = url.slice((origin + '/deep-dive/').length)
+  if (!isTelemetryEnabled()) {
+    return readCategoryBundleImpl(category, url, slug, deps)
+  }
+
+  const parentCtx = getTraceContext()
+  const traceId = parentCtx?.traceId ?? createTraceId()
+  const parentSpanId = parentCtx?.parentSpanId ?? null
+  const iface = parentCtx?.interface ?? 'rest'
+  const spanId = createSpanId()
+  const start = performance.now()
+  const attrs: SpanAttrs = { slug }
+  let status: TelemetryStatus = 'ok'
+  let spanError: { name: string; code: string } | undefined
+
+  const reporter: BundleSpanReporter = {
+    setAttrs(next) {
+      Object.assign(attrs, next)
+    },
+    setStatus(next) {
+      status = next
+    },
+  }
+
+  try {
+    return await runWithTraceContext({ traceId, parentSpanId: spanId, interface: iface }, () =>
+      readCategoryBundleImpl(category, url, slug, deps, reporter),
+    )
+  } catch (err) {
+    status = 'error'
+    spanError = { name: 'Error', code: classifyBundleErrorCode(err, deps.signal) }
+    throw err
+  } finally {
+    emitSpan({
+      traceId,
+      spanId,
+      parentSpanId,
+      durationMs: performance.now() - start,
+      interface: iface,
+      op: 'lootdrop.bundle',
+      status,
+      attrs,
+      error: spanError,
+    })
   }
 }

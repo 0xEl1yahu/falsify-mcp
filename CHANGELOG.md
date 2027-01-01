@@ -5,6 +5,9 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(telemetry): classify aborted signal before error message matching in site-json ([`3128e86`](https://github.com/0xEl1yahu/falsify-mcp/commit/3128e8693efbf99c0c4af11ec0f25865e9363af2))
+- fix(telemetry): strip raw error.detail, track /mcp mid-body abort, reset fallback truncation count ([`6240a43`](https://github.com/0xEl1yahu/falsify-mcp/commit/6240a43e782f1a49ce8eac9c4cee07786b6f2070))
+- feat(telemetry): wire 5 opt-in JSONL telemetry spans across transport, domain, and loot-drop ([`62e70a9`](https://github.com/0xEl1yahu/falsify-mcp/commit/62e70a9aa2188d9266c11d00c4ba121826998c39))
 - Merge pull request #13 from 0xEl1yahu/fix/transport-security-parity ([`26fe753`](https://github.com/0xEl1yahu/falsify-mcp/commit/26fe753ae9c952e974bda1af901081e34a1eff77), PR [#13](https://github.com/0xEl1yahu/falsify-mcp/pull/13))
 - fix(transport): reject duplicate Host/Content-Type headers and drain 404/405 bodies ([`a03c15e`](https://github.com/0xEl1yahu/falsify-mcp/commit/a03c15e59a73b2377e80e279c0c5e4d54f40db31))
 - fix(transport): harden HTTP/MCP guards, dedupe abort isolation, and MCP error envelopes ([`6fc3c3d`](https://github.com/0xEl1yahu/falsify-mcp/commit/6fc3c3d24609e83cad28fa921fdedc8b7ac76bea))
