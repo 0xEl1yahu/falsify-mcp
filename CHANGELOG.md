@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(loot-drop): handle stray '<' in htmlText, abort short-circuit, and safe integer bounds ([`4ae4b18`](https://github.com/0xEl1yahu/falsify-mcp/commit/4ae4b18a908eaa5924c22f09a18246e43c74782f))
 - fix(loot-drop): isolate shared in-flight aborts and tighten metric/HTML guards ([`e69d2ff`](https://github.com/0xEl1yahu/falsify-mcp/commit/e69d2ff29eab755bc7ef7aae084b44d5d0fc642f))
 - fix(loot-drop): guard caches against stale clears and tighten HTML/JSON parsing ([`d255d1f`](https://github.com/0xEl1yahu/falsify-mcp/commit/d255d1f322ef9d986651ac1aea333b715dae2a46))
 - fix(loot-drop): harden HTTP clients, caching, HTML/JSON parsing, and fallback isolation ([`c42f5cd`](https://github.com/0xEl1yahu/falsify-mcp/commit/c42f5cd2056a0d3ce5278eeb0445c782ac5e72a4))
