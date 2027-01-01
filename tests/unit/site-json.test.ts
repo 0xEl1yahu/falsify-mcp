@@ -889,6 +889,28 @@ test('readCategoryBundle rethrows aborts during second explore call and HTML fal
   )
 
   clearSiteJsonCache()
+  const resolvedAbortController = new AbortController()
+  await assert.rejects(
+    () =>
+      readCategoryBundle('Dev Tools', {
+        signal: resolvedAbortController.signal,
+        fetcher: async (input) => {
+          const url = String(input)
+          if (url === articlesUrl) return jsonResponse(renamePayload)
+          if (url === dbStatsUrl) {
+            return jsonResponse({ topCauses: [{ cause: 'Competition', count: 80 }] })
+          }
+          if (url.includes('productType=Developer%20Tools')) {
+            resolvedAbortController.abort(Error('second explore aborted on resolve'))
+            return jsonResponse({ total: 80 })
+          }
+          return jsonResponse({ total: 80 })
+        },
+      }),
+    /second explore aborted on resolve/,
+  )
+
+  clearSiteJsonCache()
   const fallbackController = new AbortController()
   await assert.rejects(
     () =>

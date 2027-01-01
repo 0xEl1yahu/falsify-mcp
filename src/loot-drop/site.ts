@@ -89,18 +89,24 @@ function scanTag(
   trackQuotes: boolean,
 ): { kind: 'tag'; gt: number } | { kind: 'literal'; nextLt: number } | { kind: 'unclosed' } {
   let quote: 34 | 39 | 0 = 0
+  let afterEquals = false
   for (let j = lt + 1; j < html.length; j++) {
     const ch = html.charCodeAt(j)
     if (quote !== 0) {
       if (ch === quote) quote = 0
       continue
     }
-    if (trackQuotes && (ch === 34 || ch === 39)) {
+    if (trackQuotes && afterEquals && (ch === 34 || ch === 39)) {
       quote = ch
+      afterEquals = false
       continue
     }
     if (ch === 60) return { kind: 'literal', nextLt: j }
     if (ch === 62) return { kind: 'tag', gt: j }
+    if (trackQuotes) {
+      if (ch === 61) afterEquals = true
+      else if (ch !== 32 && ch !== 9 && ch !== 10 && ch !== 13 && ch !== 12) afterEquals = false
+    }
   }
   return { kind: 'unclosed' }
 }

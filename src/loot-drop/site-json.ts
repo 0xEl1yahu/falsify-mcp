@@ -551,6 +551,7 @@ export async function readCategoryBundle(
         followUpUseCache,
         deps.signal,
       )
+      deps.signal?.throwIfAborted()
     } catch (e) {
       deps.signal?.throwIfAborted()
       enrichmentWarnings.push('database-explore unavailable: ' + errorMessage(e))
@@ -568,6 +569,7 @@ export async function readCategoryBundle(
     )
   }
 
+  deps.signal?.throwIfAborted()
   return {
     stats,
     statsSource: 'json',

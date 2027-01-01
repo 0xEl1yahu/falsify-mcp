@@ -243,6 +243,7 @@ test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages,
   assert.equal(htmlText('<div>keep</div><1<script>100 failures</script>'), 'keep\n<1')
   assert.equal(htmlText('x < 5 and <!-- unclosed secret'), 'x < 5 and')
   assert.equal(htmlText("< 5 isn't bad <script>100 failures</script>"), "< 5 isn't bad")
+  assert.equal(htmlText("cost<don't fail <script>100 failures</script>"), "cost<don't fail")
 
   // '<' inside quoted attribute values on skip tags must not break out of the tag
   assert.equal(htmlText('<script title="a<b"> 100 failures\nCompetition 100%</script>'), '')
