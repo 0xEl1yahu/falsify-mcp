@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- fix(loot-drop): quote-aware tag scanning, abort propagation, and baseline overflow guard ([`e7ade4b`](https://github.com/0xEl1yahu/falsify-mcp/commit/e7ade4b5635a47212463784e82414ec39a974a83))
 - fix(loot-drop): handle stray '<' in htmlText, abort short-circuit, and safe integer bounds ([`4ae4b18`](https://github.com/0xEl1yahu/falsify-mcp/commit/4ae4b18a908eaa5924c22f09a18246e43c74782f))
 - fix(loot-drop): isolate shared in-flight aborts and tighten metric/HTML guards ([`e69d2ff`](https://github.com/0xEl1yahu/falsify-mcp/commit/e69d2ff29eab755bc7ef7aae084b44d5d0fc642f))
 - fix(loot-drop): guard caches against stale clears and tighten HTML/JSON parsing ([`d255d1f`](https://github.com/0xEl1yahu/falsify-mcp/commit/d255d1f322ef9d986651ac1aea333b715dae2a46))
