@@ -164,5 +164,6 @@ export function riskIndex(answers: RiskAnswers, stats: CategoryStats | null) {
 export function requiredPrice(unitCost: number) {
   if (!Number.isFinite(unitCost) || unitCost < 0)
     throw Error('Unit cost must be nonnegative and finite.')
-  return (unitCost * 0.75) / 0.8
+  const result = (unitCost * 0.75) / 0.8
+  return Object.is(result, -0) ? 0 : result
 }

@@ -3,6 +3,7 @@ import test from 'node:test'
 import { prebuildFramework } from '../../src/domain/prebuild-scoring.ts'
 import { assessmentSchema, researchSchema } from '../../src/domain/schemas.ts'
 import { PREBUILD_DIMENSIONS } from '../../src/domain/types.ts'
+import { assess, containsProposalName, plan, research } from '../../src/domain/research.ts'
 import {
   InputError,
   REST_NEXT_STEP,
@@ -11,8 +12,10 @@ import {
   researchPlan,
   restAssessmentSchema,
   restFramework,
+  sanitizeEnrichmentWarnings,
+  sanitizeWarnings,
 } from '../../src/rest/contract.ts'
-import { opportunityPoints } from '../../src/domain/scoring.ts'
+import { opportunityPoints, requiredPrice } from '../../src/domain/scoring.ts'
 import { createDedupeReader } from '../../src/rest/rest.ts'
 import { clearCategoryCache, readCategory } from '../../src/loot-drop/site.ts'
 import type { CategoryBundle } from '../../src/domain/types.ts'
@@ -445,4 +448,251 @@ test('readCategory deduplicates concurrent cold-cache reads', async () => {
   assert.equal(calls, 1)
   assert.deepEqual(one, two)
   clearCategoryCache()
+})
+
+test('plan avoids capturing common English openers and generic domain nouns as proposalName', () => {
+  for (const idea of [
+    'It is a productivity app for remote teams',
+    'This helps teams catch flaky builds',
+    'Software is automating compliance audits',
+    'Analytics helps revenue teams forecast churn',
+    'SaaS provides invoice reconciliation workflows',
+    'Security automates cloud posture checks',
+    'Apps helps teams coordinate releases',
+    'Tools automates changelog generation',
+    'Startups builds workflow software',
+    'Founders manages customer feedback',
+    'Customers runs automated checks',
+    'Users schedules recurring reports',
+    'Mobile provides offline syncing',
+    'Web lets teams preview builds',
+  ]) {
+    const spec = plan({ idea })
+    assert.equal(spec.name, '', `unexpected implicit name for: ${idea}`)
+  }
+})
+
+test('plan and containsProposalName handle empty norm, short names, and punctuation-only ideas', () => {
+  assert.equal(containsProposalName('Developer Tools', '---'), false)
+  assert.equal(containsProposalName('google', 'Go'), false)
+  assert.equal(containsProposalName('Algorithms', 'Go'), false)
+  assert.equal(containsProposalName('Good tools', 'Go'), false)
+  assert.equal(containsProposalName('go-lang', 'Go'), true)
+  assert.equal(containsProposalName('Go Tools', 'Go'), true)
+  assert.equal(containsProposalName('a-b-saas', 'A.B'), true)
+  assert.equal(containsProposalName('a-b-saas', 'A B'), true)
+  assert.equal(containsProposalName('a b', 'A-B'), true)
+  assert.equal(containsProposalName('f-o-o-tools', 'F.O.O'), true)
+  assert.equal(containsProposalName('a-b-c-tools', 'a.b(c)'), true)
+  assert.equal(containsProposalName('a-i-tools', 'A.I.'), true)
+  assert.equal(containsProposalName('x-y-platform', 'X/Y'), true)
+  assert.equal(containsProposalName('Productivity', 'It'), false)
+  assert.equal(containsProposalName('Acme Tools', 'Acme'), true)
+
+  const emptyNormSpec = plan({
+    idea: 'Detect flaky tests in CI pipelines',
+    proposalName: '---',
+    terms: ['flaky tests', 'ci retries'],
+    category: 'Developer Tools',
+  })
+  assert.deepEqual(emptyNormSpec.queries, ['flaky tests', 'ci retries'])
+  assert.equal(emptyNormSpec.category, 'Developer Tools')
+
+  const shortNameIdea = plan({
+    idea: 'Go helps teams build google-scale services',
+    proposalName: 'Go',
+  })
+  assert.ok(shortNameIdea.queries.includes('google'))
+
+  const shortNameTerms = plan({
+    idea: 'Container tooling for backend engineers',
+    proposalName: 'Go',
+    terms: ['google', 'go', 'go-lang', 'containers'],
+  })
+  assert.deepEqual(shortNameTerms.queries, ['google', 'containers'])
+
+  assert.throws(
+    () => plan({ idea: '   ---   ' }),
+    /Describe the proposal or supply functional terms\./,
+  )
+})
+
+test('researchPlan rejects punctuation-only ideas and research reuses precomputedSpec', async () => {
+  await assert.rejects(
+    () => researchPlan({ idea: '   ---   ' }),
+    (err: unknown) => {
+      assert(err instanceof InputError)
+      assert.equal(err.issues[0]?.path, 'idea')
+      return true
+    },
+  )
+
+  // Supplying a precomputedSpec with a matching category bypasses re-running plan() inside research().
+  const out = await research(
+    { idea: '   ---   ', category: '  Developer Tools  ' },
+    async () => {
+      throw new Error('offline')
+    },
+    { name: '', queries: ['flaky tests'], category: 'Developer Tools' },
+  )
+  assert.deepEqual(out.queries, ['flaky tests'])
+  assert.equal(out.category, 'Developer Tools')
+  assert.equal(out.status, 'partial')
+
+  let calls = 0
+  const spy = async () => {
+    calls += 1
+    throw new Error('should not be called')
+  }
+  await assert.rejects(
+    () =>
+      research({ idea: 'Detect flaky tests', category: 'Developer Tools' }, spy, {
+        name: '',
+        queries: ['flaky tests'],
+        category: 'Other Category',
+      }),
+    /Precomputed search spec category does not match input category\./,
+  )
+  await assert.rejects(
+    () =>
+      research({ idea: 'Detect flaky tests', category: 'Acme Tools' }, spy, {
+        name: 'Acme',
+        queries: ['flaky tests'],
+        category: 'Acme Tools',
+      }),
+    /Supply a generic Loot Drop product category\./,
+  )
+  await assert.rejects(
+    () =>
+      research({ idea: 'Detect flaky tests', proposalName: 'Acme', category: 'Acme Tools' }, spy, {
+        name: '',
+        queries: ['flaky tests'],
+        category: 'Acme Tools',
+      }),
+    /Supply a generic Loot Drop product category\./,
+  )
+  assert.equal(calls, 0)
+})
+
+test('assess enforces proposalName category privacy, trims category, and emits status', async () => {
+  await assert.rejects(
+    () =>
+      assess({
+        proposalName: 'Acme',
+        category: 'Acme Tools',
+        answers: {},
+      }),
+    /Supply a generic Loot Drop product category\./,
+  )
+
+  await assert.rejects(
+    () =>
+      assessment({
+        proposalName: 'Acme',
+        category: 'Acme Tools',
+        answers: {},
+      }),
+    (err: unknown) => {
+      assert(err instanceof InputError)
+      assert.equal(err.issues[0]?.path, 'category')
+      return true
+    },
+  )
+
+  const ok = await assess({
+    category: '  Developer Tools  ',
+    categoryEvidence: syntheticExcerpt,
+    answers: {},
+  })
+  assert.equal(ok.category, 'Developer Tools')
+  assert.equal(ok.status, 'ok')
+
+  const partial = await assess({ category: '  Developer Tools  ', answers: {} }, async () => {
+    throw new Error('offline')
+  })
+  assert.equal(partial.category, 'Developer Tools')
+  assert.equal(partial.status, 'partial')
+
+  const restPartial = await assessment(
+    { category: '  Developer Tools  ', answers: {} },
+    async () => {
+      throw new Error('offline')
+    },
+  )
+  assert.equal(restPartial.category, 'Developer Tools')
+  assert.equal(restPartial.status, partial.status)
+})
+
+test('unitCost -0 is normalized to +0 in schemas and requiredPrice', async () => {
+  assert.equal(Object.is(requiredPrice(-0), 0), true)
+  const mcpParsed = assessmentSchema.parse({ unitCost: -0, answers: {} })
+  assert.equal(Object.is(mcpParsed.unitCost, 0), true)
+  const restParsed = restAssessmentSchema.parse({ unitCost: -0, answers: {} })
+  assert.equal(Object.is(restParsed.unitCost, 0), true)
+
+  const assessed = await assessment({ unitCost: -0, answers: {} })
+  assert.equal(
+    Object.is(assessed.requiredPriceFor20PercentGrossMarginAfter25PercentCostReduction, 0),
+    true,
+  )
+})
+
+test('sanitizeWarnings fixes size-limit ordering, rate-limit false positives, and distribution branch', () => {
+  assert.deepEqual(
+    sanitizeWarnings([
+      'HTTP response exceeded size limit',
+      'HTTP response exceeded size limit (100%)',
+      'Failed to parse generated JSON',
+      'Loot Drop HTTP 429',
+      'ERR_429_TOO_MANY',
+      'Upstream rate-limit reached',
+      'Upstream rate_limited',
+      'Reported failure shares are missing or do not approximately sum to 100%.',
+      'Duplicate failure cause: Competition',
+      'Missing category data',
+      'Request timeout',
+    ]),
+    [
+      'Category response exceeded size limit; continuing with partial guidance.',
+      'Category response exceeded size limit; continuing with partial guidance.',
+      'Category data unavailable; continuing with partial guidance.',
+      'Category lookup was rate limited upstream; continuing with partial guidance.',
+      'Category lookup was rate limited upstream; continuing with partial guidance.',
+      'Category lookup was rate limited upstream; continuing with partial guidance.',
+      'Category lookup was rate limited upstream; continuing with partial guidance.',
+      'Category failure distribution could not be used.',
+      'Category excerpt contains a duplicate failure cause.',
+      'Category data did not contain usable failure counts.',
+      'Category lookup timed out.',
+    ],
+  )
+})
+
+test('sanitizeEnrichmentWarnings accurately classifies fallback, baseline, explore, and freshness warnings', () => {
+  const sentinel = 'RAW_ENRICHMENT_SENTINEL_123'
+  const out = sanitizeEnrichmentWarnings([
+    `JSON primary fetch failed; fell back to HTML: HTTP 503 ${sentinel}`,
+    'JSON primary fetch failed; fell back to HTML: Loot Drop HTTP 429',
+    'Dropped 2 non-canonical row(s) from database-stats topCauses.',
+    'database-stats topCauses missing or empty.',
+    `database-stats unavailable: HTTP 500 ${sentinel}`,
+    'database-explore unavailable: generated payload malformed',
+    'database-explore live count (10) is lower than snapshot count (20).',
+    'freshness metadata missing',
+    'Enrichment timeout on optional endpoint',
+    'database-stats unavailable: HTTP 429',
+  ])
+  assert.equal(out.join(' ').includes(sentinel), false)
+  assert.deepEqual(out, [
+    'Primary JSON category data unavailable; fell back to HTML data.',
+    'Primary JSON category lookup was rate limited upstream; fell back to HTML data.',
+    'Non-canonical rows were excluded from global baseline statistics.',
+    'Global baseline failure-cause statistics were unavailable.',
+    'Global baseline statistics were unavailable; continuing with available guidance.',
+    'Live category count was unavailable; continuing with available guidance.',
+    'Live category count is lower than the static snapshot count.',
+    'Live category freshness metadata was unavailable or inconsistent.',
+    'Optional category enrichment timed out.',
+    'Optional category enrichment was rate limited upstream; continuing with available guidance.',
+  ])
 })

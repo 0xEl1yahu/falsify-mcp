@@ -1,4 +1,10 @@
-import { categoryUrl, parseStats, errorMessage, origin } from '../loot-drop/site.ts'
+import {
+  SMALL_SAMPLE_THRESHOLD,
+  categoryUrl,
+  parseStats,
+  errorMessage,
+  origin,
+} from '../loot-drop/site.ts'
 import { readCategoryBundle } from '../loot-drop/site-json.ts'
 import { opportunityPoints, distributionError, requiredPrice } from './scoring.ts'
 import {
@@ -29,14 +35,102 @@ function isCategoryBundle(value: CategoryBundle | CategoryStats): value is Categ
   return 'stats' in value
 }
 
+const NON_PROPOSAL_OPENERS = new Set([
+  'it',
+  'this',
+  'that',
+  'there',
+  'here',
+  'we',
+  'our',
+  'my',
+  'an',
+  'a',
+  'the',
+  'software',
+  'product',
+  'platform',
+  'app',
+  'tool',
+  'startup',
+  'company',
+  'service',
+  'system',
+  'solution',
+  'productivity',
+  'security',
+  'fitness',
+  'analytics',
+  'automation',
+  'developer',
+  'enterprise',
+  'business',
+  'market',
+  'marketplace',
+  'finance',
+  'fintech',
+  'hardware',
+  'health',
+  'healthcare',
+  'medical',
+  'education',
+  'cloud',
+  'data',
+  'ai',
+  'api',
+  'saas',
+  'b2b',
+  'b2c',
+  'apps',
+  'tools',
+  'startups',
+  'founders',
+  'customers',
+  'users',
+  'mobile',
+  'web',
+])
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function wordBoundaryPattern(name: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`, 'giu')
+}
+
+export function containsProposalName(text: string, name: string): boolean {
+  const target = norm(name)
+  if (!target) return false
+  const trimmed = name.trim()
+  if (target.length <= 3) {
+    if (
+      new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(trimmed)}(?![\\p{L}\\p{N}])`, 'iu').test(text)
+    ) {
+      return true
+    }
+    const nameWords = words(trimmed)
+    if (
+      nameWords.length > 1 &&
+      new RegExp(
+        `(?<![\\p{L}\\p{N}])${nameWords.map(escapeRegExp).join('[^\\p{L}\\p{N}]+')}(?![\\p{L}\\p{N}])`,
+        'iu',
+      ).test(text)
+    ) {
+      return true
+    }
+    return words(text).some((w) => norm(w) === target)
+  }
+  return norm(text).includes(target)
+}
+
 export function plan({ idea, proposalName, terms = [], category }: ResearchInput): SearchSpec {
-  const implicit = idea.match(
+  const rawImplicit = idea.match(
     /^([A-Z][\w.-]*)\s+(?:is|helps|coordinates|orchestrates|provides|manages|builds|automates|lets|runs|schedules)\b/,
   )?.[1]
+  const implicit =
+    rawImplicit && !NON_PROPOSAL_OPENERS.has(rawImplicit.toLowerCase()) ? rawImplicit : undefined
   const name = (proposalName || implicit || '').trim()
-  const description = name
-    ? idea.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ')
-    : idea
+  const normName = norm(name)
+  const description = normName ? idea.replace(wordBoundaryPattern(name), ' ') : idea
   const queries = terms.slice()
   if (!queries.length) {
     const stop = new Set(
@@ -50,13 +144,15 @@ export function plan({ idea, proposalName, terms = [], category }: ResearchInput
     ...new Set(
       queries
         .map((q) => q.trim().toLowerCase())
-        .filter((q) => norm(q) && (!name || !norm(q).includes(norm(name))) && !/[:/@]/.test(q)),
+        .filter(
+          (q) => norm(q) && (!normName || !containsProposalName(q, name)) && !/[:/@]/.test(q),
+        ),
     ),
   ].slice(0, 4)
-  if (!clean.length && !description.trim())
+  if (!clean.length && !words(description).length)
     throw Error('Describe the proposal or supply functional terms.')
   // Never send the proposal name in a category path either.
-  if (category && name && norm(category).includes(norm(name)))
+  if (category && normName && containsProposalName(category, name))
     throw Error('Supply a generic Loot Drop product category.')
   return { name, queries: clean, category: category?.trim() || null }
 }
@@ -115,7 +211,7 @@ async function guidance(
         stats,
         categoryUrl: url,
         statsSource: 'host-excerpt',
-        smallSampleWarning: stats.failures < 40,
+        smallSampleWarning: stats.failures < SMALL_SAMPLE_THRESHOLD,
         warnings: [],
         ...emptyEnrichments,
       }
@@ -146,7 +242,7 @@ async function guidance(
       stats: raw,
       categoryUrl: url,
       statsSource: 'direct',
-      smallSampleWarning: raw.failures < 40,
+      smallSampleWarning: raw.failures < SMALL_SAMPLE_THRESHOLD,
       warnings: [],
       ...emptyEnrichments,
     }
@@ -165,9 +261,27 @@ async function guidance(
 export async function research(
   input: ResearchInput,
   read: CategoryBundleReader | CategoryReader = readCategoryBundle,
+  precomputedSpec?: SearchSpec,
 ) {
-  const spec = plan(input)
-  const data = await guidance(input, read)
+  let spec: SearchSpec
+  if (precomputedSpec) {
+    const inputCategory = input.category?.trim() || null
+    const specCategory = precomputedSpec.category?.trim() || null
+    if (specCategory !== inputCategory) {
+      throw Error('Precomputed search spec category does not match input category.')
+    }
+    if (
+      specCategory &&
+      (containsProposalName(specCategory, precomputedSpec.name) ||
+        containsProposalName(specCategory, input.proposalName ?? ''))
+    ) {
+      throw Error('Supply a generic Loot Drop product category.')
+    }
+    spec = { ...precomputedSpec, category: specCategory }
+  } else {
+    spec = plan(input)
+  }
+  const data = await guidance({ ...input, category: spec.category ?? undefined }, read)
   const priorities = PREBUILD_DIMENSIONS.map((dimension) => {
     const mappedCause = PREBUILD_TO_CAUSE[dimension]
     return {
@@ -186,13 +300,14 @@ export async function research(
     prebuildFramework,
     priorities,
     ...data,
-    status: data.warnings.length ? 'partial' : 'ok',
+    status: data.warnings.length ? ('partial' as const) : ('ok' as const),
     nextStep:
       'Use host web search for current evidence (including incumbent shutdown checks), then call score_assessment with evidence-backed levels across the 5 pre-build dimensions (or null for unknowns) before writing the final recommendation.',
   }
 }
 
 export interface AssessmentInput extends CategoryInput {
+  proposalName?: string
   answers: PrebuildAnswers
   opportunity?: InferredOpportunity
   unitCost?: number
@@ -202,7 +317,11 @@ export async function assess(
   input: AssessmentInput,
   read: CategoryBundleReader | CategoryReader = readCategoryBundle,
 ) {
-  const data = await guidance(input, read)
+  const category = input.category?.trim() || null
+  if (category && input.proposalName && containsProposalName(category, input.proposalName)) {
+    throw Error('Supply a generic Loot Drop product category.')
+  }
+  const data = await guidance({ ...input, category: category ?? undefined }, read)
   const inferred = input.opportunity
     ? {
         provenance:
@@ -218,8 +337,9 @@ export async function assess(
   return {
     source: 'Loot Drop',
     checked: new Date().toISOString(),
-    category: input.category ?? null,
+    category,
     ...data,
+    status: data.warnings.length ? ('partial' as const) : ('ok' as const),
     opportunity: inferred,
     risk: prebuildRiskIndex(input.answers, data.stats),
     internalReadiness: internalReadinessSummary(),

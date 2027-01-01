@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { prebuildFramework } from '../domain/prebuild-scoring.ts'
 import type { PrebuildDimensionSpec } from '../domain/prebuild-scoring.ts'
-import { assess, plan, research } from '../domain/research.ts'
+import { assess, containsProposalName, plan, research } from '../domain/research.ts'
 import { answerSchema, assessmentFields, researchSchema } from '../domain/schemas.ts'
 import { PREBUILD_DIMENSIONS } from '../domain/types.ts'
 import type {
@@ -11,6 +11,7 @@ import type {
   PrebuildAnswers,
   PrebuildDimension,
   RiskAnswer,
+  SearchSpec,
 } from '../domain/types.ts'
 import { categoryUrl } from '../loot-drop/site.ts'
 
@@ -56,16 +57,27 @@ function toInputIssues(error: z.ZodError): InputIssue[] {
   }))
 }
 
+const RATE_LIMIT_RE = /(?:^|[\W_])429(?:$|[\W_])|rate[\s_-]*limit/i
+
 export function sanitizeWarnings(warnings: string[]): string[] {
   return warnings.map((warning) => {
     const lower = warning.toLowerCase()
-    if (lower.includes('429') || lower.includes('rate')) {
+    if (RATE_LIMIT_RE.test(warning)) {
       return 'Category lookup was rate limited upstream; continuing with partial guidance.'
+    }
+    if (lower.includes('exceeded size limit') || lower.includes('size limit')) {
+      return 'Category response exceeded size limit; continuing with partial guidance.'
     }
     if (lower.includes('duplicate')) return 'Category excerpt contains a duplicate failure cause.'
     if (lower.includes('missing category'))
       return 'Category data did not contain usable failure counts.'
-    if (lower.includes('exceed') || lower.includes('percent') || lower.includes('negative')) {
+    if (
+      lower.includes('%') ||
+      lower.includes('percent') ||
+      lower.includes('negative') ||
+      lower.includes('failure shares') ||
+      lower.includes('sum to 100')
+    ) {
       return 'Category failure distribution could not be used.'
     }
     if (lower.includes('timeout')) return 'Category lookup timed out.'
@@ -73,7 +85,47 @@ export function sanitizeWarnings(warnings: string[]): string[] {
   })
 }
 
-export function checkCategory(input: CategoryInput): void {
+export function sanitizeEnrichmentWarnings(warnings: string[]): string[] {
+  return warnings.map((warning) => {
+    const lower = warning.toLowerCase()
+    const isRateLimited = RATE_LIMIT_RE.test(warning)
+    if (lower.includes('json primary fetch failed')) {
+      return isRateLimited
+        ? 'Primary JSON category lookup was rate limited upstream; fell back to HTML data.'
+        : 'Primary JSON category data unavailable; fell back to HTML data.'
+    }
+    if (lower.includes('dropped') && lower.includes('non-canonical')) {
+      return 'Non-canonical rows were excluded from global baseline statistics.'
+    }
+    if (lower.includes('lower than snapshot count')) {
+      return 'Live category count is lower than the static snapshot count.'
+    }
+    if (lower.includes('freshness')) {
+      return 'Live category freshness metadata was unavailable or inconsistent.'
+    }
+    if (isRateLimited) {
+      return 'Optional category enrichment was rate limited upstream; continuing with available guidance.'
+    }
+    if (lower.includes('exceeded size limit') || lower.includes('size limit')) {
+      return 'Optional category enrichment response exceeded size limit.'
+    }
+    if (lower.includes('timeout')) {
+      return 'Optional category enrichment timed out.'
+    }
+    if (lower.includes('topcauses')) {
+      return 'Global baseline failure-cause statistics were unavailable.'
+    }
+    if (lower.includes('database-stats')) {
+      return 'Global baseline statistics were unavailable; continuing with available guidance.'
+    }
+    if (lower.includes('database-explore')) {
+      return 'Live category count was unavailable; continuing with available guidance.'
+    }
+    return 'Optional category enrichment unavailable; continuing with available guidance.'
+  })
+}
+
+export function checkCategory(input: CategoryInput & { proposalName?: string }): void {
   if (!input.category) {
     if (input.categoryEvidence) {
       throw new InputError([
@@ -81,6 +133,11 @@ export function checkCategory(input: CategoryInput): void {
       ])
     }
     return
+  }
+  if (input.proposalName && containsProposalName(input.category, input.proposalName)) {
+    throw new InputError([
+      { path: 'category', message: 'Supply a generic Loot Drop product category.' },
+    ])
   }
   let url: string
   try {
@@ -115,14 +172,15 @@ export async function researchPlan(body: unknown, read?: Reader) {
   if (!parsed.success) throw new InputError(toInputIssues(parsed.error))
   const input = parsed.data
   checkCategory(input)
+  let spec: SearchSpec
   try {
-    plan(input)
+    spec = plan(input)
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Invalid proposal input.'
     const path = message.toLowerCase().includes('category') ? 'category' : 'idea'
     throw new InputError([{ path, message }])
   }
-  const output = await research(input, read)
+  const output = await research(input, read, spec)
   return {
     ...output,
     prebuildFramework: restFramework,
@@ -131,7 +189,7 @@ export async function researchPlan(body: unknown, read?: Reader) {
       dimension: dimensionIds[entry.dimension],
     })),
     warnings: sanitizeWarnings(output.warnings),
-    enrichmentWarnings: sanitizeWarnings(output.enrichmentWarnings),
+    enrichmentWarnings: sanitizeEnrichmentWarnings(output.enrichmentWarnings),
     nextStep: REST_NEXT_STEP,
   }
 }
@@ -154,7 +212,16 @@ export async function assessment(body: unknown, read?: Reader) {
   if (!parsed.success) throw new InputError(toInputIssues(parsed.error))
   const input = parsed.data
   checkCategory(input)
-  const output = await assess({ ...input, answers: toPrebuildAnswers(input.answers) }, read)
+  let output: Awaited<ReturnType<typeof assess>>
+  try {
+    output = await assess({ ...input, answers: toPrebuildAnswers(input.answers) }, read)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Invalid assessment input.'
+    if (message.toLowerCase().includes('category')) {
+      throw new InputError([{ path: 'category', message }])
+    }
+    throw err
+  }
   const weighted = output.risk.weighted
     ? {
         ...output.risk.weighted,
@@ -172,9 +239,8 @@ export async function assessment(body: unknown, read?: Reader) {
 
   return {
     ...output,
-    status: output.warnings.length ? 'partial' : 'ok',
     warnings: sanitizeWarnings(output.warnings),
-    enrichmentWarnings: sanitizeWarnings(output.enrichmentWarnings),
+    enrichmentWarnings: sanitizeEnrichmentWarnings(output.enrichmentWarnings),
     risk: {
       ...output.risk,
       vector: output.risk.vector.map((entry) => ({
