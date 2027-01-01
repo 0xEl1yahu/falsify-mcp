@@ -101,6 +101,14 @@ export function htmlText(html: string) {
     }
     const gt = html.indexOf('>', lt + 1)
     if (gt === -1) {
+      const nameStart = lt + 1
+      let nameEnd = nameStart
+      while (nameEnd < html.length && isTagNameChar(html.charCodeAt(nameEnd))) nameEnd++
+      const unclosedTag = html.slice(nameStart, nameEnd).toLowerCase()
+      const nextChar = nameEnd < html.length ? html[nameEnd] : ''
+      const hasBoundary =
+        nextChar === '' || nextChar === '/' || nextChar === ' ' || /\s/.test(nextChar)
+      if (hasBoundary && SKIP_TAGS.has(unclosedTag)) break
       out.push(html.slice(lt))
       break
     }
@@ -159,8 +167,11 @@ export function parseStats(text: string, url: string): CategoryStats {
     url,
     failures: failureCount,
     sharesPercent: shares,
-    capital: text.match(/(\$[\d]+(?:,\d{3})*(?:\.\d+)?[KMB]?)\s+capital burned/i)?.[1] || null,
-    averageYears: text.match(/(?:^|[^\d.-])(\d+(?:\.\d+)?)\s*yr\s+avg lifespan/i)?.[1] || null,
+    capital:
+      text.match(
+        /(?:^|[^\w.-])(\$(?:[1-9]\d{0,2}(?:,\d{3})+|\d+)(?:\.\d+)?[KMB]?)\s+capital burned/i,
+      )?.[1] || null,
+    averageYears: text.match(/(?:^|[^\w.-])(\d+(?:\.\d+)?)\s*yr\s+avg lifespan/i)?.[1] || null,
   }
 }
 
@@ -245,24 +256,50 @@ function setCategoryCache(url: string, stats: CategoryStats, now: number) {
   categoryCache.set(url, { stats, expiresAt: now + categoryCacheTtlMs })
 }
 
+function raceWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise
+  if (signal.aborted) {
+    return Promise.reject(signal.reason ?? Error('Request aborted'))
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? Error('Request aborted'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (err: unknown) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(err)
+      },
+    )
+  })
+}
+
 export async function readCategory(
   category: string,
   get?: HttpReader,
   useCache = !get,
+  signal?: AbortSignal,
 ): Promise<CategoryStats> {
   const url = categoryUrl(category)
   if (useCache) {
+    if (signal?.aborted) {
+      return Promise.reject(signal.reason ?? Error('Request aborted'))
+    }
     const cached = categoryCache.get(url)
     if (cached) {
       if (cached.expiresAt > performance.now()) return cached.stats
       categoryCache.delete(url)
     }
     const pending = inFlightCategories.get(url)
-    if (pending) return pending
+    if (pending) return raceWithSignal(pending, signal)
   }
   const generation = categoryCacheGeneration
+  const reader = get ?? httpReader(fetch, useCache ? undefined : signal)
   const load = (async () => {
-    const stats = parseStats(htmlText(await (get ?? httpReader())(url)), url)
+    const stats = parseStats(htmlText(await reader(url)), url)
     if (useCache && generation === categoryCacheGeneration) {
       setCategoryCache(url, stats, performance.now())
     }
@@ -270,11 +307,11 @@ export async function readCategory(
   })()
   if (useCache) {
     inFlightCategories.set(url, load)
-    try {
-      return await load
-    } finally {
+    const cleanup = () => {
       if (inFlightCategories.get(url) === load) inFlightCategories.delete(url)
     }
+    load.then(cleanup, cleanup)
+    return raceWithSignal(load, signal)
   }
   return load
 }

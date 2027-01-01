@@ -197,23 +197,45 @@ test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages,
   assert.equal(afterBad.capital, null)
   assert.equal(afterBad.averageYears, null)
 
-  // Malformed capital values and negative/leading-dot averageYears return null
-  for (const badCapital of ['$,', '$,,,', '$1,', '$1,2']) {
+  // Malformed capital values and negative/leading-dot/prefixed averageYears return null
+  for (const badCapital of [
+    '$,',
+    '$,,,',
+    '$1,',
+    '$1,2',
+    '$1234,567',
+    '$1234,567,890',
+    '$123456,789',
+    '$1234,567M',
+    '$00,123',
+    '$0,123',
+    '-$10M',
+    '-$1,000',
+  ]) {
     const parsed = parseStats(`10 failures\nCompetition 100%\n${badCapital} capital burned`, url)
     assert.equal(parsed.capital, null, badCapital)
   }
-  const goodCapital = parseStats('10 failures\nCompetition 100%\n$1,234.50M capital burned', url)
-  assert.equal(goodCapital.capital, '$1,234.50M')
-  assert.equal(
-    parseStats('10 failures\nCompetition 100%\n-1 yr avg lifespan', url).averageYears,
-    null,
-  )
+  for (const goodCapital of ['$1,234.50M', '$500K', '$0', '$12.5B']) {
+    const parsed = parseStats(`10 failures\nCompetition 100%\n${goodCapital} capital burned`, url)
+    assert.equal(parsed.capital, goodCapital, goodCapital)
+  }
+  for (const badLifespan of ['-1', '1e2', 'foo2']) {
+    assert.equal(
+      parseStats(`10 failures\nCompetition 100%\n${badLifespan} yr avg lifespan`, url).averageYears,
+      null,
+      badLifespan,
+    )
+  }
 
-  // Unclosed comments and skip tags discard their trailing raw content
+  // Unclosed comments and skip tags (with or without closing '>') discard their trailing raw content
   assert.equal(htmlText('<div>keep</div><!-- unclosed secret'), 'keep')
   assert.equal(htmlText('<div>keep</div><script>alert(1)'), 'keep')
   assert.equal(htmlText('<div>keep</div><style>body{color:red}'), 'keep')
   assert.equal(htmlText('<div>keep</div><noscript>fallback'), 'keep')
+  assert.equal(htmlText('<div>keep</div><script src="evil"'), 'keep')
+  assert.equal(htmlText('<div>keep</div><style'), 'keep')
+  assert.equal(htmlText('<div>keep</div><noscript'), 'keep')
+  assert.equal(htmlText('<div>keep</div><scriptx'), 'keep\n<scriptx')
 
   // riskIndex rejects negative percentages via distributionError
   assert.equal(riskIndex({}, afterBad).weighted, null)
@@ -336,5 +358,32 @@ test('site: stale in-flight readCategory does not repopulate categoryCache after
   )
   assert.equal(freshCalls, 1)
   assert.equal(fresh.failures, 99)
+  clearCategoryCache()
+})
+
+test('site: aborting one caller on shared in-flight readCategory does not abort the other', async () => {
+  clearCategoryCache()
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const c1 = new AbortController()
+  const c2 = new AbortController()
+  let fetches = 0
+  const get = async () => {
+    fetches++
+    await gate
+    return '<div>77 FAILURES</div><div>Competition 100%</div>'
+  }
+
+  const p1 = readCategory('Energy', get, true, c1.signal)
+  const p2 = readCategory('Energy', get, true, c2.signal)
+  c1.abort(Error('caller 1 aborted'))
+  await assert.rejects(() => p1, /caller 1 aborted/)
+
+  release()
+  const res2 = await p2
+  assert.equal(res2.failures, 77)
+  assert.equal(fetches, 1)
   clearCategoryCache()
 })

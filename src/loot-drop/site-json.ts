@@ -29,6 +29,7 @@ const MAX_RESPONSE_BYTES = 4_000_000
 const MAX_ITEM_LENGTH = 240
 const MAX_REASON_LENGTH = 240
 const MAX_SLUG_LENGTH = 80
+const MAX_AVG_LIFESPAN_LENGTH = 64
 
 const canonicalCauseMap = new Map<string, Cause>(CAUSES.map((c) => [c.toLowerCase(), c]))
 
@@ -190,6 +191,27 @@ export function parseCanonicalGlobalBaseline(topCauses: unknown): {
   return { baseline, canonicalTotal, droppedCount }
 }
 
+function raceWithSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise
+  if (signal.aborted) {
+    return Promise.reject(signal.reason ?? Error('Request aborted'))
+  }
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason ?? Error('Request aborted'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (err: unknown) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(err)
+      },
+    )
+  })
+}
+
 async function getArticles(
   fetcher: typeof fetch,
   timeoutMs: number,
@@ -197,15 +219,18 @@ async function getArticles(
   signal?: AbortSignal,
 ): Promise<ArticlesPayload> {
   if (useCache) {
+    if (signal?.aborted) {
+      return Promise.reject(signal.reason ?? Error('Request aborted'))
+    }
     if (articlesCache) {
       if (articlesCache.expiresAt > performance.now()) return articlesCache.value
       articlesCache = null
     }
-    if (inFlightArticles) return inFlightArticles
+    if (inFlightArticles) return raceWithSignal(inFlightArticles, signal)
   }
   const generation = cacheGeneration
   const load = (async () => {
-    const raw = await fetchSiteJson(ARTICLES_URL, timeoutMs, fetcher, signal)
+    const raw = await fetchSiteJson(ARTICLES_URL, timeoutMs, fetcher, useCache ? undefined : signal)
     if (!isRecord(raw) || !isRecord(raw.articles)) {
       throw Error('Invalid product-type-articles payload')
     }
@@ -217,11 +242,11 @@ async function getArticles(
   })()
   if (useCache) {
     inFlightArticles = load
-    try {
-      return await load
-    } finally {
+    const cleanup = () => {
       if (inFlightArticles === load) inFlightArticles = null
     }
+    load.then(cleanup, cleanup)
+    return raceWithSignal(load, signal)
   }
   return load
 }
@@ -233,15 +258,23 @@ async function getDatabaseStats(
   signal?: AbortSignal,
 ): Promise<DatabaseStatsPayload> {
   if (useCache) {
+    if (signal?.aborted) {
+      return Promise.reject(signal.reason ?? Error('Request aborted'))
+    }
     if (databaseStatsCache) {
       if (databaseStatsCache.expiresAt > performance.now()) return databaseStatsCache.value
       databaseStatsCache = null
     }
-    if (inFlightDatabaseStats) return inFlightDatabaseStats
+    if (inFlightDatabaseStats) return raceWithSignal(inFlightDatabaseStats, signal)
   }
   const generation = cacheGeneration
   const load = (async () => {
-    const raw = await fetchSiteJson(DATABASE_STATS_URL, timeoutMs, fetcher, signal)
+    const raw = await fetchSiteJson(
+      DATABASE_STATS_URL,
+      timeoutMs,
+      fetcher,
+      useCache ? undefined : signal,
+    )
     if (!isRecord(raw)) throw Error('Invalid database-stats payload')
     // Intentionally ignore marketDistribution (broken upstream: all zeros).
     const payload: DatabaseStatsPayload = { topCauses: raw.topCauses }
@@ -252,11 +285,11 @@ async function getDatabaseStats(
   })()
   if (useCache) {
     inFlightDatabaseStats = load
-    try {
-      return await load
-    } finally {
+    const cleanup = () => {
       if (inFlightDatabaseStats === load) inFlightDatabaseStats = null
     }
+    load.then(cleanup, cleanup)
+    return raceWithSignal(load, signal)
   }
   return load
 }
@@ -271,22 +304,25 @@ async function getExploreCount(
   const queryName = name.trim()
   const cacheKey = queryName.toLowerCase()
   if (useCache) {
+    if (signal?.aborted) {
+      return Promise.reject(signal.reason ?? Error('Request aborted'))
+    }
     const cached = exploreCache.get(cacheKey)
     if (cached) {
       if (cached.expiresAt > performance.now()) return cached.value
       exploreCache.delete(cacheKey)
     }
     const pending = inFlightExplore.get(cacheKey)
-    if (pending) return pending
+    if (pending) return raceWithSignal(pending, signal)
   }
   const generation = cacheGeneration
   const load = (async () => {
     const url = `${DATABASE_EXPLORE_URL}?productType=${encodeURIComponent(queryName)}&pageSize=1`
-    const raw = await fetchSiteJson(url, timeoutMs, fetcher, signal)
+    const raw = await fetchSiteJson(url, timeoutMs, fetcher, useCache ? undefined : signal)
     if (
       !isRecord(raw) ||
       typeof raw.total !== 'number' ||
-      !Number.isInteger(raw.total) ||
+      !Number.isSafeInteger(raw.total) ||
       raw.total < 0
     ) {
       throw Error('Invalid database-explore total')
@@ -298,11 +334,11 @@ async function getExploreCount(
   })()
   if (useCache) {
     inFlightExplore.set(cacheKey, load)
-    try {
-      return await load
-    } finally {
+    const cleanup = () => {
       if (inFlightExplore.get(cacheKey) === load) inFlightExplore.delete(cacheKey)
     }
+    load.then(cleanup, cleanup)
+    return raceWithSignal(load, signal)
   }
   return load
 }
@@ -347,10 +383,10 @@ function parseAvgLifespan(value: unknown): string | null {
   }
   if (typeof value !== 'string') return null
   const trimmed = value.trim()
-  if (!trimmed) return null
+  if (!trimmed || trimmed.length > MAX_AVG_LIFESPAN_LENGTH) return null
+  if (trimmed.startsWith('-')) return null
   if (/^[+-]?(?:nan|infinity)$/i.test(trimmed)) return null
   if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
-    if (trimmed.startsWith('-')) return null
     const num = Number(trimmed)
     return Number.isFinite(num) && num >= 0 ? trimmed : null
   }
@@ -418,8 +454,9 @@ export async function readCategoryBundle(
       ? await deps.htmlReader(category)
       : await readCategory(
           category,
-          deps.fetcher || deps.signal ? httpReader(fetcher, deps.signal) : undefined,
+          deps.fetcher ? httpReader(fetcher, useCache ? undefined : deps.signal) : undefined,
           useCache,
+          deps.signal,
         )
     return {
       stats,

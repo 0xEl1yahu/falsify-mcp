@@ -673,9 +673,19 @@ test('stale in-flight requests do not repopulate site-json caches after clearSit
   assert.equal(freshCounts.get(`${origin}/api/database-explore?productType=SaaS&pageSize=1`), 1)
 })
 
-test('avgLifespan rejects negative numbers and non-finite or negative numeric strings', async () => {
+test('avgLifespan rejects negative numbers, non-finite/negative strings, negative units, and >64 chars', async () => {
   clearSiteJsonCache()
-  const badValues: unknown[] = [-2, '-2.5', 'NaN', 'Infinity', '-Infinity', '+Infinity', '-0']
+  const badValues: unknown[] = [
+    -2,
+    '-2.5',
+    'NaN',
+    'Infinity',
+    '-Infinity',
+    '+Infinity',
+    '-0',
+    '-2 yrs',
+    '2'.repeat(65),
+  ]
   const articles: Record<string, unknown> = {}
   badValues.forEach((avgLifespan, idx) => {
     articles[`bad-${idx}`] = {
@@ -701,4 +711,61 @@ test('avgLifespan rejects negative numbers and non-finite or negative numeric st
     const bundle = await readCategoryBundle(`bad-${i}`, { fetcher })
     assert.equal(bundle.stats.averageYears, null, String(badValues[i]))
   }
+})
+
+test('aborting caller 1 on shared in-flight readCategoryBundle does not abort caller 2', async () => {
+  clearSiteJsonCache()
+  const counts = new Map<string, number>()
+  let releaseArticles!: () => void
+  const articlesGate = new Promise<void>((resolve) => {
+    releaseArticles = resolve
+  })
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = String(input)
+    counts.set(url, (counts.get(url) ?? 0) + 1)
+    if (init?.signal?.aborted) throw init.signal.reason ?? Error('aborted')
+    if (url === articlesUrl) {
+      await articlesGate
+      return jsonResponse(baseArticlesPayload())
+    }
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 100 }] })
+    }
+    if (url.includes('/api/database-explore')) return jsonResponse({ total: 105 })
+    throw Error('Unexpected URL: ' + url)
+  }
+
+  const c1 = new AbortController()
+  const c2 = new AbortController()
+  const p1 = readCategoryBundle('SaaS', { fetcher, useCache: true, signal: c1.signal })
+  const p2 = readCategoryBundle('SaaS', { fetcher, useCache: true, signal: c2.signal })
+
+  c1.abort(Error('caller 1 cancelled'))
+  await assert.rejects(() => p1, /caller 1 cancelled/)
+
+  releaseArticles()
+  const r2 = await p2
+  assert.equal(r2.statsSource, 'json')
+  assert.equal(r2.stats.failures, 100)
+  assert.equal(r2.liveCount, 105)
+  assert.equal(counts.get(articlesUrl), 1)
+  assert.equal(counts.get(dbStatsUrl), 1)
+})
+
+test('getExploreCount rejects unsafe integer totals', async () => {
+  clearSiteJsonCache()
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    if (url === articlesUrl) return jsonResponse(baseArticlesPayload())
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 100 }] })
+    }
+    return jsonResponse({ total: Number.MAX_SAFE_INTEGER + 1 })
+  }
+
+  const bundle = await readCategoryBundle('SaaS', { fetcher })
+  assert.equal(bundle.statsSource, 'json')
+  assert.equal(bundle.liveCount, null)
+  assert.equal(bundle.freshnessGap, null)
+  assert.ok(bundle.enrichmentWarnings.some((w) => /Invalid database-explore total/i.test(w)))
 })
