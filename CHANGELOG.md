@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- feat(rest): expose stateless research plans ([`348abe3`](https://github.com/0xEl1yahu/falsify-mcp/commit/348abe3a92edb984cbc1efc2ec2602df2088b062))
 - feat(rest): share tool validation and bound REST requests ([`0b2f67b`](https://github.com/0xEl1yahu/falsify-mcp/commit/0b2f67b5b1f42c57e1e30ccb7dada6ad57cce8b2))
 - feat(rest): define stable rubric IDs and isolate routing ([`e98d4f4`](https://github.com/0xEl1yahu/falsify-mcp/commit/e98d4f4e3818cb6898a5dd0e312f4312012cccf4))
 - feat(rest): serve local framework over HTTP ([`0ff2a35`](https://github.com/0xEl1yahu/falsify-mcp/commit/0ff2a3587e94c3a69ff4f953c65a938b99fe2b01))
