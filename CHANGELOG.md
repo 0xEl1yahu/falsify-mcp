@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- feat(rest): serve local framework over HTTP ([`0ff2a35`](https://github.com/0xEl1yahu/falsify-mcp/commit/0ff2a3587e94c3a69ff4f953c65a938b99fe2b01))
 - feat(rest): implement fixed-window rate limiter and unit tests ([`6d05f8c`](https://github.com/0xEl1yahu/falsify-mcp/commit/6d05f8c1986e10e357f64e8a4fb5c3f2218a1f39))
 - Merge pull request #3 from 0xEl1yahu/chore/repo-cleanup-and-rest-prep ([`dc56207`](https://github.com/0xEl1yahu/falsify-mcp/commit/dc56207ea805d0a8de0dbbae40d74f3103da7766), PR [#3](https://github.com/0xEl1yahu/falsify-mcp/pull/3))
 
