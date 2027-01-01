@@ -5,6 +5,7 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-01
 
+- Merge pull request #15 from 0xEl1yahu/feat/eval-v2-runners ([`901481d`](https://github.com/0xEl1yahu/falsify-mcp/commit/901481dcb50f9ea3ed8f7cf021041bcaf418f6e0), PR [#15](https://github.com/0xEl1yahu/falsify-mcp/pull/15))
 - fix(eval): guard writeRunDir symlinks, filter search URLs/dates, tighten alias split ([`fe54020`](https://github.com/0xEl1yahu/falsify-mcp/commit/fe540201bce41a233ba37ffc5586859dda06feb2))
 - fix(eval): harden model pinning, backtest isolation, run_id safety, and E4 weights ([`9bae800`](https://github.com/0xEl1yahu/falsify-mcp/commit/9bae8007bc2021d1baca69072fc17037bf804bf1))
 - feat(eval): add v2 runners, provenance, and baseline-v0.8 comparison ([`8331897`](https://github.com/0xEl1yahu/falsify-mcp/commit/8331897079eeb02549a83ec761ce567c1a2e86a8))
