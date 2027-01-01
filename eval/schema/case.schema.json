@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://falsify-mcp.local/eval/schema/case.schema.json",
+  "title": "Falsify Eval v2 Ground-Truth Case",
+  "description": "Canonical ground-truth case schema for Falsify Evaluation Suite v2. Cross-field invariants (unique supporting_sources[].id, unique causes[].label, valid cause.source_ids references, contradictory temporal metadata where available_at_cutoff is true with published_at > assessment_cutoff, and high-confidence causes with empty source_ids requiring evidence_gaps to include 'missing_supporting_sources') plus strict calendar-date checks are enforced by eval/schema/validate.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "company",
+    "category",
+    "idea_blinded",
+    "assessment_cutoff",
+    "outcome",
+    "causes",
+    "externally_observable_signals",
+    "internal_only_signals",
+    "supporting_sources",
+    "comparable_companies",
+    "changed_conditions",
+    "split"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+      "description": "Unique stable identifier for this case across all dataset splits."
+    },
+    "company": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+      "description": "Canonical company/entity name (used for split-level entity deduplication; never sent blinded to the model)."
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+      "description": "Generic market category label."
+    },
+    "idea_blinded": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+      "description": "Company-name-blinded description of the business concept."
+    },
+    "assessment_cutoff": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "format": "date",
+      "description": "Strict YYYY-MM-DD cutoff date for backtest evidence filtering, or null only when evidence_gaps includes 'missing_assessment_cutoff'."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["active", "acquired", "dissolved", "shutdown", "ipo"],
+      "description": "Observed company status outcome (separate from failure mechanisms)."
+    },
+    "causes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cause"
+      },
+      "description": "Zero or more canonical failure causes with per-cause role, confidence, and source IDs. Duplicate cause labels are rejected by eval/schema/validate.ts."
+    },
+    "externally_observable_signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Signals observable from public/external evidence at or before assessment_cutoff."
+    },
+    "internal_only_signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Private/internal signals unavailable externally at assessment_cutoff (used to evaluate abstention discipline)."
+    },
+    "supporting_sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/supportingSource"
+      },
+      "description": "Supporting sources with temporal and outcome-leakage metadata. Duplicate source IDs are rejected by eval/schema/validate.ts."
+    },
+    "comparable_companies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ground-truth comparable company names for historical retrieval evaluation."
+    },
+    "changed_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ground-truth post-failure structural condition changes for rebuild assessment evaluation."
+    },
+    "split": {
+      "type": "string",
+      "enum": ["dev", "held_out", "control"],
+      "description": "Dataset split assignment. Must match the containing JSONL file."
+    },
+    "evidence_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+      },
+      "description": "Explicit flags documenting known evidence gaps (e.g., 'missing_assessment_cutoff', 'missing_supporting_sources')."
+    },
+    "legacy_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+      "description": "Optional identifier from legacy v0.8 ground_truth.json when migrated."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional curator notes (must not be supplied to the evaluated model in blinded backtest mode)."
+    }
+  },
+  "if": {
+    "properties": {
+      "assessment_cutoff": {
+        "type": "null"
+      }
+    },
+    "required": ["assessment_cutoff"]
+  },
+  "then": {
+    "required": ["evidence_gaps"],
+    "properties": {
+      "evidence_gaps": {
+        "type": "array",
+        "contains": {
+          "const": "missing_assessment_cutoff"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "cause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "role", "confidence", "source_ids"],
+      "properties": {
+        "label": {
+          "type": "string",
+          "enum": [
+            "competition",
+            "no_pmf",
+            "unsustainable_unit_economics",
+            "exhausted_runway",
+            "failed_fundraising",
+            "founder_conflict",
+            "governance_problems",
+            "technical_infeasibility",
+            "premature_market_entry",
+            "insufficient_adoption"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": ["primary", "contributing"]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "founder_postmortem",
+            "founder_stated",
+            "press_verified",
+            "court_filing",
+            "status_only",
+            "unverified"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "supportingSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "published_at",
+        "retrieved_at",
+        "available_at_cutoff",
+        "reveals_outcome"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s/?#]+(?:[/?#][^\\s]*)?$"
+        },
+        "published_at": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "format": "date"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "format": "date"
+        },
+        "available_at_cutoff": {
+          "type": "boolean"
+        },
+        "reveals_outcome": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
