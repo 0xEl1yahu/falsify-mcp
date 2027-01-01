@@ -31,10 +31,15 @@ export interface MacroF1Result {
   perLabel: Partial<Record<CauseLabel, LabelMetrics>>
 }
 
+const VALID_CAUSE_LABELS = new Set<string>(CAUSE_LABELS)
+
 function deduplicateLabels(labels: readonly CauseLabel[]): CauseLabel[] {
   const seen = new Set<CauseLabel>()
   const unique: CauseLabel[] = []
   for (const label of labels) {
+    if (!VALID_CAUSE_LABELS.has(label)) {
+      throw new RangeError(`Unknown cause label: '${String(label)}'`)
+    }
     if (seen.has(label)) continue
     seen.add(label)
     unique.push(label)
@@ -44,7 +49,7 @@ function deduplicateLabels(labels: readonly CauseLabel[]): CauseLabel[] {
 
 export function macroF1(cases: AttributionCase[], options?: MacroF1Options): MacroF1Result {
   const labels = deduplicateLabels(options?.labels ?? CAUSE_LABELS)
-  const perLabel: Partial<Record<CauseLabel, LabelMetrics>> = {}
+  const perLabel: Partial<Record<CauseLabel, LabelMetrics>> = Object.create(null)
   const activeLabels: CauseLabel[] = []
   let activeF1Sum = 0
 
@@ -109,7 +114,9 @@ export function unsupportedAttributionRate(
   let unsupported = 0
 
   for (const assertion of predicted) {
-    const hasValidSource = assertion.source_ids.some((id) => validSet.has(id))
+    const hasValidSource = assertion.source_ids.some(
+      (id) => typeof id === 'string' && id.trim().length > 0 && validSet.has(id),
+    )
     if (!hasValidSource) unsupported += 1
   }
 

@@ -154,6 +154,10 @@ test('retrieval validates k and relevance scores strictly', () => {
 
   // Overflowing 2 ** rel throws RangeError rather than returning Infinity/NaN
   assert.throws(() => ndcgAtK(['A'], { A: 2000 }, 5), RangeError)
+
+  // Summing multiple individually finite gains that overflow IDCG/DCG throws RangeError
+  assert.throws(() => ndcgAtK(['A', 'B', 'C'], { A: 1023, B: 1023, C: 1023 }, 5), RangeError)
+  assert.throws(() => ndcgAtK(['X'], { A: 1023, B: 1023, C: 1023 }, 5), RangeError)
 })
 
 test('scoreRetrievalCase computes binary, graded, and strict (rel >= 2) diagnostics', () => {
@@ -281,6 +285,23 @@ test('attribution macroF1 matches metrics.md taxonomy and zero-support rules', (
   assert.equal(subset.macroF1, 1)
   assert.equal(subset.perLabel.no_pmf, undefined)
   assert.equal(subset.perLabel.governance_problems?.f1, null)
+
+  // Null-prototype map prevents prototype pollution and rejects unknown labels
+  assert.equal(Object.getPrototypeOf(result.perLabel), null)
+  assert.throws(
+    () =>
+      macroF1([], {
+        labels: ['__proto__' as unknown as (typeof CAUSE_LABELS)[number]],
+      }),
+    RangeError,
+  )
+  assert.throws(
+    () =>
+      macroF1([], {
+        labels: ['not_a_real_cause' as unknown as (typeof CAUSE_LABELS)[number]],
+      }),
+    RangeError,
+  )
 })
 
 test('attribution unsupportedAttributionRate handles arrays, sets, and empty input', () => {
@@ -297,6 +318,18 @@ test('attribution unsupportedAttributionRate handles arrays, sets, and empty inp
   assertClose(unsupportedAttributionRate(predicted, ['S01', 'S02']), 2 / 4)
   assertClose(unsupportedAttributionRate(predicted, new Set(['S01', 'S02'])), 2 / 4)
   assert.equal(unsupportedAttributionRate(predicted, []), 1)
+
+  // Empty or whitespace-only source IDs never count as valid support
+  assert.equal(
+    unsupportedAttributionRate(
+      [
+        { label: 'no_pmf', source_ids: [''] },
+        { label: 'competition', source_ids: ['   '] },
+      ],
+      ['', '   '],
+    ),
+    1,
+  )
 })
 
 test('temporal helpers filter backtest sources and flag leakage', () => {
@@ -338,6 +371,20 @@ test('temporal helpers filter backtest sources and flag leakage', () => {
     outcomeRevealingIds: ['OUTCOME', 'BOTH'],
     unknownIds: ['MISSING'],
   })
+
+  // Duplicate source IDs: a later clean entry must never mask an earlier leaky entry
+  const duplicateLeakySources: SupportingSource[] = [
+    makeSource({ id: 'DUP_POST', available_at_cutoff: false, reveals_outcome: false }),
+    makeSource({ id: 'DUP_POST', available_at_cutoff: true, reveals_outcome: false }),
+    makeSource({ id: 'DUP_OUT', available_at_cutoff: true, reveals_outcome: true }),
+    makeSource({ id: 'DUP_OUT', available_at_cutoff: true, reveals_outcome: false }),
+  ]
+  assert.deepEqual(checkTemporalLeakage(['DUP_POST', 'DUP_OUT'], duplicateLeakySources), {
+    leaked: true,
+    postCutoffIds: ['DUP_POST'],
+    outcomeRevealingIds: ['DUP_OUT'],
+    unknownIds: [],
+  })
 })
 
 test('temporal citationValidity validates existence and http(s) URLs', () => {
@@ -362,6 +409,13 @@ test('temporal citationValidity validates existence and http(s) URLs', () => {
   )
   assert.equal(citationValidity(['OK_HTTPS', 'OK_HTTP'], sources), 1)
   assert.equal(citationValidity(['MISSING'], sources), 0)
+
+  // Duplicate source IDs: a later valid URL must never mask an earlier invalid URL
+  const duplicateUrlSources: SupportingSource[] = [
+    makeSource({ id: 'DUP', url: 'javascript:alert(1)' }),
+    makeSource({ id: 'DUP', url: 'https://example.com/clean' }),
+  ]
+  assert.equal(citationValidity(['DUP'], duplicateUrlSources), 0)
 })
 
 test('manifest helpers hash, count records, build, and verify manifests', () => {

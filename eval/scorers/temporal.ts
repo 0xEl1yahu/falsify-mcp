@@ -42,14 +42,24 @@ export function filterBacktestSources(sources: SupportingSource[]): SupportingSo
   )
 }
 
+function groupSourcesById(sources: SupportingSource[]): Map<string, SupportingSource[]> {
+  const byId = new Map<string, SupportingSource[]>()
+  for (const source of sources) {
+    const existing = byId.get(source.id)
+    if (existing !== undefined) {
+      existing.push(source)
+    } else {
+      byId.set(source.id, [source])
+    }
+  }
+  return byId
+}
+
 export function checkTemporalLeakage(
   citedSourceIds: string[],
   sources: SupportingSource[],
 ): TemporalLeakageResult {
-  const sourceById = new Map<string, SupportingSource>()
-  for (const source of sources) {
-    sourceById.set(source.id, source)
-  }
+  const sourcesById = groupSourcesById(sources)
 
   const postCutoffSeen = new Set<string>()
   const outcomeRevealingSeen = new Set<string>()
@@ -60,19 +70,22 @@ export function checkTemporalLeakage(
   const unknownIds: string[] = []
 
   for (const id of citedSourceIds) {
-    const source = sourceById.get(id)
-    if (source === undefined) {
+    const entries = sourcesById.get(id)
+    if (entries === undefined || entries.length === 0) {
       if (!unknownSeen.has(id)) {
         unknownSeen.add(id)
         unknownIds.push(id)
       }
       continue
     }
-    if (source.available_at_cutoff === false && !postCutoffSeen.has(id)) {
+    if (entries.some((source) => source.available_at_cutoff === false) && !postCutoffSeen.has(id)) {
       postCutoffSeen.add(id)
       postCutoffIds.push(id)
     }
-    if (source.reveals_outcome === true && !outcomeRevealingSeen.has(id)) {
+    if (
+      entries.some((source) => source.reveals_outcome === true) &&
+      !outcomeRevealingSeen.has(id)
+    ) {
       outcomeRevealingSeen.add(id)
       outcomeRevealingIds.push(id)
     }
@@ -92,15 +105,16 @@ export function citationValidity(
 ): number | null {
   if (citedSourceIds.length === 0) return null
 
-  const sourceById = new Map<string, SupportingSource>()
-  for (const source of sources) {
-    sourceById.set(source.id, source)
-  }
+  const sourcesById = groupSourcesById(sources)
 
   let validCount = 0
   for (const id of citedSourceIds) {
-    const source = sourceById.get(id)
-    if (source !== undefined && isValidHttpUrl(source.url)) {
+    const entries = sourcesById.get(id)
+    if (
+      entries !== undefined &&
+      entries.length > 0 &&
+      entries.every((source) => isValidHttpUrl(source.url))
+    ) {
       validCount += 1
     }
   }

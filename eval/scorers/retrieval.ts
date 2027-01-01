@@ -108,6 +108,9 @@ export function ndcgAtK(
   for (let i = 0; i < idealGrades.length; i += 1) {
     idcg += dcgGain(idealGrades[i], i)
   }
+  if (!Number.isFinite(idcg)) {
+    throw new RangeError(`Non-finite IDCG@${k} produced: ${String(idcg)}`)
+  }
 
   if (idcg === 0) return null
 
@@ -116,6 +119,9 @@ export function ndcgAtK(
   for (let i = 0; i < topK.length; i += 1) {
     const grade = relevanceMap.get(topK[i]) ?? 0
     dcg += dcgGain(grade, i)
+  }
+  if (!Number.isFinite(dcg)) {
+    throw new RangeError(`Non-finite DCG@${k} produced: ${String(dcg)}`)
   }
 
   const score = dcg / idcg
