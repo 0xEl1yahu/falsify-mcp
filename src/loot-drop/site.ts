@@ -8,6 +8,7 @@ const categoryCacheTtlMs = 15 * 60 * 1000
 const MAX_CACHE_ENTRIES = 256
 const categoryCache = new Map<string, { stats: CategoryStats; expiresAt: number }>()
 const inFlightCategories = new Map<string, Promise<CategoryStats>>()
+let categoryCacheGeneration = 0
 const canonicalCauseMap = new Map<string, Cause>(CAUSES.map((c) => [c.toLowerCase(), c]))
 const BLOCK_TAGS = new Set([
   'p',
@@ -94,10 +95,7 @@ export function htmlText(html: string) {
     if (lt > i) out.push(html.slice(i, lt))
     if (html.startsWith('<!--', lt)) {
       const endComment = html.indexOf('-->', lt + 4)
-      if (endComment === -1) {
-        out.push(html.slice(lt))
-        break
-      }
+      if (endComment === -1) break
       i = endComment + 3
       continue
     }
@@ -117,10 +115,7 @@ export function htmlText(html: string) {
       nextChar === '>' || nextChar === '/' || nextChar === ' ' || /\s/.test(nextChar)
     if (!isClosing && hasBoundary && SKIP_TAGS.has(tagName)) {
       const end = findClosingTagEnd(html, tagName, gt + 1)
-      if (end === -1) {
-        out.push(html.slice(lt))
-        break
-      }
+      if (end === -1) break
       i = end
       continue
     }
@@ -164,8 +159,8 @@ export function parseStats(text: string, url: string): CategoryStats {
     url,
     failures: failureCount,
     sharesPercent: shares,
-    capital: text.match(/(\$[\d,]+(?:\.\d+)?[KMB]?)\s+capital burned/i)?.[1] || null,
-    averageYears: text.match(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*yr\s+avg lifespan/i)?.[1] || null,
+    capital: text.match(/(\$[\d]+(?:,\d{3})*(?:\.\d+)?[KMB]?)\s+capital burned/i)?.[1] || null,
+    averageYears: text.match(/(?:^|[^\d.-])(\d+(?:\.\d+)?)\s*yr\s+avg lifespan/i)?.[1] || null,
   }
 }
 
@@ -230,6 +225,7 @@ export function categoryUrl(category: string) {
 }
 
 export function clearCategoryCache() {
+  categoryCacheGeneration += 1
   categoryCache.clear()
   inFlightCategories.clear()
 }
@@ -264,9 +260,12 @@ export async function readCategory(
     const pending = inFlightCategories.get(url)
     if (pending) return pending
   }
+  const generation = categoryCacheGeneration
   const load = (async () => {
     const stats = parseStats(htmlText(await (get ?? httpReader())(url)), url)
-    if (useCache) setCategoryCache(url, stats, performance.now())
+    if (useCache && generation === categoryCacheGeneration) {
+      setCategoryCache(url, stats, performance.now())
+    }
     return stats
   })()
   if (useCache) {

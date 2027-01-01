@@ -197,14 +197,33 @@ test('site: SMALL_SAMPLE_THRESHOLD, parseStats boundaries, negative percentages,
   assert.equal(afterBad.capital, null)
   assert.equal(afterBad.averageYears, null)
 
+  // Malformed capital values and negative/leading-dot averageYears return null
+  for (const badCapital of ['$,', '$,,,', '$1,', '$1,2']) {
+    const parsed = parseStats(`10 failures\nCompetition 100%\n${badCapital} capital burned`, url)
+    assert.equal(parsed.capital, null, badCapital)
+  }
+  const goodCapital = parseStats('10 failures\nCompetition 100%\n$1,234.50M capital burned', url)
+  assert.equal(goodCapital.capital, '$1,234.50M')
+  assert.equal(
+    parseStats('10 failures\nCompetition 100%\n-1 yr avg lifespan', url).averageYears,
+    null,
+  )
+
+  // Unclosed comments and skip tags discard their trailing raw content
+  assert.equal(htmlText('<div>keep</div><!-- unclosed secret'), 'keep')
+  assert.equal(htmlText('<div>keep</div><script>alert(1)'), 'keep')
+  assert.equal(htmlText('<div>keep</div><style>body{color:red}'), 'keep')
+  assert.equal(htmlText('<div>keep</div><noscript>fallback'), 'keep')
+
   // riskIndex rejects negative percentages via distributionError
   assert.equal(riskIndex({}, afterBad).weighted, null)
 
   // Linear-time behavior on 4 MB adversarial HTML/text
-  const adversarial = '<!--'.repeat(200_000) + '<script>'.repeat(100_000) + 'a '.repeat(200_000)
+  const adversarial =
+    'hello ' + '<!--'.repeat(200_000) + '<script>'.repeat(100_000) + 'a '.repeat(200_000)
   const start = performance.now()
   const extracted = htmlText(adversarial)
-  assert.ok(extracted.length > 0)
+  assert.equal(extracted, 'hello')
   assert.throws(() => parseStats(extracted, url), /Missing category data/)
   assert.ok(performance.now() - start < 2_000)
 })
@@ -284,5 +303,38 @@ test('site: httpReader cancels body on 3xx/non-2xx, rejects invalid UTF-8, honor
   }
   await readCategory('cat-0', getHtml, true)
   assert.equal(firstCalls, 2)
+  clearCategoryCache()
+})
+
+test('site: stale in-flight readCategory does not repopulate categoryCache after clearCategoryCache', async () => {
+  clearCategoryCache()
+  let releaseStale!: () => void
+  const staleGate = new Promise<void>((resolve) => {
+    releaseStale = resolve
+  })
+  const stalePromise = readCategory(
+    'Energy',
+    async () => {
+      await staleGate
+      return '<div>10 FAILURES</div><div>Competition 100%</div>'
+    },
+    true,
+  )
+  clearCategoryCache()
+  releaseStale()
+  const stale = await stalePromise
+  assert.equal(stale.failures, 10)
+
+  let freshCalls = 0
+  const fresh = await readCategory(
+    'Energy',
+    async () => {
+      freshCalls++
+      return '<div>99 FAILURES</div><div>Competition 100%</div>'
+    },
+    true,
+  )
+  assert.equal(freshCalls, 1)
+  assert.equal(fresh.failures, 99)
   clearCategoryCache()
 })

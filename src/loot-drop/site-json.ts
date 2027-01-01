@@ -52,6 +52,7 @@ const exploreCache = new Map<string, CacheEntry<number>>()
 let inFlightArticles: Promise<ArticlesPayload> | null = null
 let inFlightDatabaseStats: Promise<DatabaseStatsPayload> | null = null
 const inFlightExplore = new Map<string, Promise<number>>()
+let cacheGeneration = 0
 
 export interface SiteJsonDeps {
   fetcher?: typeof fetch
@@ -148,6 +149,7 @@ export async function fetchSiteJson(
 }
 
 export function clearSiteJsonCache(): void {
+  cacheGeneration += 1
   articlesCache = null
   databaseStatsCache = null
   exploreCache.clear()
@@ -201,13 +203,16 @@ async function getArticles(
     }
     if (inFlightArticles) return inFlightArticles
   }
+  const generation = cacheGeneration
   const load = (async () => {
     const raw = await fetchSiteJson(ARTICLES_URL, timeoutMs, fetcher, signal)
     if (!isRecord(raw) || !isRecord(raw.articles)) {
       throw Error('Invalid product-type-articles payload')
     }
     const payload: ArticlesPayload = { generatedAt: raw.generatedAt, articles: raw.articles }
-    if (useCache) articlesCache = { value: payload, expiresAt: performance.now() + CACHE_TTL_MS }
+    if (useCache && generation === cacheGeneration) {
+      articlesCache = { value: payload, expiresAt: performance.now() + CACHE_TTL_MS }
+    }
     return payload
   })()
   if (useCache) {
@@ -234,12 +239,13 @@ async function getDatabaseStats(
     }
     if (inFlightDatabaseStats) return inFlightDatabaseStats
   }
+  const generation = cacheGeneration
   const load = (async () => {
     const raw = await fetchSiteJson(DATABASE_STATS_URL, timeoutMs, fetcher, signal)
     if (!isRecord(raw)) throw Error('Invalid database-stats payload')
     // Intentionally ignore marketDistribution (broken upstream: all zeros).
     const payload: DatabaseStatsPayload = { topCauses: raw.topCauses }
-    if (useCache) {
+    if (useCache && generation === cacheGeneration) {
       databaseStatsCache = { value: payload, expiresAt: performance.now() + CACHE_TTL_MS }
     }
     return payload
@@ -273,6 +279,7 @@ async function getExploreCount(
     const pending = inFlightExplore.get(cacheKey)
     if (pending) return pending
   }
+  const generation = cacheGeneration
   const load = (async () => {
     const url = `${DATABASE_EXPLORE_URL}?productType=${encodeURIComponent(queryName)}&pageSize=1`
     const raw = await fetchSiteJson(url, timeoutMs, fetcher, signal)
@@ -284,7 +291,9 @@ async function getExploreCount(
     ) {
       throw Error('Invalid database-explore total')
     }
-    if (useCache) setExploreCache(cacheKey, raw.total, performance.now())
+    if (useCache && generation === cacheGeneration) {
+      setExploreCache(cacheKey, raw.total, performance.now())
+    }
     return raw.total
   })()
   if (useCache) {
@@ -332,6 +341,22 @@ function parseRelatedTypes(raw: unknown): RelatedType[] {
   return items
 }
 
+function parseAvgLifespan(value: unknown): string | null {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0 ? String(value) : null
+  }
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  if (/^[+-]?(?:nan|infinity)$/i.test(trimmed)) return null
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(trimmed)) {
+    if (trimmed.startsWith('-')) return null
+    const num = Number(trimmed)
+    return Number.isFinite(num) && num >= 0 ? trimmed : null
+  }
+  return trimmed
+}
+
 function parseArticleStats(article: Record<string, unknown>, url: string): CategoryStats {
   const meta = article.meta
   if (!isRecord(meta)) throw Error('Missing article meta')
@@ -357,12 +382,7 @@ function parseArticleStats(article: Record<string, unknown>, url: string): Categ
     typeof meta.totalBurnedFormatted === 'string' && meta.totalBurnedFormatted.trim()
       ? meta.totalBurnedFormatted.trim()
       : null
-  const averageYears =
-    typeof meta.avgLifespan === 'string' && meta.avgLifespan.trim()
-      ? meta.avgLifespan.trim()
-      : typeof meta.avgLifespan === 'number' && Number.isFinite(meta.avgLifespan)
-        ? String(meta.avgLifespan)
-        : null
+  const averageYears = parseAvgLifespan(meta.avgLifespan)
   const stats: CategoryStats = { url, failures: meta.count, sharesPercent, capital, averageYears }
   const issue = distributionError(stats)
   if (issue) throw Error(issue)
@@ -380,7 +400,8 @@ export async function readCategoryBundle(
   const primaryTimeoutMs = deps.primaryTimeoutMs ?? DEFAULT_PRIMARY_TIMEOUT_MS
   const softTimeoutMs = deps.softTimeoutMs ?? DEFAULT_SOFT_TIMEOUT_MS
   const initialExploreName = category.trim()
-  const deferExplore = initialExploreName === slug
+  const deferExplore = initialExploreName.toLowerCase() === slug
+  const bundleGeneration = cacheGeneration
 
   const articlesPromise = getArticles(fetcher, primaryTimeoutMs, useCache, deps.signal)
   const dbStatsPromise = getDatabaseStats(fetcher, softTimeoutMs, useCache, deps.signal)
@@ -437,6 +458,7 @@ export async function readCategoryBundle(
 
   const metaName =
     isRecord(article.meta) && typeof article.meta.name === 'string' ? article.meta.name.trim() : ''
+  const followUpUseCache = useCache && bundleGeneration === cacheGeneration
   const [dbStatsResult, exploreResult] = await Promise.allSettled([
     dbStatsPromise,
     explorePromise ??
@@ -444,7 +466,7 @@ export async function readCategoryBundle(
         metaName || initialExploreName,
         fetcher,
         softTimeoutMs,
-        useCache,
+        followUpUseCache,
         deps.signal,
       ),
   ])
@@ -477,7 +499,13 @@ export async function readCategoryBundle(
   let liveCount: number | null = null
   if (!deferExplore && metaName && metaName.toLowerCase() !== initialExploreName.toLowerCase()) {
     try {
-      liveCount = await getExploreCount(metaName, fetcher, softTimeoutMs, useCache, deps.signal)
+      liveCount = await getExploreCount(
+        metaName,
+        fetcher,
+        softTimeoutMs,
+        followUpUseCache,
+        deps.signal,
+      )
     } catch (e) {
       enrichmentWarnings.push('database-explore unavailable: ' + errorMessage(e))
     }

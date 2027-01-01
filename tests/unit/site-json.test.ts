@@ -483,6 +483,12 @@ test('slug input avoids redundant second database-explore call', async () => {
   assert.equal(bundle.liveCount, 82)
   assert.equal(bundle.freshnessGap, 2)
   assert.deepEqual(bundle.enrichmentWarnings, [])
+
+  // Mixed-case slug also avoids a redundant second explore call
+  exploreQueries.length = 0
+  const mixed = await readCategoryBundle('Developer-Tools', { fetcher })
+  assert.deepEqual(exploreQueries, ['Developer Tools'])
+  assert.equal(mixed.liveCount, 82)
 })
 
 test('sanitizes playbook/relatedTypes/avgLifespan and emits empty topCauses and negative freshnessGap warnings', async () => {
@@ -609,4 +615,90 @@ test('fetchSiteJson cancels body on 3xx/non-2xx, rejects invalid UTF-8, and hono
     /caller cancelled/i,
   )
   assert.equal(abortedObserved, true)
+})
+
+test('stale in-flight requests do not repopulate site-json caches after clearSiteJsonCache', async () => {
+  clearSiteJsonCache()
+  let releaseStale!: () => void
+  const staleGate = new Promise<void>((resolve) => {
+    releaseStale = resolve
+  })
+  const staleFetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    await staleGate
+    if (url === articlesUrl) {
+      return jsonResponse({
+        generatedAt: '2020-01-01T00:00:00Z',
+        articles: {
+          saas: {
+            meta: {
+              name: 'SaaS',
+              slug: 'saas',
+              count: 10,
+              codBreakdown: [{ cause: 'Competition', count: 10, percentage: 100 }],
+            },
+          },
+        },
+      })
+    }
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 10 }] })
+    }
+    return jsonResponse({ total: 10 })
+  }
+
+  const stalePromise = readCategoryBundle('SaaS', { fetcher: staleFetcher, useCache: true })
+  clearSiteJsonCache()
+  releaseStale()
+  const stale = await stalePromise
+  assert.equal(stale.stats.failures, 10)
+
+  const freshCounts = new Map<string, number>()
+  const freshFetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    freshCounts.set(url, (freshCounts.get(url) ?? 0) + 1)
+    if (url === articlesUrl) return jsonResponse(baseArticlesPayload())
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 100 }] })
+    }
+    return jsonResponse({ total: 107 })
+  }
+
+  const fresh = await readCategoryBundle('SaaS', { fetcher: freshFetcher, useCache: true })
+  assert.equal(fresh.stats.failures, 100)
+  assert.equal(fresh.globalCanonicalTotal, 100)
+  assert.equal(fresh.liveCount, 107)
+  assert.equal(freshCounts.get(articlesUrl), 1)
+  assert.equal(freshCounts.get(dbStatsUrl), 1)
+  assert.equal(freshCounts.get(`${origin}/api/database-explore?productType=SaaS&pageSize=1`), 1)
+})
+
+test('avgLifespan rejects negative numbers and non-finite or negative numeric strings', async () => {
+  clearSiteJsonCache()
+  const badValues: unknown[] = [-2, '-2.5', 'NaN', 'Infinity', '-Infinity', '+Infinity', '-0']
+  const articles: Record<string, unknown> = {}
+  badValues.forEach((avgLifespan, idx) => {
+    articles[`bad-${idx}`] = {
+      meta: {
+        name: `Bad ${idx}`,
+        slug: `bad-${idx}`,
+        count: 50,
+        avgLifespan,
+        codBreakdown: [{ cause: 'Competition', count: 50, percentage: 100 }],
+      },
+    }
+  })
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input)
+    if (url === articlesUrl) return jsonResponse({ generatedAt: '2026-04-01', articles })
+    if (url === dbStatsUrl) {
+      return jsonResponse({ topCauses: [{ cause: 'Competition', count: 50 }] })
+    }
+    return jsonResponse({ total: 50 })
+  }
+
+  for (let i = 0; i < badValues.length; i++) {
+    const bundle = await readCategoryBundle(`bad-${i}`, { fetcher })
+    assert.equal(bundle.stats.averageYears, null, String(badValues[i]))
+  }
 })
