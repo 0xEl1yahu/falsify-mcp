@@ -1,0 +1,48 @@
+{
+  "run_id": "2027-01-02-baseline-E3-backtest-dev",
+  "status": "ineligible",
+  "excluded_cases": [
+    {
+      "case_id": "F08",
+      "category": "Marketplace",
+      "assessment_cutoff": "2022-01-27",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2022-01-27); fail-closed policy excludes historical E3 scoring."
+    },
+    {
+      "case_id": "F09",
+      "category": "Marketplace",
+      "assessment_cutoff": "2021-04-25",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2021-04-25); fail-closed policy excludes historical E3 scoring."
+    },
+    {
+      "case_id": "F18",
+      "category": "Hardware",
+      "assessment_cutoff": "2016-03-31",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2016-03-31); fail-closed policy excludes historical E3 scoring."
+    },
+    {
+      "case_id": "C01",
+      "category": "Developer Tools",
+      "assessment_cutoff": "2021-01-28",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2021-01-28); fail-closed policy excludes historical E3 scoring."
+    },
+    {
+      "case_id": "C03",
+      "category": "Marketplace",
+      "assessment_cutoff": "2016-06-22",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2016-06-22); fail-closed policy excludes historical E3 scoring."
+    },
+    {
+      "case_id": "C04",
+      "category": "Developer Tools",
+      "assessment_cutoff": "2023-11-28",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2023-11-28); fail-closed policy excludes historical E3 scoring."
+    }
+  ]
+}

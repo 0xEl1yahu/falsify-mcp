@@ -1,0 +1,20 @@
+{
+  "run_id": "2027-01-02-baseline-E3-backtest-control",
+  "status": "ineligible",
+  "excluded_cases": [
+    {
+      "case_id": "M01",
+      "category": "Marketplace",
+      "assessment_cutoff": "2011-07-25",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2011-07-25); fail-closed policy excludes historical E3 scoring."
+    },
+    {
+      "case_id": "M02",
+      "category": "Financial & Fintech",
+      "assessment_cutoff": "2013-12-12",
+      "lootdrop_static_snapshot_date": "2026-02-12T20:46:44.988Z",
+      "excluded_reason": "Post-cutoff Loot Drop snapshot (2026-02-12T20:46:44.988Z > 2013-12-12); fail-closed policy excludes historical E3 scoring."
+    }
+  ]
+}

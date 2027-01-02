@@ -1,0 +1,13 @@
+{
+  "genuine_model_run": false,
+  "status": "ineligible",
+  "reason": "No verified pre-cutoff Loot Drop historical snapshots exist (live staticSnapshotDate is 2026-02-12T20:46:44.988Z across all categories, after all cutoffs). Fail-closed per AGENTS.md §5; zero synthesised stats, zero claimed lift.",
+  "n_cases": 2,
+  "n_eligible": 0,
+  "n_excluded": 2,
+  "mean_risk_score": null,
+  "macro_f1": null,
+  "mean_precision_at_5": null,
+  "mean_recall_at_5": null,
+  "mean_ndcg_at_5": null
+}

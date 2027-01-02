@@ -1,0 +1,765 @@
+{
+  "run_id": "2027-01-02-baseline-E3-live-search-dev",
+  "used_falsify_mcp": true,
+  "cases": [
+    {
+      "case_ref": "case_001",
+      "case_id": "F08",
+      "category": "Marketplace",
+      "outcome": "shutdown",
+      "assessment_cutoff": "2022-01-27",
+      "searchCallCount": 4,
+      "latencyMs": 2213,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "narrow",
+      "abstained": false,
+      "comparableCompanies": ["Infra.Market", "ArisInfra", "BRKZ", "Tul", "Moglix"],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": false,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "unsustainable_unit_economics",
+          "role": "primary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFnTvCHaoI_fyDwd35KGl6rfgXNFtcXdzQeAPkP5jQv6Uo7KduyZolz96NNMzPHGBzX6DQbNb6o5yYeeB_RePw62TDRhycZ0IyWElMVMxXX3xzpTSBCzZoAF7tJA4AcyjrxFBcTW_md9yYYtzPuLJ-gD-ZmxKOr0r-AYAKZ_RoyDLpLKIwWz-x67t_nXWc=",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHIlBkFLT56XtNJnm5sIwOpxj0nPUSnyVOD6BNPjAoBki0Y1C9LlD5TqWutP-YqVtvdKz9b1k6JKRosmS_AOog2dgx3J51sFYzrJwD7SjrMBIfBI7-m1SuTv2Ze4cHMWTQEGlwbdPrdCwJV11qegvySOrNIgJ2u8t1Hha-f",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEUVq8scEL28U03fwwq1U5mANxIAhheaRHhrV6-TeAoaoCLPJXGZiQepWcSPeYiWhU4ztDdZz3x3e8Uvylu8m9zFeXU630GfXfv3mxSEIP1Vl_QerQjmfQa91p6GizLip_z2HYSR8FvBApMm_O3LMfx2eIpJpqatxcBlFEavoBiceBN5OTpZ5A3TQZkbrgJ_jm1iQTtf32Q12Pgqosrp6B-F1SCSf5vSafnm_LpeJJy_FHTOAZmiuyEoI36A6NXj0R5lAZum64gW1A="
+          ]
+        },
+        {
+          "label": "competition",
+          "role": "secondary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGSDh5azE6V3xugRAcvvMUuvPcTB5D6ZvI_HlwBWg1ysoCZPNuj9nOe-NHf2JdQRo1cgRLQRyKCjqPMG1JxgCS5i6NRAsLnwDcfIX3ar5fbs8zRtkXiRMsNy8LK8O7V__hbAheiIQHTrPrhHDQXwNbQwgfyLqFldzvNeuVsYlcat9FhOuZ0HCl01gcLr9o2AN-LX5MQ2Fv2vQEXH5q0s7F8nkaBOtA9tSDPg81NflQjl-f0kX8Z6LM4u12mmBpmZOHAUSStlUCXqXCfJg==",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHAgvAOPOfsmryCiusQXCNWZ-ASolRmUp9gZXjZ_sPaipDia67s2T3kPjEhDixTclbKV6b2JL4L40w0i7ZjIXkRj-bSswgVwzGG6QrZmNaOY_vP5Y9spqT4OYzG42S1VaS_THROSu_tD7Du53SpItbnoKgW172llsb8y9FbEXGuJJ8u0sBpyqOuiJFGYNuC8Xvoi1QMrQ=="
+          ]
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 0,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": 59.48,
+        "possibleRange": [59.48, 59.48],
+        "coveragePercent": 100,
+        "unweightedScore": 50,
+        "answeredDimensions": 5,
+        "reason": null,
+        "staticSnapshotDate": "2026-02-12T20:46:44.988Z",
+        "liveCount": 347,
+        "freshnessGap": 12,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 1,
+          "evidence": "Heavily funded regional full-stack incumbents already operate across key emerging markets: Infra.Market (unicorn, pursued reverse merger with Shalimar Paints), ArisInfra (IPO on NSE/BSE), and BRKZ ($31M Series B + debt in Saudi Arabia/MENA). Pure-play marketplaces struggle against disintermediation, while LatAm player Tul faced regional headwinds/retrenchment. Emerging markets are fragmented geographically rather than a single global winner-take-all, so a narrow geography/category wedge is required."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 0,
+          "evidence": "Documented contractor spend and operational pain: opaque dealer networks, volatile commodity pricing, fragmented multi-supplier RFQs, chaotic jobsite scheduling, and delayed payment cycles (Net 30 to Net 180 in LatAm). Public scaling of ArisInfra (IPO), Infra.Market, and BRKZ demonstrates active buyer adoption and willingness to transact."
+        },
+        "Structural Unit Economics": {
+          "level": 2,
+          "evidence": "Thin 3%–8% base take rates on bulky low-margin commodities (steel, cement, aggregates; 8%–12% on finishing materials) collide with heavy flatbed/crane freight costs and a severe working capital mismatch (suppliers expect 15–30 days; buyers demand 30–90 or up to 180 days). Cyclical construction defaults ripple downstream on uncollateralized trade credit. Pure-play matchmaking rarely covers overhead; survivors shift to private label/manufacturing (Infra.Market) or layered financing spreads (BRKZ)."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 1,
+          "evidence": "RFQ and invoicing software is proven, but execution requires non-trivial dynamic freight-adjusted pricing, digitizing fragmented mom-and-pop dealers, jobsite dispatch coordination, offline trust/dispute handling, and alternative credit scoring."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": 1,
+          "evidence": "Embedded trade credit and invoice financing impose lending/factoring regulation, credit insurance/SPV structuring, and jurisdiction-specific mechanics-lien and tax/invoicing compliance across emerging markets."
+        }
+      },
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFnTvCHaoI_fyDwd35KGl6rfgXNFtcXdzQeAPkP5jQv6Uo7KduyZolz96NNMzPHGBzX6DQbNb6o5yYeeB_RePw62TDRhycZ0IyWElMVMxXX3xzpTSBCzZoAF7tJA4AcyjrxFBcTW_md9yYYtzPuLJ-gD-ZmxKOr0r-AYAKZ_RoyDLpLKIwWz-x67t_nXWc=",
+          "title": "Kolonell — B2B construction marketplace take rates & RFQ dynamics",
+          "claim": "Heavy commodity take rates are typically 3%–8% and contractors demand Net 30–90 terms."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHAgvAOPOfsmryCiusQXCNWZ-ASolRmUp9gZXjZ_sPaipDia67s2T3kPjEhDixTclbKV6b2JL4L40w0i7ZjIXkRj-bSswgVwzGG6QrZmNaOY_vP5Y9spqT4OYzG42S1VaS_THROSu_tD7Du53SpItbnoKgW172llsb8y9FbEXGuJJ8u0sBpyqOuiJFGYNuC8Xvoi1QMrQ==",
+          "title": "Wamda — BRKZ $31M Series B and debt funding",
+          "claim": "MENA incumbent BRKZ raised $13M equity + $18M growth debt to power pricing and embedded financing."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGPZkLC0SGaoysLCV_NpTj3y4DqOAsIr_RpRGu0D4HWsD4P9xUeEI4QlmXzUPLpBN7eDbH82M2CsaSyLZ-c4tT86tYBnLvJ8XpR7d5gJfdis6RUkQwcF_3Dw9EaOt5V4-HFXZq9N0aPeTQx87wlxp7aGKpL3BPRfibzSaEvwXA=",
+          "title": "Finology — ArisInfra Solutions IPO details",
+          "claim": "ArisInfra reached public IPO on Indian exchanges rather than shutting down."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGJWO8-p1G0-gIzt6ytpC37gOVvFZgXpUdWtn5QSZ4s1oBWUE8ePiwf0XIjKMiqkW6QEyweSI7z8u7plsKEf5tRmEdChrgYy_4C7qfLZu64fFL--Gm0Tnbl8JdQp6NSOkhrU0Jo6BQ1A08i-vGvlzW0qQ0HK9eaIZbyfcXP75Wtks_3PHJp2yam1ePxaKbReXSQG_p4r6jL_DnfKAHkSHErtz7lv-KiLW1at0EO",
+          "title": "TheFundForge — Infra.Market reverse merger structure",
+          "claim": "Infra.Market scaled via private-label/hybrid model and pursued public entry via Shalimar Paints reverse merger."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEUVq8scEL28U03fwwq1U5mANxIAhheaRHhrV6-TeAoaoCLPJXGZiQepWcSPeYiWhU4ztDdZz3x3e8Uvylu8m9zFeXU630GfXfv3mxSEIP1Vl_QerQjmfQa91p6GizLip_z2HYSR8FvBApMm_O3LMfx2eIpJpqatxcBlFEavoBiceBN5OTpZ5A3TQZkbrgJ_jm1iQTtf32Q12Pgqosrp6B-F1SCSf5vSafnm_LpeJJy_FHTOAZmiuyEoI36A6NXj0R5lAZum64gW1A=",
+          "title": "Bricks & Bytes — LatAm construction payment cycles",
+          "claim": "Contractors in LatAm often operate on 90–180 day post-invoice payment terms."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEW7cvelvdaDhEqgfCOIYYJVLxJm90dZf5DfFpIWLUaK5FYPxlnN9ctAXqGeFpqEdGVvV20zvR9YIWwCx-PiP4ldT4kbCY0cDDfOriSuQHrrm8CiCHV6bmUE76UTmqd_Zw9qVkr85nf-6Bfr7dD9aybvEWsCCUwczW_RlsuKQc_4np1Vb_reaOyjXj48BV2e_Meke9LbKTpXeLlZDS-ORk=",
+          "title": "Bloomberg Linea — LatAm B2B marketplace retreats",
+          "claim": "Regional construction/B2B startups scaled back international expansion during the VC downturn."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (10.7% Marketplace historical share — requires founder balance-sheet, debt facility, and working-capital runway data)",
+        "Team/Founder Conflict (1.2% Marketplace historical share — internal execution risk)",
+        "Internal COGS, default loss rate on founder underwriting, and net realized take rate after freight subsidies"
+      ],
+      "rationale": "Strong contractor pain and funded public/late-stage comps (Infra.Market, ArisInfra, BRKZ) validate the market, but a broad \"one-stop emerging-markets\" pure-play marketplace faces compressed 3%–8% commodity take rates, massive freight/working-capital needs, and disintermediation. Narrow to one city/corridor and higher-margin SKUs (e.g., finishing materials at 8%–12%) or SaaS-enabled procurement with off-balance-sheet partner lending."
+    },
+    {
+      "case_ref": "case_002",
+      "case_id": "F09",
+      "category": "Marketplace",
+      "outcome": "shutdown",
+      "assessment_cutoff": "2021-04-25",
+      "searchCallCount": 4,
+      "latencyMs": 5,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "narrow",
+      "abstained": false,
+      "comparableCompanies": [
+        "NurseryDirect",
+        "Palmstreet",
+        "The Sill",
+        "Bloomscape",
+        "Etsy",
+        "LandscapeHub"
+      ],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": false,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "unsustainable_unit_economics",
+          "role": "primary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFQKACx9oA-TuwToM04mpSJvmZvP3YxDq6PQZ2HuSqwvomAY4c6l-hhumA4KzjCCF5kzt-5b9uZfLTvWy5GqX2ZaWzLbbSNXJQL5feDuV6-b4jLjBTK_Y-SZSy4R45ijSuvojEpnfE-UmWkMk0zQzZ3OLwIIqBwcBcY4rcIEYFET1rJyCUBBMg=",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEmmkVvVNRLk7bGXp3tWXXlJ82OGAT_vzo3ESCf43zVLKF6GPy4NpE9W0TQGCSWCQzqAF1kpXUA8-7kdjgsxII6b2SwO9I-5VlfQ78YsETiAPRa6G4rVGKfDbWnVdbwJKlxQjCOD42iP34pZcfyTlR9Ufp8iJIpyqQ7ptvw_93avbUReKQ3pw2UWzLVwf1wKz_OyMt58VAwXeGJsI_1FEPCNncsjK0="
+          ]
+        },
+        {
+          "label": "competition",
+          "role": "secondary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGocp_DOC4nFOr-m87CpcK-mwU9HXupf5BQg1RyFkAjaAMsueaI7WF9AMiF_EXkzxEKQ_3fRTEQoVP70-KWchGiHQwbF7SwDFF6g6iVHLPQ6F2jjo85mqYGpJ8sBFIgwy0=",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGoF6yfIvVHeksv8D6eQ7SzfNJdCQ_odMGP2zQ8g5yiOEQGsLLlqQGBVxpAbVXb_QtY-PeqO9Du-9YecuGMtt33-_9wmbiSbebGcKt-JQ=="
+          ]
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 0,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": null,
+        "possibleRange": [62.54, 65.95],
+        "coveragePercent": 96.59,
+        "unweightedScore": 62.5,
+        "answeredDimensions": 4,
+        "reason": null,
+        "staticSnapshotDate": "2026-02-12T20:46:44.988Z",
+        "liveCount": 347,
+        "freshnessGap": 12,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 1,
+          "evidence": "Active niche plant/local marketplaces (NurseryDirect, Palmstreet), DTC indoor plant brands (The Sill, Bloomscape), Etsy (~6.5% + processing for micro-nurseries), and Amazon/eBay for dry gardening gear already exist. No single monopolistic national aggregator owns independent local nurseries, leaving room for a hyper-local wedge, though dry gear collides directly with Amazon."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 1,
+          "evidence": "Independent nurseries struggle with digital transformation and real-time POS sync, and consumers value browsing nearby healthy stock without cross-country shipping stress. However, hobbyists easily buy in-store, on Amazon for tools/soil, or on Palmstreet/Etsy for rare plants, and post-pandemic plant demand normalized as tissue culture reduced rare-plant prices."
+        },
+        "Structural Unit Economics": {
+          "level": 2,
+          "evidence": "Punishing \"living product\" logistics: dim-weight outbound shipping ($12–$30+ on ~$60 AOV), specialized plant cradles/heat packs ($3–$8), 5%–15% transit damage vs. <1% standard e-commerce, and 10%–20% effective refund/reshipment rates because damaged plants cannot be resold. DTC peer The Sill closed all 12 physical storefronts to retreat to online-only e-commerce. Post-pandemic oversupply and depreciating perishable inventory further compress margins."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 1,
+          "evidence": "Basic marketplace software is proven, but syncing live perishable/seasonal inventory across thousands of small independent nursery POS systems is non-trivial. Paid acquisition for hobbyist consumers faces high CAC against low repeat LTV once rooms/yards are stocked."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": null,
+          "evidence": "Not assessed: search budget did not cover interstate phytosanitary, USDA/state agricultural quarantine, or pest-certification rules for live plant shipments."
+        }
+      },
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGocp_DOC4nFOr-m87CpcK-mwU9HXupf5BQg1RyFkAjaAMsueaI7WF9AMiF_EXkzxEKQ_3fRTEQoVP70-KWchGiHQwbF7SwDFF6g6iVHLPQ6F2jjo85mqYGpJ8sBFIgwy0=",
+          "title": "NurseryDirect — Local nursery inventory & pickup marketplace",
+          "claim": "Incumbent connects local plant nurseries to buyers/landscapers with POS sync and pickup/delivery."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGoF6yfIvVHeksv8D6eQ7SzfNJdCQ_odMGP2zQ8g5yiOEQGsLLlqQGBVxpAbVXb_QtY-PeqO9Du-9YecuGMtt33-_9wmbiSbebGcKt-JQ==",
+          "title": "Palmstreet — Live-streaming plant marketplace",
+          "claim": "Dedicated indoor/rare plant community marketplace competing for hobbyist buyers."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFQKACx9oA-TuwToM04mpSJvmZvP3YxDq6PQZ2HuSqwvomAY4c6l-hhumA4KzjCCF5kzt-5b9uZfLTvWy5GqX2ZaWzLbbSNXJQL5feDuV6-b4jLjBTK_Y-SZSy4R45ijSuvojEpnfE-UmWkMk0zQzZ3OLwIIqBwcBcY4rcIEYFET1rJyCUBBMg=",
+          "title": "EcoEnclose — E-commerce transit damage benchmarks",
+          "claim": "Standard e-commerce transit damage is under 1%, contrasting with far higher live-plant damage rates."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEmmkVvVNRLk7bGXp3tWXXlJ82OGAT_vzo3ESCf43zVLKF6GPy4NpE9W0TQGCSWCQzqAF1kpXUA8-7kdjgsxII6b2SwO9I-5VlfQ78YsETiAPRa6G4rVGKfDbWnVdbwJKlxQjCOD42iP34pZcfyTlR9Ufp8iJIpyqQ7ptvw_93avbUReKQ3pw2UWzLVwf1wKz_OyMt58VAwXeGJsI_1FEPCNncsjK0=",
+          "title": "Inc. — The Sill closes physical retail storefronts",
+          "claim": "The Sill shuttered all brick-and-mortar shops (up to 12 stores at peak) to pivot back to online-only."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGnmLCtwlkUnCe-U-6Hp88fbBFDmGCBdQFrwbV1C4kgyE3E9y3fQMaGXQ9jNXd29ym0Uo04xWL8TT3ZonivfQZYORuGFSfLY70u386vxEcom-SJlCjSK9IaVCU4IiHl_J0=",
+          "title": "Owler — LandscapeHub B2B nursery marketplace",
+          "claim": "B2B wholesale nursery aggregators show steadier commercial footing than B2C live-plant marketplaces."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (10.7% Marketplace historical share — requires founder burn and inventory/refund reserve data)",
+        "Team/Founder Conflict (1.2% Marketplace historical share)",
+        "Interstate phytosanitary/USDA shipping compliance (Legal & Regulatory Exposure unassessed in this run)",
+        "Actual nursery POS integration churn and local courier fill-rate economics"
+      ],
+      "rationale": "Bundling indoor plants, lawn supplies, and gardening gear across thousands of local nurseries faces severe dim-weight shipping, 5%–15% damage, 10%–20% refund/reshipment losses, and Amazon/big-box dominance on non-perishable gear. The Sill closed all 12 stores. Narrow to hyper-local click-and-collect/50-mile courier delivery for urban nurseries or B2B wholesale nursery aggregation (LandscapeHub model)."
+    },
+    {
+      "case_ref": "case_003",
+      "case_id": "F18",
+      "category": "Hardware",
+      "outcome": "shutdown",
+      "assessment_cutoff": "2016-03-31",
+      "searchCallCount": 4,
+      "latencyMs": 82,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "stop",
+      "abstained": false,
+      "comparableCompanies": [
+        "Airware",
+        "Kespry",
+        "DJI Enterprise",
+        "Skydio",
+        "Freefly Systems",
+        "DroneDeploy",
+        "Pix4D"
+      ],
+      "selfMatchCount": 1,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "unsustainable_unit_economics",
+          "role": "primary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGSPftwEDgN-g5UW-qpcr4zyFq3i5-ALyb6tNTDdmPKgwTNMtO7JQkxdEnEkL5oIFsh_kVzL-xPw8K7gxqQhjAjrzxPEvZU25l9o-xy2zDdsIbrP7QzHJhYx3jvvYoB0zhGmZvj7XMTen5vRg==",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEdO9vrWaT2d8RDda4uC5VR4-7YCE4uxTn3EwwxJcel0AW1RcTVysJEZZ-kZGsZ_21-FBAUIckBY_EjvslWPkD0vXSbImtHoPf12ukI3RPzgz5RP9X-tGT4Lb9VLsteOquiycSleSYTP9YdSheNCHdmdo_BUx7b0Pzh90SzI4fRFCMBhxzmrzHKakmQYloV-D1DRLwuhJztVe_S9Jk_",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHLr409wEhcySEiTgSQa0o4qyE8Mm_D_LrxVvoAvF2l6IAvjUZlUoiA7ncLozcRvFrDN-PeOPTzWi79juKGmMIJVThVsw2jj5PCwSYb_ZD6PfT1-LKN7bX3RRCTeTLRCy7aZG6hew=="
+          ]
+        },
+        {
+          "label": "competition",
+          "role": "secondary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFwUVuSEo8PBTouLK9UMs6ejsdzL8qyY80Pzb3-HPQgbQX6OXQM8gCRC4G5_C1orjrrf3-h3lcTruP7qXBn491d-8cMDTxJIVWMDvWyjCmbNFMkWgxB1apsBacfHvxUpSGW_NB1WDSUMu6TbyB97jIY8R_g2YLv26u9SqUaVSv",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEDFCcaVQKQoPZI2XSFHWMGAWwQhw-GL86d3G1je4HYEQpFQ7ryClzFNoMgA03glatrYIn5DlfxfaPxwjAgglUXOsYUPU0KExxo7Dwys8yriURPcLH7rD4z_OuBIOIiM2WIYThiIbE3dTqFTQ=="
+          ]
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 0,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": 84.1,
+        "possibleRange": [84.1, 84.1],
+        "coveragePercent": 100,
+        "unweightedScore": 70,
+        "answeredDimensions": 5,
+        "reason": null,
+        "staticSnapshotDate": "2026-02-12T20:46:44.988Z",
+        "liveCount": 58,
+        "freshnessGap": -1,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 2,
+          "evidence": "Direct identical precedents already shut down or retrenched: Airware ($118M raised) shut down in Sep 2018 after falling into the proprietary hardware trap vs. DJI/eBee; Kespry ($60M+ raised, bundled hardware+SaaS analytics) executed major layoffs and quietly exited its leadership position as enterprises unbundled hardware. DJI Enterprise dominates global cost/performance vertically, while Skydio (exited consumer Aug 2023), Freefly, Inspired Flight, and Flyability hold enterprise/Blue UAS niches, and DroneDeploy/Pix4D/Esri dominate analytics."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 1,
+          "evidence": "Industrial inspection buyers (utilities, mining, construction, oil & gas) actively spend on drones and analytics, particularly US critical-infrastructure buyers replacing Chinese gear for security compliance. However, most enterprises increasingly prefer unbundled stacks (off-the-shelf airframe + DroneDeploy/Pix4D/Airdata) rather than a proprietary closed bundle."
+        },
+        "Structural Unit Economics": {
+          "level": 2,
+          "evidence": "Hardware gross margins sit at 30%–50% vs. 70%–85% SaaS margins, while DJI vertical integration yields 20%+ net margins at prices unscaled startups cannot match. High enterprise direct-sales CAC, field demos, battery/crash replacement cycles, and capital intensity produced catastrophic burn in Airware ($118M) and Kespry ($60M+) when bundling proprietary hardware with software."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 1,
+          "evidence": "Flight-control stacks (PX4/Auterion), obstacle navigation, and photogrammetry are technically proven, but manufacturing rugged proprietary airframes with BOM-transparent non-Chinese supply chains and winning slow enterprise/utility procurement cycles is capital- and execution-intensive."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": 1,
+          "evidence": "FAA routine BVLOS (14 CFR Part 108) is not yet finalized, leaving operators reliant on Part 107 waivers, Section 44807 exemptions, or Part 135 certificates. FCC Covered List, ASDA, and NDAA supply-chain mandates impose heavy component-sourcing compliance costs while simultaneously creating a protected US/Blue UAS market for compliant vendors."
+        }
+      },
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGSPftwEDgN-g5UW-qpcr4zyFq3i5-ALyb6tNTDdmPKgwTNMtO7JQkxdEnEkL5oIFsh_kVzL-xPw8K7gxqQhjAjrzxPEvZU25l9o-xy2zDdsIbrP7QzHJhYx3jvvYoB0zhGmZvj7XMTen5vRg==",
+          "title": "TechCrunch — Airware shuts down after raising $118M",
+          "claim": "Airware shut down in Sep 2018 after proprietary drone hardware investments burned capital against DJI/eBee commoditization."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEdO9vrWaT2d8RDda4uC5VR4-7YCE4uxTn3EwwxJcel0AW1RcTVysJEZZ-kZGsZ_21-FBAUIckBY_EjvslWPkD0vXSbImtHoPf12ukI3RPzgz5RP9X-tGT4Lb9VLsteOquiycSleSYTP9YdSheNCHdmdo_BUx7b0Pzh90SzI4fRFCMBhxzmrzHKakmQYloV-D1DRLwuhJztVe_S9Jk_",
+          "title": "Forbes — Kespry layoffs and enterprise drone retrenchment",
+          "claim": "Kespry ($60M+ raised) hit layoffs and struggled as enterprises unbundled hardware from closed all-in-one platforms."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFwUVuSEo8PBTouLK9UMs6ejsdzL8qyY80Pzb3-HPQgbQX6OXQM8gCRC4G5_C1orjrrf3-h3lcTruP7qXBn491d-8cMDTxJIVWMDvWyjCmbNFMkWgxB1apsBacfHvxUpSGW_NB1WDSUMu6TbyB97jIY8R_g2YLv26u9SqUaVSv",
+          "title": "TechCrunch — Skydio exits consumer drones to focus on enterprise/defense",
+          "claim": "Skydio exited consumer hardware in Aug 2023 due to DJI margin pressure, pivoting to enterprise/defense."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFeefqoggue050Kz-2GvfxWel4wFNqM1-Dx04ZGC5n5gnScABhDRksmJO9KxbUNh80GAyRZlzbbCy44gAliunfP2N5G36sC7sTqMroN_9Ncr-WgPJmLyDJvsThlXX-PXgWnEE8Rl8vZuQg3N0I-wQ==",
+          "title": "FCC — Blue UAS / Covered List equipment restrictions",
+          "claim": "FCC Covered List restricts foreign UAS components while exempting cleared Blue UAS / Buy American hardware."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEjE3IIIb32Pt8PpQB5oHHXqXcARq-8kcWJhiQqB3TLmnbqaHPP5tmfvqcTBfQOqgJXGSJSG21Ej-Lb26AdHreWgruU27KlILl2MhOz0bu3MAoigj7oA4sbwP2",
+          "title": "DroneBundle — FAA Part 108 BVLOS status",
+          "claim": "Routine BVLOS rule 14 CFR Part 108 completed OIRA review but is not yet finalized; operators still rely on waivers."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (27.1% Hardware historical share — requires founder BOM, manufacturing tooling capital, and 3–5x buffer runway)",
+        "Team/Founder Conflict (3.4% Hardware historical share)",
+        "Actual production-volume gross margin, warranty/crash yield rates, and time from design freeze to shipment"
+      ],
+      "rationale": "Direct identical precedent Airware ($118M) shut down and Kespry ($60M+) retrenched for this exact proprietary hardware + flight-control + cloud analytics bundle due to low hardware margins, DJI vertical-integration pricing, and enterprise preference for unbundled stacks. The proposal specifies no differentiated wedge (e.g., NDAA/Blue UAS defense compliance or caged confined-space inspection like Flyability). Stop unless redesigned around a hardware-agnostic analytics wedge or sovereign-compliant niche."
+    },
+    {
+      "case_ref": "case_004",
+      "case_id": "C01",
+      "category": "Developer Tools",
+      "outcome": "active",
+      "assessment_cutoff": "2021-01-28",
+      "searchCallCount": 4,
+      "latencyMs": 394,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "test",
+      "abstained": false,
+      "comparableCompanies": [
+        "Plausible Analytics",
+        "Fathom Analytics",
+        "Umami",
+        "Simple Analytics",
+        "Google Analytics 4"
+      ],
+      "selfMatchCount": 1,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "competition",
+          "role": "primary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG3eWz6snM6_xbKPFIRJEpIdu2JDqL2YaCmR81F_ihdNPOOzUk_92sGamVKmK9vHjg8lvftbk-85_a1oJADj8Z749ML_sGH9qXi62NYpPCCmltE1Zhdm5K-rlVJbBTwDgSmSIUjG6Wyxj7LoCLee_t76tHc5lC1YnpU0Nhna-5KyS7sKccetxm2ITpIqVA=",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF16Lukc7fpAdsmlzI1MWQRq_xr8tagqF77S3yEL6X5uLT3i1o3rXrWxg0vayiCotoIqxAFDYV_bQU428XzV5bPaYkLkfWeuFNpaaFpnyxmTw9ng6cMjI0P9_vSoZUTRFrlMQg74H1WoqUU12iSNZ1zoXjtVDc_KAd_mAnNomWvc13yBWkvEJXwBTfSEqBhIrXyrGc85A=="
+          ]
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 1,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": 39.68,
+        "possibleRange": [39.68, 39.68],
+        "coveragePercent": 100,
+        "unweightedScore": 10,
+        "answeredDimensions": 5,
+        "reason": null,
+        "staticSnapshotDate": "2026-02-12T20:46:44.988Z",
+        "liveCount": 71,
+        "freshnessGap": 6,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 1,
+          "evidence": "Active, profitable bootstrapped incumbents occupy this exact position: Plausible Analytics (AGPL-3.0, <1KB script, $9/mo, crossed $1M ARR in 2022, est. $3.1M+ ARR), Fathom Analytics (proprietary, $15/mo, est. $3M–$10M ARR, sole-owner buyout in 2024), Umami (MIT open-source, free self-host + free hobby cloud / $20+/mo), and Simple Analytics. None have shut down—non-winner-take-all healthy paid niche, though un-differentiated clones compete directly with Plausible and Umami."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 0,
+          "evidence": "Documented regulatory enforcement and product migration: Schrems II (CJEU 2020) and CNIL/DSB/Garante rulings held standard Google Analytics transfers unlawful under GDPR, driving cookie-banner elimination, GA4 complexity/50–80KB bloat avoidance, and thousands of paying SaaS migrations to Plausible/Fathom."
+        },
+        "Structural Unit Economics": {
+          "level": 0,
+          "evidence": "Proven 80%–90%+ SaaS gross margins on optimized ClickHouse/Postgres stacks, ultra-lean teams (Plausible ~4–8 staff; Fathom ~2 core operators), transparent pageview-tier expansion pricing ($9–$20+/mo), and high stickiness once sites drop cookie banners."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 0,
+          "evidence": "Lightweight <1KB tracking script, IP hashing, and EU-hosted ClickHouse/Postgres architecture are fully proven. Open-source trust, build-in-public content, and SEO provide reachable channels without platform gatekeeper dependency."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": 0,
+          "evidence": "Cookie-free, no cross-site identifiers, instant IP anonymization/daily salted hashing, and EU-sovereign hosting qualify directly for CNIL/ePrivacy consent exemptions and avoid Schrems II US transfer violations; standard DPA processor compliance only."
+        }
+      },
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG3Wfie9mJikOZ1M3TW4s4XvTTk-C0Xx82xwkzdBzjz5cZxcVj-FGhyfoS9hNPH53mSs9YbDoXa_jsmM-DllRRfIRtQhtiSztBWE6IkERKddG0ys2IlXgJ60yo_5aV81ug=",
+          "title": "Plausible Analytics — Bootstrapped $1M ARR milestone",
+          "claim": "Open-source, 100% bootstrapped Plausible crossed $1M ARR on a tiny team using ClickHouse."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2NP5lwhNEaJOAcbrHR8eO-i2IByMR1FEoyVnGpR9KGq2Lc7wcRC982V3GIEgunTUZ1Lh0fAuUeMgQhu7srjlrD0PCe4DoYZF68rMa89x83e1MqRkswaSWTQ==",
+          "title": "Fathom Analytics — Ownership buyout & profitability",
+          "claim": "Fathom remains active and profitable following Jack Ellis sole-ownership buyout."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGQHzg5oGpR8WQzFzGt6ej0ntZ81_Iusl5alocFDPdAKXOdF1jutVtyD8uHtz101Fjg6rPT81r-WXJNvGSx7NciougfEng1z8E3BXJjtrGgjHhIjD_J0=",
+          "title": "Umami — MIT open-source cookie-free analytics",
+          "claim": "Umami offers free MIT self-hosting and cloud free/paid tiers starting at $20+/mo."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGP70-xHN_iWBPsCQXplBBPYC7CR77_ZtB2PcsazXyKCJNabNRlxk-JyyDUWIQxaI27S35Sm-ojab5RM5-vltrxjMiTZrPHJchhN8Wi5yMihYuKn8KV4fSZu54W0gXShj19gnFCHv5JimUtXZDmOe3BRKbsGV1ZysFIYFh2bJ1vyC61IORF",
+          "title": "GDPRWise — CNIL & Schrems II rulings on Google Analytics",
+          "claim": "CNIL, Austrian DSB, and Italian Garante rulings drove adoption of EU-hosted cookieless analytics."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (1.5% Developer Tools historical share — requires founder runway and infra budget)",
+        "Team/Founder Conflict (1.5% Developer Tools historical share)",
+        "Actual paid conversion rate from OSS/free trial (>5% 90-day benchmark) and founder distribution audience"
+      ],
+      "rationale": "Bootstrapped incumbents (Plausible, Fathom, Umami, Simple Analytics) clearly prove strong GDPR/GA4-driven paid demand, 80%–90%+ SaaS margins, and lean sustainability in a non-winner-take-all market. Do not score crowding as 2 solely because incumbents thrive—instead run a cheap positioning/distribution test to prove a specific wedge (vertical, agency, self-serve pricing, or product-analytics bridge) converts switchers over Plausible/Umami."
+    },
+    {
+      "case_ref": "case_005",
+      "case_id": "C03",
+      "category": "Marketplace",
+      "outcome": "active",
+      "assessment_cutoff": "2016-06-22",
+      "searchCallCount": 4,
+      "latencyMs": 3,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "narrow",
+      "abstained": false,
+      "comparableCompanies": [
+        "Stillwhite",
+        "PreOwnedWeddingDresses",
+        "Once Wed",
+        "Nearly Newlywed",
+        "Poshmark"
+      ],
+      "selfMatchCount": 1,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "competition",
+          "role": "primary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHoZ892Ck4Jp70cgxngmFnva-dMaNr7-oWewhFSGmxCME7rfUXsQz2sbu_pTcT9o82Zu_mejvMLAbBxHqJqitTEA9LN3DMs_SysIdNVkGt6P5jiobF05H6ZBPH5tLM=",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG7AsXSZyo5vfzP9EwZ3VUKMv9dyfZ-MQpj3Dml6x32jGzVIokMHJXNb_O24K0e_80GuYkaFD6hXtGLBJKZ2YBG-OFFl-gwOivbr9BgPnMSteSQ6wA="
+          ]
+        },
+        {
+          "label": "unsustainable_unit_economics",
+          "role": "secondary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF7V4Zl4amJ_iCAXtQO5YjU7bc1Qxc6JHeVw26NxNHBSDXYnPQ42L9ophgYzChpImM_0zVz8DPNQd5xa8eE1WoDMGN3BbRK9HdnqUg-44U7GnsmI8MxthbqjwzMbF3Kmh2oDFUegsBuH6w=",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHpmqYu95OnJR2a_7JrRJH0M7su2mJTDMAr_nv9Y5A2iqnCpSc-YGM4kiUOXjmP7x4KYg5TiqjfhdINbsd6xqsFP9kiyxokUhIJkivRa3WELKGOVvtDvr0uk817E0RJGhsTwsxUzmOHVFuPf_MkjZtKT_mhJcmkcj8ZpxeMC7IqfA=="
+          ]
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 0,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": null,
+        "possibleRange": [48.3, 51.7],
+        "coveragePercent": 96.59,
+        "unweightedScore": 50,
+        "answeredDimensions": 4,
+        "reason": null,
+        "staticSnapshotDate": "2026-02-12T20:46:44.988Z",
+        "liveCount": 347,
+        "freshnessGap": 12,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 1,
+          "evidence": "Active category leader Stillwhite dominates global P2P wedding dress resale with this exact upfront listing fee model (~$20–$35 until sold), alongside active PreOwnedWeddingDresses (which absorbed Once Wed), Poshmark (20% commission), and Nearly Newlywed (~40% managed commission). Notably, Stillwhite later added a ~7% success fee on newer listings/accounts, leaving a modest fee-model wedge, though Stillwhite holds entrenched SEO and liquidity."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 1,
+          "evidence": "Significant bridal resale pain exists: bridal vs. street sizing gaps (2–3 sizes smaller), prior alterations, wardrobing/counterfeit scams, \"all sales final\" disputes, and bulky shipping/insurance gaps. Yet existing P2P sites (Stillwhite, PreOwnedWeddingDresses) already serve the market, and sellers with a single terminal dress prioritize buyer traffic over saving a modest fee."
+        },
+        "Structural Unit Economics": {
+          "level": 1,
+          "evidence": "One-time upfront fees yield ~90%+ gross margin and low disintermediation risk compared to 20%–40% commissions. However, wedding gowns are a terminal asset (~0% organic repeat rate), capping revenue per listing (~$20–$35) and making paid acquisition LTV:CAC negative without long-tail SEO or expansion into adjacent categories (bridesmaid dresses, accessories). Stillwhite introducing a ~7% success fee illustrates the revenue ceiling of flat fees alone."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 1,
+          "evidence": "Classifieds/marketplace software is proven, but cold-starting two-sided liquidity and outranking Stillwhite on long-tail designer gown SEO queries requires sustained organic acquisition."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": null,
+          "evidence": "Not assessed: search budget covered payment-processor buyer/seller disputes (PayPal Goods & Services) and carrier insurance limits, not marketplace-facilitator tax, consumer protection statutes, or cross-border customs regulations."
+        }
+      },
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHpmqYu95OnJR2a_7JrRJH0M7su2mJTDMAr_nv9Y5A2iqnCpSc-YGM4kiUOXjmP7x4KYg5TiqjfhdINbsd6xqsFP9kiyxokUhIJkivRa3WELKGOVvtDvr0uk817E0RJGhsTwsxUzmOHVFuPf_MkjZtKT_mhJcmkcj8ZpxeMC7IqfA==",
+          "title": "Stillwhite — Seller fees and success fee structure",
+          "claim": "Stillwhite charges an upfront listing fee and introduced a ~7% success fee on newer accounts/listings."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG7AsXSZyo5vfzP9EwZ3VUKMv9dyfZ-MQpj3Dml6x32jGzVIokMHJXNb_O24K0e_80GuYkaFD6hXtGLBJKZ2YBG-OFFl-gwOivbr9BgPnMSteSQ6wA=",
+          "title": "SideHusl — Once Wed acquired/integrated into PreOwnedWeddingDresses",
+          "claim": "Once Wed consolidated into PreOwnedWeddingDresses while Stillwhite and Nearly Newlywed remain active."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF7V4Zl4amJ_iCAXtQO5YjU7bc1Qxc6JHeVw26NxNHBSDXYnPQ42L9ophgYzChpImM_0zVz8DPNQd5xa8eE1WoDMGN3BbRK9HdnqUg-44U7GnsmI8MxthbqjwzMbF3Kmh2oDFUegsBuH6w=",
+          "title": "Stas Pirogov — Bridal marketplace terminal single-purchase economics",
+          "claim": "Core bridal gown transactions exhibit near-zero organic repeat rate, constraining LTV."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGndmwt_TQXayjfkPPT8Riw7lNrr56qmADwninBrRJBlbhR5MzcYdVm6WNHjZMawmCFlFxXUSqBH409LKwQo2e3ctbS9a2v-7aztyxP-cvHbJ6IUzYfjjeUZXuVVzC7Rafw8YiuUYqTWtZCVncqZr_",
+          "title": "Altared Plans — Used wedding dress platform fee comparison",
+          "claim": "Compares upfront listing fees vs. Poshmark (20%) and Nearly Newlywed (~40%) commissions."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (10.7% Marketplace historical share — requires founder runway and SEO ramp timeline)",
+        "Team/Founder Conflict (1.2% Marketplace historical share)",
+        "Marketplace-facilitator tax, consumer protection, and cross-border customs obligations (unassessed)",
+        "Actual listing-to-sale liquidity ratio and chargeback/fraud dispute rate"
+      ],
+      "rationale": "A global flat-fee P2P bridal resale marketplace collides directly with active leader Stillwhite (which owns global SEO/liquidity and added a ~7% success fee beyond its upfront fee) while facing a ~0% repeat-rate terminal asset. Narrow to an underserved regional market, verified boutique sample liquidation, or escrow/fit-verification trust infrastructure for high-ticket resale."
+    },
+    {
+      "case_ref": "case_006",
+      "case_id": "C04",
+      "category": "Developer Tools",
+      "outcome": "active",
+      "assessment_cutoff": "2023-11-28",
+      "searchCallCount": 4,
+      "latencyMs": 2,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "test",
+      "abstained": false,
+      "comparableCompanies": [
+        "Buttondown",
+        "Loops",
+        "Ghost",
+        "Listmonk",
+        "TinyLetter",
+        "Revue",
+        "Curated",
+        "Substack",
+        "Beehiiv",
+        "Kit"
+      ],
+      "selfMatchCount": 1,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "competition",
+          "role": "primary",
+          "source_ids": [
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHgjFvy8ZfquDDCEPWDHi3kafH4c2ML-A2CXDx5UapIFZi67UI63eDFTTRSHKtPrTNV5SbQmY0YmbGvKEjBHcUv1jl-neljiAaCH4C-XRd38MKYIe_P8RLwOQ==",
+            "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEhtCz_Yk6KM6h4B7E6zvbpvK9G5PGyuizV9AlMiYCBwOxB16ZKMSOiCm47ob8XIjlxPDcmd808CDJFZFNNLAs2qOb8mCesGfxhCDJiAQ5F2kyXL2TqAb1lLAx-UmobTc7HRI_1y9L5dEhjDj6ZfoK8FDcztnY="
+          ]
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 1,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": 49.23,
+        "possibleRange": [49.23, 49.23],
+        "coveragePercent": 100,
+        "unweightedScore": 40,
+        "answeredDimensions": 5,
+        "reason": null,
+        "staticSnapshotDate": "2026-02-12T20:46:44.988Z",
+        "liveCount": 71,
+        "freshnessGap": 6,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 1,
+          "evidence": "Healthy indie/paid developer-focused incumbents exist: Buttondown (active, Markdown + clean API, free to 100 subs / $9+/mo subscriber tiers, add-on automations), Loops (event-driven SaaS SDKs), Ghost(Pro) (open-source Markdown/API, $15–$18+/mo), Listmonk (free self-hosted Go/JSON API), Curated (active), plus Substack/Beehiiv/Kit. TinyLetter (shut down Feb 2024) and Revue (shut down Jan 2023) died from corporate parent divestment (Intuit/Twitter), not lack of minimalist demand."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 1,
+          "evidence": "Real friction exists: Buttondown subscriber pricing scales steeply and automations cost extra; Substack charges 10% revenue share; TinyLetter/Revue shutdowns made writers wary of non-core corporate platforms. Still, Buttondown, Ghost, and self-hosted Listmonk already cover Markdown + API workflows well, giving moderate switching urgency."
+        },
+        "Structural Unit Economics": {
+          "level": 0,
+          "evidence": "Transparent subscriber-tier SaaS pricing aligns revenue directly with MTA/SES compute and subscriber storage costs (avoiding TinyLetter’s unmonetized 5,000-subscriber free tier or Kit’s 10k free drag). High-margin recurring SaaS once free tiers are capped."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 1,
+          "evidence": "Markdown rendering, CLI sync, and scoped API keys are straightforward to build, but operating an ESP entails non-trivial ongoing deliverability operations: shared-IP reputation isolation, spam-trap/abuse prevention on starter tiers, bounce hygiene, and keeping spam complaints below Google Postmaster thresholds."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": 1,
+          "evidence": "Material built-in compliance design obligations: GDPR explicit opt-in records/double opt-in/right to erasure, CAN-SPAM postal address & 10-day opt-out, plus Gmail/Yahoo/Outlook bulk sender rules (SPF+DKIM+DMARC alignment, RFC 8058 one-click unsubscribe headers, <0.1%–0.3% spam complaint ceiling). Viable core with standard controls."
+        }
+      },
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEsS4DUBLIMqkp7g6RXr9mnEvQoANA62Qj805Zf5SE6JUNu6kWaUzsNaX8AZhfzdzDpwFyf5jRRmTg3IWcoOHjs4fR0lYqcOYjb62QH",
+          "title": "Buttondown — Developer-focused Markdown newsletter SaaS",
+          "claim": "Buttondown remains active with Markdown writing, API, dormancy mode, and subscriber-tier pricing starting at $9/mo."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE2Jop7yB5ZK_sHxTq0l-QrS8X6qmvV7sH7Jj6Y-zC6H0laTLUvNQN79JpJ0fQonR9iN4vX0sX_mHqeFjYqxwvmNMtzKzieyOIJjnS0cL22OPszbQOtVm6QvwosTUQ1rAc4JksweEN8vZzSVc6JwKb_ucnslGB_Xlg==",
+          "title": "Jamie Sanchez — TinyLetter shutdown post-mortem (Feb 2024)",
+          "claim": "Mailchimp/Intuit shut down TinyLetter on Feb 29, 2024 after unmonetized free 5k-sub accounts misaligned with growth priorities."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE2yZx6xThiEXr-5cVroTqmF89oljVBTye9bVSKin_Ly8p0Lbl7yodl-oy_HXO9OIsVDpKR67opSYWcwW2BzA3BqifeE1uzUPSKXp-7cDefqYCeN2Ljcu6Q8piRiKRFATABpugoIeEurJcbmj3aDVchdk678-xt90w34R1ovlqjDCg0KW3sJzdV",
+          "title": "TechCrunch — Twitter shuts down Revue (Jan 2023)",
+          "claim": "Twitter shut down Revue on Jan 18, 2023 amid post-acquisition restructuring."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE51CAk1-c_Kg6o4dp2T7njOVrJDSvUEd29JscwI4HZ4w04C7l-lyICnCFfGvCI8ktRU4Ftv2fGl5tx-1_ea1yDQwC-DE3dKak0uFKbHgs2wQMiwD8oB05qrHwVQpkJRBprIa3fdc8L",
+          "title": "Poststack — GDPR & email newsletter compliance guide",
+          "claim": "GDPR explicit opt-in tracking, consent proof, and erasure rights apply to EU subscribers."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE_z-QpHGJ-bnKHomD8Tjcv6-hNmDjFeOBeeCjSTdxMu18x92C-tKL5Gh6V2eV-xLqxst1auHx_GvFJt70sCR29GH1nD05ob-HX10g6Vm_aohDhvMaI-iYuMVqsF5pIqyoUzA==",
+          "title": "Yahoo — Bulk sender requirements (DMARC & one-click unsubscribe)",
+          "claim": "Bulk senders must enforce SPF/DKIM/DMARC alignment, RFC 8058 one-click unsubscribe, and low spam rates."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (1.5% Developer Tools historical share — requires founder runway and ESP/deliverability ops budget)",
+        "Team/Founder Conflict (1.5% Developer Tools historical share)",
+        "Actual free-to-paid conversion, net revenue retention, and IP warmup / abuse-prevention incident cost"
+      ],
+      "rationale": "Active indie incumbent Buttondown plus Ghost and Listmonk validate paid demand in a non-winner-take-all niche, while TinyLetter and Revue shut down from corporate parent neglect rather than lack of demand. Run a lean positioning/migration test targeting a concrete edge (e.g., native Git/CLI CI sync + included automations vs. Buttondown add-on fees) to prove paid switching before scaling."
+    }
+  ]
+}

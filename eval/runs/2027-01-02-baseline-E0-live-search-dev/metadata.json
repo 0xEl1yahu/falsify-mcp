@@ -1,0 +1,25 @@
+{
+  "run_id": "2027-01-02-baseline-E0-live-search-dev",
+  "experiment": "E0",
+  "mode": "live-search",
+  "split": "dev",
+  "model": {
+    "provider": "google",
+    "name": "antigravity-host-agent",
+    "release": "session-2027-01-02"
+  },
+  "prompt": {
+    "path": "prompt.md",
+    "commit": "c89eaaadfd1ec2b73d408254687d2c6294e8a1dd",
+    "changelog_ref": "PROMPT_CHANGELOG.md#c89eaaa"
+  },
+  "scoring": {
+    "version": "0.8.0",
+    "commit": "3128e8693efbf99c0c4af11ec0f25865e9363af2",
+    "changelog_ref": "CHANGELOG.md#3128e86"
+  },
+  "corpus_sha256": "63bce12b52641d8a5d27c0c420f1c6f1203e5edc36d5fba81aa328aeddf80ba3",
+  "evidence_snapshot_sha256": null,
+  "lootdrop_snapshot_sha256": null,
+  "ran_at": "2027-01-02T12:17:00Z"
+}

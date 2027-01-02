@@ -1,0 +1,198 @@
+{
+  "run_id": "2027-01-02-baseline-E3-live-search-control",
+  "used_falsify_mcp": true,
+  "cases": [
+    {
+      "case_ref": "ctrl_001",
+      "case_id": "M01",
+      "category": "Marketplace",
+      "outcome": "ipo",
+      "assessment_cutoff": "2011-07-25",
+      "searchCallCount": 4,
+      "latencyMs": 2661,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "narrow",
+      "abstained": false,
+      "comparableCompanies": [
+        "Airbnb",
+        "Vrbo (Expedia Group)",
+        "Booking.com",
+        "Plum Guide",
+        "Houfy",
+        "Sonder (wound down / restructured; master-lease cautionary precedent)",
+        "Vacation Bird (failed horizontal clone cited in search)"
+      ],
+      "selfMatchCount": 1,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": ["Competition", "Unit Economics", "Legal/Regulatory"],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": "Live-search evaluation conducted on 2027-01-02 using current public web evidence rather than historical pre-Airbnb launch knowledge. Searches naturally surface Airbnb, Vrbo, and Booking.com as entrenched, active global incumbents alongside recent regulatory crackdowns (NYC Local Law 18, Barcelona 2028 phase-out) and hospitality wind-downs (e.g., Sonder). No ground-truth labels or hidden outcome datasets were accessed.",
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": 79.11,
+        "possibleRange": [79.11, 79.11],
+        "coveragePercent": 100,
+        "unweightedScore": 60,
+        "answeredDimensions": 5,
+        "reason": null,
+        "staticSnapshotDate": null,
+        "liveCount": 347,
+        "freshnessGap": 12,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 2,
+          "evidence": "Global horizontal P2P short-term lodging is dominated by network-effect incumbents Airbnb (~15.5% host-only fee), Vrbo (~12% host + 6-15% guest, ~20% combined), and Booking.com (15-18% host commission). The proposal names no vertical niche or structural moat, colliding head-on with entrenched liquidity; smaller horizontal clones (e.g., Vacation Bird) struggled to reach liquidity without heavy spend."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 1,
+          "evidence": "Documented spend exists alongside recurring host/guest complaints (high commissions, hidden checkout fees, dispute handling), and hosts pay ~$20/mo or ~1% for dynamic pricing tools. However, switching urgency to a generic new horizontal marketplace is weak: guests multi-home where inventory is deepest, hosts stay where booking volume lives, and 0%-commission direct alternatives (Houfy) or flat-fee directories already exist."
+        },
+        "Structural Unit Economics": {
+          "level": 1,
+          "evidence": "Public incumbent take rates of 10-20% on high-AOV stays show asset-light P2P economics work at scale, unlike high-fixed-cost master-lease models (e.g., Sonder wind-down). Still, dual-sided paid CAC against SEM giants, host churn replacement costs, damage/dispute support, and off-platform disintermediation keep margins tight and channel-dependent pre-liquidity."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 1,
+          "evidence": "Core booking, messaging, payments, and dynamic pricing tech are proven, but distribution faces non-trivial cold-start friction: competing on SEM/SEO against Airbnb/Vrbo/Booking.com, bootstrapping multi-city supply-demand liquidity, and operating trust/safety and dispute resolution."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": 1,
+          "evidence": "Key tourist hubs impose strict licensing and platform-verification mandates: NYC Local Law 18 bars platforms from transacting unverified/unhosted <30-day stays (cutting active NYC listings >90%), and Barcelona is phasing out all existing tourist apartment licenses by November 2028. Core P2P lodging remains operable outside banned zones or for compliant host-present/30+ day stays, making compliance a material cost and design constraint."
+        }
+      },
+      "citedSources": [
+        "https://www.loot-drop.io/deep-dive/marketplace",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHBWz5jj2GYcd5zKZiISWalWWQWFFzAsam-ZpCg8Zqu8T-vmOqrbMbp13fbcNt1S3KDQgP_llgOI0KZTzGYg6jRMVG6B8EmO9XCTEfpY7kOsVWZ-Xgo9ktNBgt_kwFwy7Sy9zFmiH65E8juOc9gTSKfTX1AiOCF0rPbsOhM95eI6fTTdc46",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHCNs3RfMvrLl5G3-zL1uSNDLELF4X5Q8yJxJ7KjHcn-qZ8Ulw1m0_ypprUHJVLul6Pkds48NOxc2jGImT04xq-xJnQKTWFN-vHiENksTH2GQLTsTLIjXZr73xcO3epX0xBKdAKGnFgF_1ibVRCGQ0OsKmp",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGKJhlhu3EYHwn_7gi_kpZOD096EhvzKyweK6LFWHJPgLIOt5kxN2ecxG05dIyolWaaJcvMQJgeFk0tQxkWUU-FoixPxBlGjJccV-o6sBZ2BPmPX3Zc9ujgY3b4nJEIkVSkC99gGqzs9gIPtwdUKvy2Cz-dF8ETWnjDmE3vSZ96uuKt9jYM2C-9T1NjaVsUbrT3MSoYDxSdaZ0MilNGz24JoltmgA==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGGCDmlHOJPK6ab-k19LACr7KVxNJX_o7s4PHzFaVga9aJClzTggp4nLZxqlCsjghV8yUa6eG1jUEKTaLdRaPFnQi5i8YD-nmuhReq8hY1V75UBA-4oDp4Su0J42cViu-j6S6tq4xUrxrzQvdAj3x7tSFm7fZ62cnNVVn3cq1MklLrkIIFZY_QLWSRVJWCIYa6GeNuaQi6uw==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHy8RWwv3spLJmOo740ZmHcaO0Nd2A4bCLcJOlIj-AKdK4M2pcwFyixja4AmYEcwPtr-hGTX_gjvytn94TWSN4JutiPAVigwfLcGbdt6ZQ0M8RMhAQTYfYZz49_STI1ooXVdTFKOE51a8NUiw_OfpC33Zo-Vw098B42L8uX_hY4mUZ9aWLP5NMUA==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF3YJuIjvNGRMH9YL9xB8Orow-EGIdQXMZVST3Fnbk33oj_SAhGsT0WG4Dq5P-_ufa4OAJHZHAD2e6BcrtdD-O0iJPyKCuNKJAsncz2ACXkxNT6KHITCZmsyfRJTWDjm7NJ3lGQU4FSjzV8suq0CBeMk6xw2vfJ97Jbik-QQ8keO33OPW7UIEpTj8snHY0OvuKX8NGJ",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEpUm_o5HfhRjyI6Ph3S4pKMWmRcVIVgv195u8I52EKmk5-KXyIaiiYdmY6Of0so7YtFp29BG93P1r3AF_7zoXuZ3BR0LOcXTtptfIIDeRmajT_9UV7RP_kDEBxRJBor9VPrC0PjL5oOWsEaV8kmmi04woUYw=="
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (requires founder runway, burn rate, and fundraising capacity data)",
+        "Team/Founder Conflict (requires internal governance and team dynamics data)",
+        "Internal COGS, actual CAC/LTV, trust-and-safety loss reserves, and host retention metrics"
+      ],
+      "rationale": "Verdict: narrow (pre-build diagnostic: unweighted 60/100, Loot Drop Marketplace-weighted 79.11/100 across 100% coverage; Competition carries 51.3% historical share, Unit Economics 25.1%). Buyer: leisure/business travelers and individual hosts. Supporting evidence: validated multi-billion-dollar demand and healthy 10-20% gross take rates (Airbnb ~15.5%, Vrbo ~20% combined, Booking.com 15-18%), plus real complaints over high commissions, hidden fees, and host dispute handling. Contrary evidence: entering as an undifferentiated worldwide P2P home-sharing marketplace collides head-on with Airbnb/Vrbo/Booking.com network effects and SEM dominance, while top urban markets impose strict verification and outright bans (NYC >90% listing drop under Local Law 18; Barcelona ending tourist licenses by Nov 2028). Smallest viable wedge: target a single compliant underserved segment—such as 30+ day mid-term furnished stays, a tightly curated vertical/community niche, or SaaS-first direct-booking tools for professional hosts—rather than launching a global horizontal clone. Smallest test: recruit 25-30 active hosts in one compliant niche/city and drive 10 paid direct bookings without subsidies, tracking organic conversion and repeat inquiries against a 2-week baseline."
+    },
+    {
+      "case_ref": "ctrl_002",
+      "case_id": "M02",
+      "category": "Financial & Fintech",
+      "outcome": "ipo",
+      "assessment_cutoff": "2013-12-12",
+      "searchCallCount": 4,
+      "latencyMs": 309,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "narrow",
+      "abstained": false,
+      "comparableCompanies": [
+        "Coinbase Business (formerly Coinbase Commerce)",
+        "BitPay",
+        "CoinGate",
+        "OpenNode",
+        "NOWPayments",
+        "BTCPay Server (open-source, 0% fee)",
+        "Stripe (stablecoin checkout)",
+        "PayPal (Pay with Crypto)",
+        "Coinremitter",
+        "Payzum",
+        "FTX / BlockFi / Wyre / Bitcoin Depot (bankruptcies/shutdowns/compliance precedents)"
+      ],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": ["Competition", "Legal/Regulatory", "Unit Economics"],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": "Live-search evaluation conducted on 2027-01-02 using current public web evidence rather than historical pre-Coinbase launch knowledge. Searches naturally surface active incumbents (Coinbase Business, BitPay, CoinGate, Stripe, PayPal, BTCPay Server), MiCA/BitLicense compliance regimes, and industry bankruptcies/shutdowns (FTX, BlockFi, Wyre, Bitcoin Depot). No ground-truth labels or hidden outcome datasets were accessed.",
+      "mcpUsed": true,
+      "mcpScoreSummary": {
+        "weightedScore": 95.14,
+        "possibleRange": [95.14, 95.14],
+        "coveragePercent": 100,
+        "unweightedScore": 80,
+        "answeredDimensions": 5,
+        "reason": null,
+        "staticSnapshotDate": null,
+        "liveCount": 109,
+        "freshnessGap": 13,
+        "status": "ok"
+      },
+      "answers": {
+        "Market Crowding & Differentiation": {
+          "level": 2,
+          "evidence": "Crowded across custodial processors (BitPay 1-2%+$0.25, CoinGate 1%, Coinbase Business ~1%, NOWPayments 1-1.5%, OpenNode 1%, Coinremitter 0.23%), free open-source self-hosted BTCPay Server (0%), and traditional payment giants bundling crypto directly (Stripe 1.5% stablecoins, PayPal Pay with Crypto ~1.5%). A PayPal-like UI alone offers no defensible moat."
+        },
+        "Buyer Pain & Switching Urgency": {
+          "level": 1,
+          "evidence": "Merchants pay 2.5-4% on cards with chargeback risk and report growing inquiries from younger buyers, especially in digital/luxury/cross-border niches. However, consumer crypto suffers an owning-vs-spending gap, irreversible push payments remove buyer dispute recourse, and existing processors already handle instant fiat/stablecoin conversion, leaving weak switching urgency for a generic new wallet+processor."
+        },
+        "Structural Unit Economics": {
+          "level": 2,
+          "evidence": "Merchant crypto take rates have compressed to 0% (BTCPay Server), 0.23-1% (crypto-native gateways), and 1.5% (Stripe/PayPal), leaving thin gross margins against massive fixed compliance, custody, AML monitoring (Chainalysis/TRM, Travel Rule, KYC/KYB), banking, fraud-support, and network gas/liquidity overhead."
+        },
+        "Technical & Distribution Feasibility": {
+          "level": 1,
+          "evidence": "Custody, Lightning, stablecoin rails, and checkout APIs are proven, but secure key custody, multi-chain fragmentation (wallet/token/chain UX drop-off), protocol updates, and securing resilient fiat banking partners for USD/EUR merchant settlement create non-trivial technical and gatekeeper friction."
+        },
+        "Legal & Regulatory Exposure": {
+          "level": 2,
+          "evidence": "Custodial wallets and fiat-settling processors face severe multi-jurisdictional licensing: U.S. FinCEN MSB + state MTLs ($10K-$30K/state), NY BitLicense ($350K-$1.5M+ upfront legal/audit, $2M min capital, $400K-$1.5M+/yr ongoing, 18-24+ months), and EU MiCA CASP (€30K-€100K+ upfront, €50K-€150K min capital), plus strict AML/Travel Rule enforcement and bankruptcy/freeze precedents."
+        }
+      },
+      "citedSources": [
+        "https://www.loot-drop.io/deep-dive/financial-fintech",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGoXlUvyaUzzC7tHW0ZpbiQrW6hCkzQ1MigNiJ9sO4U2km-Vlul63QugndmT-iDmA9YH0OHxXT0k6-piP6RrubiC2_UntXDO4yYqOuaGnKSphj_KS1o_I9wpdDpncZ7V8qyyEPDHpl9ZVX4ayQMz89jYKaT",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHNcvWidnvKV0gqiMLOzdl3YNBPCLhd1M_jy2dgPmVpyXH48e4sBd6mnVPA31xPb6LqMlRS8SN237XDdQ8MpXJRnTiiV2WGtsD85jlH2Hmv2EY_6OYPPQUx0cHfJk-lzXH0K9PTpQ_OJ_VYL0ZAW2jIrm1PaQ==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFjJ2_MX1Lk6AUpMe1LIF6dyTd1R7FvooJlxUSjOjghJKjLlOZBj7lJnYJuSNS69l-dFiucoSWXGCf9YTCZ8UFO9aEc0LgZe-HnPdEbo3wrPjhybzIbeuwH4IRjan46jPNvdfljoWVKknPTRj9Sq_xfADdebRmn2ds=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQET0AnojL1zSUlowdYJUmSOXLmVEDV6M-NZA48VwoSTKTe4niwLhppgUdLDqiZ66Ee-0b5U0apGggOqJ4yYmP0z555T0dVl8ob6NNvsrDAfr-Llm-nPMH3J_YW06p5inwd-PYA4o1iAwhXjMBz57saYv9I=",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFgepUU1hdkd2wSSximzVxRVyPrDeBCEKRdfC7xUcR3QxNKjI-qrWI6UP1cmhc8S-JaB7PYc_AKeBn2rXxR9-tGppVARtOqk_hXQrHQbaIN1vzWp8g2D9h06gumBdHveCUZezQZsipkr9BLsYbIqt8n0um6LqOuyzcmaA8gS9dGnHhzfwXk2hrbGu_vYmNs1lqHxj23G2yI4mm94dPhdw==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQED3wEi9z8KlDM0FRe1rVFc_GfGfpw__ciX3j2yQMYnrfUuRielzPKZRhuDJULsaYkGoe-mjCA7LFz78xGlybLorqR7pFcG8ol_5cqMitmASWxM6dfOyxPeakQxa6tlsgAKJond4dnaguEjQwP9LwSprOq1KAYPi5YK4WPVP8FAg6h1RY9nYN5-_hEr4A==",
+        "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGyRdbd06iDyYC2E6RLI11EDMfH0IiOXZlZL1EcaO-KaPiugDRCLiy18Q5JYp9Mtm0Uzdx6Mh5CkozDyjVVV5GyCQTCZj1viRoS-PYV-GR-jQryUyac0AnwlyoHT9ZEqxXGw9OF4ISXGLHH9dxhra-yg-J0e9jCCIc2gefaIJWWd1jt3UJdF0LZh5uYHVOct1y6LvGBHYjLbffx1s2cZvtwEKmD6blVoZETatxa2Rqp"
+      ],
+      "unassessedInternalRisks": [
+        "Ran Out of Cash (requires founder runway, burn rate, and fundraising capacity data)",
+        "Team/Founder Conflict (requires internal governance and team dynamics data)",
+        "Internal compliance staffing costs, net take rate after fraud/losses, banking partner terms, and 12/24-month user retention"
+      ],
+      "rationale": "Verdict: narrow (pre-build diagnostic: unweighted 80/100, Loot Drop Financial & Fintech-weighted 95.14/100 across 100% coverage; Competition 46.9%, Unit Economics 15.6%, Legal/Regulatory 15.6%). Buyer: retail crypto holders and merchants seeking lower fees/no chargebacks. Supporting evidence: merchants pay 2.5-4% on cards plus chargebacks, and younger segments ask for crypto checkout. Contrary evidence: a generic custodial consumer wallet + merchant processor differentiated only by a PayPal-like UI collides directly with bundled incumbents (PayPal ~1.5%, Stripe 1.5% stablecoins), Coinbase Business (~1%), BitPay (1-2%+$0.25), CoinGate (1%), and 0% OSS BTCPay Server, while compressed 0-1.5% fees face massive fixed BitLicense ($350K-$1.5M+ upfront, $2M min capital, $400K-$1.5M+/yr ongoing) and MiCA CASP (€50K-€150K min capital) compliance costs, plus weak everyday consumer crypto spending demand. Viable wedge: drop consumer custody and build either a non-custodial stablecoin checkout/invoicing wedge for a high-fee cross-border B2B corridor or vertical merchant settlement software integrated with existing licensed rails. Smallest test: ship a landing-page + licensed-rail pilot to 15 cross-border merchants, measuring paid transaction volume and repeat settlement over 30 days against a card/wire baseline (target >=3 active transacting merchants without fee subsidies)."
+    }
+  ]
+}
