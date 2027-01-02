@@ -3,8 +3,13 @@
 
 Generated deterministically from git history via `npm run changelog`. Changelog-only commits are excluded.
 
+## 2027-01-02
+
+- data(eval): add verified v3-baseline cohort with frozen pre-cutoff evidence ([`de33f99`](https://github.com/0xEl1yahu/falsify-mcp/commit/de33f99357864a5efdc78a3d190ea3d3b63cd95e))
+
 ## 2027-01-01
 
+- Merge pull request #17 from 0xEl1yahu/fix/eval-v2-isolation ([`c346399`](https://github.com/0xEl1yahu/falsify-mcp/commit/c346399608a2be070f14f40ef9a6dc3848f92409), PR [#17](https://github.com/0xEl1yahu/falsify-mcp/pull/17))
 - fix(eval): harden opaque blinding, fail-closed backtest snapshots, and provenance hashes ([`e8843a4`](https://github.com/0xEl1yahu/falsify-mcp/commit/e8843a455c829f250e8c96c161d028d9d8b316bc))
 - Merge pull request #16 from 0xEl1yahu/docs/eval-v2-phase2-plan ([`2cbc77c`](https://github.com/0xEl1yahu/falsify-mcp/commit/2cbc77c4a0519c42d3d79d0a5f137b7259377050), PR [#16](https://github.com/0xEl1yahu/falsify-mcp/pull/16))
 - docs: simplify Phase 2 plan to 3-PR baseline-first execution ([`6d3c9ed`](https://github.com/0xEl1yahu/falsify-mcp/commit/6d3c9ed867304465734e6a050f77e86a039450db))
