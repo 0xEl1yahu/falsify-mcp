@@ -1,0 +1,11 @@
+{
+  "case_id": "C01",
+  "source_id": "C01_s2",
+  "url": "https://plausible.io/blog/growing-saas-mrr",
+  "title": "What we learned on our journey to $10,000 MRR | Plausible Analytics",
+  "published_at": "2021-01-28",
+  "retrieved_at": "2027-01-01",
+  "available_at_cutoff": true,
+  "reveals_outcome": false,
+  "excerpt": "What we learned on our journey to $10,000 MRR\n\nWe’ve made it to $10,000 MRR with Plausible! Several people asked about our lessons learned, so I wanted to share some in this post.\n\nA brief introduction: Plausible Analytics is a simple, lightweight and privacy-first alternative to Google Analytics. We’re a completely independent and bootstrapped team of two.\n\nAs we say no to the adtech and surveillance capitalism, we also don’t use Facebook and Google ads to grow Plausible. In addition to this, we’re an open source project that is transparent in everything we do.\n\nHere are some of the lessons we learned on our journey to $10,000 monthly recurring revenue.\n\nIt’s OK if your marketing strategy is boring and lacks growth hacks Monitor the conversation around the web\n\nLooking for a simple privacy-first alternative to Google Analytics?\n\nA few days ago, we got 17 trial signups from Google’s organic search results in one day. This made me think back on the first day I started working on Plausible after joining as the co-founder: March 16th, 2020.\n\nI remember looking at our Google traffic stats on my first day. We had 0 visitors from Google on March 15th and one visitor on March 14th. There were a few 10+ visitors per day occasions in the previous months but no consistency and we were well below ten visitors per day on average.\n\nMy first goal was to get 10+ visitors from Google every day consistently. Nothing grand or crazy ambitious but something that was realistic and something that would tell us that we were making progress.\n\nWe made a plan that we hoped would get us there: publish regular content and make that content as useful as possible to the audience we are trying to reach.\n\nThen we simply started taking small, regular steps towards reaching that tiny goal. And now, some nine months later, we’re at a stage where 10+ trial signups (not visitors!) from Google a day is not unusual. Google is one of our top traffic sources now and you can see our growth here ."
+}
