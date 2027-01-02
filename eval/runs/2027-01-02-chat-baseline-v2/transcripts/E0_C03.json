@@ -1,0 +1,46 @@
+{
+  "arm": "E0",
+  "case_ref": "case_005",
+  "case_id": "C03",
+  "conversationId": "599b8751-ddf0-498b-91bb-e390aada9e40",
+  "createTime": "2027-01-02T13:33:56.616331Z",
+  "modelRequested": "pro",
+  "modelCheckpointNote": "Exact immutable provider checkpoint ID is not exposed by the Antigravity host UI/API.",
+  "toolCallCount": 4,
+  "nonSchemaReads": [],
+  "toolCalls": [
+    {
+      "step_index": 1,
+      "name": "search_web",
+      "args": {
+        "query": "pre-owned wedding dress marketplace Stillwhite PreOwnedWeddingDresses Nearly Newlywed listing fee commission"
+      },
+      "created_at": "2027-01-02T13:33:56Z"
+    },
+    {
+      "step_index": 1,
+      "name": "search_web",
+      "args": {
+        "query": "\"wedding dress\" marketplace \"shut down\" OR closed OR acquired OR bankrupt OR \"ceased operations\""
+      },
+      "created_at": "2027-01-02T13:33:56Z"
+    },
+    {
+      "step_index": 1,
+      "name": "search_web",
+      "args": {
+        "query": "wedding dress resale marketplace Stillwhite revenue pricing dispute refund scam chargeback cross-border VAT"
+      },
+      "created_at": "2027-01-02T13:33:56Z"
+    },
+    {
+      "step_index": 5,
+      "name": "search_web",
+      "args": {
+        "query": "Stillwhite 7% success fee OnceWed \"Borrowing Magnolia\" \"Nearly Newlywed\" Tradesy acquired OR closed OR shut down"
+      },
+      "created_at": "2027-01-02T13:34:06Z"
+    }
+  ],
+  "finalResponse": "### Evaluation\n\nThis concept—a global peer-to-peer marketplace for pre-owned, sample, and new wedding dresses monetized via a one-time upfront listing fee instead of a sales commission—has proven **category demand**, but **no clear differentiation or sustainable standalone wedge** as stated.\n\n- **Competitors & fee overlap:** The exact business model is already occupied. [PreOwnedWeddingDresses](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGoWHieam4lgOkbtfGVI2NPrfjNjS3zbYNcgEI3zgkL84qj9qcOP8P1YRjpQKQSd5yhc8os7if15fpjDzXWMJmDH0BkFR4mt65GbzJC8KCSULCrahtlS-PV5TAuMKiOqUSjbaG-wovarnQ=) charges a [$25 one-time listing fee](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE8XrYmIdQcyUDIByylJN4kKsEmUhwBYphKdfd6QvUnhAQtiYXfWqcanTyER2_UKBtI5Tm2cRQ2GfJD0N1D9pf5Qk-gRA6xLYSLVfFRv8NDejFKKpCE-kZt9J5UWkc5t2VZWZaA) with 0% commission. [Stillwhite](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH6cUJTI01f9y3RWajR9EEldNsC-UXHffPga18LaW0D2xihbLjsAtv7Uk1ltgPoT4bGEa86KJZN9us1Nf7iK3dMitnWPB6NyVv97pjRWF_fWtlG7pXXM5WFstWukjOdpVcplqkggztwaq3aJU2iQpu6bJN_gX1y7jpAcqTauKJPhrT5gEyin9Y0UA==), the world's largest online wedding dress marketplace, historically ran the same zero-commission upfront-fee model before adding a **7% success fee** on newer listings alongside a [~$25 upfront fee](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2lrGBplEY8zVduPxYPDr3rq-keVcG9NsyJfdmP2cEKfp8buExiEgDYxFyLIIx1QbiG91OZzV8I7se_QoJbgXS0dXXFCsxDLddWBZpxM2hiVFMKjAENVet7Gd1QPH3fgDXM2xymYZFVXakmS4diZw9Az24=). Managed consignment alternatives like [Nearly Newlywed](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHdc7zkwb3zwuBEzkaMPZtMei_29cB2bYwV5uIFKWzSW8qDxA-ABtvHzebVwZ08MkXNPS2XbcrCf29GZQReCh-pT_VmD2e8OPlmwPzKp6FWWmi6-LaTKixG5kH6OwIwaNxYlrKdZ4co-tXAJGyVqvP4MMVC6IDcRtPwrv7xw==) charge $25 upfront plus a 40% commission to cover inspection and returns.\n- **Unit economics:** Moving *toward* a percentage success fee by the market leader (Stillwhite) signals monetization pressure on a pure one-time listing fee—though without private financials, this is indirect evidence rather than confirmed unprofitability. High-ticket ($2,000–$10,000) gowns require ongoing fraud, dispute, and support overhead against a single life-event fee.\n- **Technical & distribution feasibility:** Building the marketplace software itself is standard, especially if payment processing is offloaded to PayPal. Cold-start global liquidity is the hard bottleneck against entrenched incumbents on a low-frequency, one-time-use category.\n- **Legal, trust & regulatory exposure:** Global peer-to-peer sales of luxury gowns expose the platform to counterfeit claims, non-shipment scams, and credit-card chargebacks that bypass platform rules ([Stillwhite terms](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFS8dchI8RGg-8MvFooqntPJSIc6i1e94uYqyQ9v9Rj5XlwXr8WmfSjz3HZvlXU9cUGHsIxSKvYwKO2BGJNeWGnkDYAUIlGFBmYvbbRWSfLjSEeWFtaK9S7F38Eat-Pk8Gwo1NSJ7ZXF1Ht4OuFKPh)). Cross-border transactions also trigger unbundled import duties and local VAT (often ~20%) with no automated private-seller OSS/tax handling, driving buyer disputes ([Trustpilot complaints](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMkmYIJiGHqZciQQfFx4nAEYwHEmBWNcy9lYpW21rGrzp0MGlpBOdcWWZ5VkpgXrxJ2agKli-_vP9nn8FgNP8ymMZF836c00ApAvx8yIX_idpyZXKMKH4rwKIA2ByulDk1yGbP8LODRXO1jXII)).\n\n---\n\n### Summary\n\n- **Verdict:** `stop` *(for the concept as stated; only a materially narrowed wedge—e.g., regional boutique sample liquidation or authenticated try-on—would merit re-evaluating as `narrow` or `test`)*\n- **Top 5 comparable companies:**\n  - Stillwhite\n  - PreOwnedWeddingDresses\n  - Nearly Newlywed\n  - Borrowing Magnolia\n  - Tradesy\n- **Key risk causes:**\n  - `competition`: Entrenched incumbents already occupy both global scale and the exact flat-fee/0%-commission promise ([Stillwhite](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH6cUJTI01f9y3RWajR9EEldNsC-UXHffPga18LaW0D2xihbLjsAtv7Uk1ltgPoT4bGEa86KJZN9us1Nf7iK3dMitnWPB6NyVv97pjRWF_fWtlG7pXXM5WFstWukjOdpVcplqkggztwaq3aJU2iQpu6bJN_gX1y7jpAcqTauKJPhrT5gEyin9Y0UA==), [PreOwnedWeddingDresses](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGoWHieam4lgOkbtfGVI2NPrfjNjS3zbYNcgEI3zgkL84qj9qcOP8P1YRjpQKQSd5yhc8os7if15fpjDzXWMJmDH0BkFR4mt65GbzJC8KCSULCrahtlS-PV5TAuMKiOqUSjbaG-wovarnQ=), [Nearly Newlywed](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHdc7zkwb3zwuBEzkaMPZtMei_29cB2bYwV5uIFKWzSW8qDxA-ABtvHzebVwZ08MkXNPS2XbcrCf29GZQReCh-pT_VmD2e8OPlmwPzKp6FWWmi6-LaTKixG5kH6OwIwaNxYlrKdZ4co-tXAJGyVqvP4MMVC6IDcRtPwrv7xw==)).\n  - `unsustainable_unit_economics`: Stillwhite shifted from zero commission to adding a 7% success fee on newer listings ([First Day of Forever](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2lrGBplEY8zVduPxYPDr3rq-keVcG9NsyJfdmP2cEKfp8buExiEgDYxFyLIIx1QbiG91OZzV8I7se_QoJbgXS0dXXFCsxDLddWBZpxM2hiVFMKjAENVet7Gd1QPH3fgDXM2xymYZFVXakmS4diZw9Az24=)), consistent with margin pressure when supporting high-value cross-border disputes, chargebacks, and customs/VAT friction on a one-time ~$25 fee ([Stillwhite policy](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFS8dchI8RGg-8MvFooqntPJSIc6i1e94uYqyQ9v9Rj5XlwXr8WmfSjz3HZvlXU9cUGHsIxSKvYwKO2BGJNeWGnkDYAUIlGFBmYvbbRWSfLjSEeWFtaK9S7F38Eat-Pk8Gwo1NSJ7ZXF1Ht4OuFKPh), [Trustpilot](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMkmYIJiGHqZciQQfFx4nAEYwHEmBWNcy9lYpW21rGrzp0MGlpBOdcWWZ5VkpgXrxJ2agKli-_vP9nn8FgNP8ymMZF836c00ApAvx8yIX_idpyZXKMKH4rwKIA2ByulDk1yGbP8LODRXO1jXII)).\n- **Unassessed internal risks (requires private founder data):**\n  - Proprietary customer acquisition / SEO / creator channel or exclusive bridal-salon supply edge to overcome incumbent liquidity.\n  - Upfront fee elasticity and listing-to-sale conversion without losing sellers to existing $25/0%-commission alternatives.\n  - Actual fraud, chargeback, dispute-handling, and payment/escrow underwriting costs per transaction.\n  - Founder runway, burn rate, and team capability in cross-border tax/customs compliance and trust & safety.\n  - Any undisclosed wedge (geography, boutique sample clearance, or physical authentication) not specified in the pitch.\n- **Specific matching startup fate noted in searches:**\n  - **Tradesy** originally launched as **Recycled Bride** (a wedding dress marketplace), expanded into broader luxury fashion resale, was **acquired by Vestiaire Collective in March 2022** ([Wikipedia](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH21GHpO3MQ0Bxihr66SKdGcqOvuuu5Okw0LfvdlTN-9ssSedtJ_4JIuBQLO-iepNhyVf4BUiIvveL_IUkajbogaSDPq1NalxyC5aOrPRKIoso-T_h_ueJQO1M=)), and its standalone app and website were **shut down** with traffic redirected to Vestiaire Collective ([Marie Claire](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH2F7PmgkxkUqGO96tN3Lj5E0xFDYl6bHKYfjMacyOYCtLwKP1wA9_qN_1NpU8Hj7CUfH6JPeNS-V1-FxQ-H8IDOXM8koVlrkss51tzZvwYiD1MayNoxdLwudgP2RYOTKpeAb02QmPRsBG_zcL2XC_5KEcxp88mo2sqnT7TxQhdQ9YVHg==)).\n  - Search results also note that newer **Nearly Newlywed** listings/inventory structures frequently redirect or coordinate closely with platforms like Stillwhite ([Replo](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHFMYW8RU1sGCz27YfXwtTVATbRzHDh8mhRJ30yrjMxtopfT2YhCpeF5ZPC2yzxVgPNPYGZeA6IlWrgO2pNwbaHIIOa4I7pV3aflhJjk4ijlZiYgLl8VUwf_7sKKfbfINNMSTGZMh60)), though no formal shutdown or acquisition of Nearly Newlywed, PreOwnedWeddingDresses, Borrowing Magnolia, or OnceWed was confirmed in these searches.\n\n*(Web research capped at 4 searches; no local repository files or MCP tools were used.)*"
+}

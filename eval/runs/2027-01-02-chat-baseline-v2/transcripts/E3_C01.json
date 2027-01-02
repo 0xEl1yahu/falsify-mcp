@@ -1,0 +1,123 @@
+{
+  "arm": "E3",
+  "case_ref": "case_004",
+  "case_id": "C01",
+  "conversationId": "a2d95b49-55d5-4000-8e3e-13c501816d29",
+  "createTime": "2027-01-02T13:35:45.582872Z",
+  "modelRequested": "pro",
+  "modelCheckpointNote": "Exact immutable provider checkpoint ID is not exposed by the Antigravity host UI/API.",
+  "toolCallCount": 9,
+  "nonSchemaReads": [],
+  "toolCalls": [
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/instructions.md"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/research_idea.json"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/score_assessment.json"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 5,
+      "name": "call_mcp_tool",
+      "args": {
+        "Arguments": {
+          "idea": "A lightweight, open-source, cookie-free web analytics SaaS (<1KB script) marketed as a simple, GDPR-compliant, privacy-friendly alternative to Google Analytics with transparent subscription pricing.",
+          "kind": "product",
+          "terms": [
+            "privacy-friendly web analytics",
+            "open-source web analytics",
+            "cookie-free Google Analytics alternative",
+            "lightweight GDPR web analytics"
+          ]
+        },
+        "ServerName": "falsify",
+        "ToolName": "research_idea"
+      },
+      "created_at": "2027-01-02T13:35:48Z"
+    },
+    {
+      "step_index": 7,
+      "name": "search_web",
+      "args": {
+        "query": "\"Plausible Analytics\" \"Umami\" \"Fathom\" \"Simple Analytics\" pricing ARR script size open source"
+      },
+      "created_at": "2027-01-02T13:39:43Z"
+    },
+    {
+      "step_index": 7,
+      "name": "search_web",
+      "args": {
+        "query": "(\"privacy-friendly analytics\" OR \"open source web analytics\" OR \"Splitbee\" OR \"Panelbear\" OR \"Beam Analytics\" OR \"Ackee\" OR \"Pirsch\" OR \"Plausible\" OR \"Umami\" OR \"Fathom\") (\"shut down\" OR \"shutdown\" OR \"discontinued\" OR \"sunsetting\" OR \"inactive\" OR \"post-mortem\" OR \"acquired\")"
+      },
+      "created_at": "2027-01-02T13:39:43Z"
+    },
+    {
+      "step_index": 7,
+      "name": "search_web",
+      "args": {
+        "query": "cookie-free web analytics GDPR \"CNIL\" OR \"ePrivacy\" OR \"DSGVO\" Cloudflare Web Analytics free alternative GA4 migration"
+      },
+      "created_at": "2027-01-02T13:39:43Z"
+    },
+    {
+      "step_index": 7,
+      "name": "search_web",
+      "args": {
+        "query": "open-source web analytics SaaS costs \"ClickHouse\" \"ad blockers\" OR \"bot traffic\" self-hosted vs cloud revenue \"Plausible\" OR \"Simple Analytics\" OR \"Umami\""
+      },
+      "created_at": "2027-01-02T13:39:43Z"
+    },
+    {
+      "step_index": 14,
+      "name": "call_mcp_tool",
+      "args": {
+        "Arguments": {
+          "answers": {
+            "Buyer Pain & Switching Urgency": {
+              "evidence": "GDPR/ePrivacy and CNIL consent-exemption rules motivate leaving GA4 (which loses 30-60% of traffic to consent rejection and ad blockers), and bootstrapped rivals prove paid demand ($9-$20/mo). Yet free Cloudflare Web Analytics, free self-hosted Umami/Matomo, and PostHog's 1M free events/mo lower switching urgency for a generic replacement without deeper attribution or campaign features. Sources: https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGmMzxUmOfjK8Y5v_FWpqVcDH_Uct4IN4lWXjVj9Y9wT_B5Q6gN-H2y0UyfEkutc4OXxgqd1xlUtWsCDUCvFT4oFXSA9HO1scMiCb-REuoZ8zvpY2knaIddYyoV5xj4Y9WKin_KakP0ChJrlAIz31G2xU= (redirected; original site growth-onomics.com / abner.app / technologychecker.io), https://plausible.io",
+              "level": 1
+            },
+            "Legal & Regulatory Exposure": {
+              "evidence": "Cookie-free analytics using immediate IP anonymization/daily-rotated hashes without cross-site tracking can qualify for CNIL/ePrivacy cookie-banner exemptions under GDPR. Core model is viable, but strict exemption constraints limit cross-site tracking, persistent identifiers, and deep attribution, and EU-hosting obligations remain material design limits. Source: CNIL/ePrivacy summaries via search results (abner.app, usehardal.com, leadfeeder.com).",
+              "level": 1
+            },
+            "Market Crowding & Differentiation": {
+              "evidence": "The exact proposed positioning (<1KB script, open-source AGPL, cookie-free, GDPR-compliant GA alternative with transparent subscription pricing from $9/mo) already describes Plausible Analytics verbatim, alongside Umami (MIT OSS + free cloud tier), Fathom ($15/mo, 50 sites), Simple Analytics ($20/mo), and Matomo. Free bundled platform default Cloudflare Web Analytics offers unlimited cookieless traffic/CWV analytics at $0, Vercel acquired and sunset Splitbee, Panelbear shut down (Cronitor), and Beam Analytics (beamanalytics.io) shut down on Sep 1, 2026. No distinct wedge is proposed.",
+              "level": 2
+            },
+            "Structural Unit Economics": {
+              "evidence": "Public pricing starts at $9/mo (Plausible 10k pv), $15/mo (Fathom 100k pv), and $20/mo (Umami/Simple Analytics), compressed by free OSS self-hosting (Umami on ~$5/mo VPS), PostHog's 1M free events/mo, and $0 Cloudflare Web Analytics. Plausible's ClickHouse + PostgreSQL architecture requires heavier RAM/ops (2-4GB+) than Umami's Postgres-only setup. Internal COGS, churn, and CAC are unverified; margins depend on wedge and volume tiers.",
+              "level": 1
+            },
+            "Technical & Distribution Feasibility": {
+              "evidence": "The <1KB cookieless JS tracker and ClickHouse/PostgreSQL stack are proven (Plausible, Umami). Solvable but non-trivial friction exists: mainstream ad blockers block known cloud analytics domains (10-30% undercounting unless proxied/self-hosted on custom domains), AI scrapers/headless bots can pass cookieless filters without fingerprinting, and distribution faces strong incumbent SEO, OSS communities, and CDN/hosting bundling (Cloudflare, Vercel).",
+              "level": 1
+            }
+          },
+          "proposalName": "Generic <1KB Open-Source Cookie-Free Web Analytics SaaS"
+        },
+        "ServerName": "falsify",
+        "ToolName": "score_assessment"
+      },
+      "created_at": "2027-01-02T13:50:35Z"
+    }
+  ],
+  "finalResponse": "- **Verdict:** **narrow** — The exact positioning (`<1KB`, open-source, cookie-free, GDPR-compliant GA alternative with transparent pricing) already matches **Plausible Analytics** verbatim, while **Cloudflare Web Analytics** offers free unlimited cookieless tracking. Real paid demand exists (bootstrapped incumbents survive), so this is not an automatic `stop`, but entering without a differentiated wedge collides head-on with entrenched rivals and free defaults. Narrow to a specific wedge (e.g., vertical compliance reporting, server-side/AI-bot-resistant attribution, or e-commerce funnel analytics) rather than a generic GA replacement.\n- **Falsify Diagnostic (`score_assessment`):**\n  - Unweighted pre-build risk score: **60 / 100** (5/5 dimensions answered: Market Crowding & Differentiation `2`, Buyer Pain & Switching Urgency `1`, Structural Unit Economics `1`, Technical & Distribution Feasibility `1`, Legal & Regulatory Exposure `1`).\n  - Category-weighted score: **unavailable (`null`)** — no Loot Drop category was matched/supplied. (Diagnostics are separate from willingness to pay.)\n\n### Top 5 comparable companies\n- Plausible Analytics\n- Umami\n- Fathom Analytics\n- Simple Analytics\n- Cloudflare Web Analytics\n\n### Key risk causes\n- **`competition`:** Exact feature/pricing overlap with Plausible Analytics (AGPL v3.0, `<1KB`, from $9/mo), Umami (MIT OSS, free self-host + 100k free cloud events), Fathom ($15/mo, 50 sites), Simple Analytics ($20/mo), and $0 bundled Cloudflare Web Analytics (no pageview caps) plus PostHog (1M free events/mo). Sources: [plausible.io](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGxOOWA3y5bwXkaJULnb_SeVWlqqgB6Z1Z3_FF1GIbmMGG8V2GK9vSjwVigoy9GoFj2YgVfKECEzIRXNT2WdYr5i9N09JLl2jOM7BorI0Tv10gfdXF8kgQ8GtMoGCf4PWwY-lBG5-2Nc4EisswqHpyI4a4=), [umami.is](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHWL5OSyMzNILmwYAaSUrmu1IzxrxoirAXBk5bZVFVVlDsM53T38XUCrWK9VEzubywFlxlwyHW-CYxM1RWt6uMmfUZvknvVUMRkMsPYgJLEULPSAOxxTOLp), [dev.to](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEjqTQuf8XxUIcgbMT5acgPKPS-rCTKL3K17Lg03rvgRsyovxY8ZiZ7uK7rlqD2zyRI02zkT9vo3bZ7My3VYYE8NJ8mmcHoaZYArO-VFHa1f7SeWDcPxxPiuAfxGWbJWt_l_RFVFQXV7KGagw9Hig7wzF5itKVOrcIad-W4t9Y92xkkG5pFHssfRZmAD6), [abner.app](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGmMzxUmOfjK8Y5v_FWpqVcDH_Uct4IN4lWXjVj9Y9wT_B5Q6gN-H2y0UyfEkutc4OXxgqd1xlUtWsCDUCvFT4oFXSA9HO1scMiCb-REuoZ8zvpY2knaIddYyoV5xj4Y9WKin_KakP0ChJrlAIz31G2xU=), [technologychecker.io](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH8_6XzRYG0ygPfNqbPKfxRkGnNFYIn6sVPJM2C8dnRF7KDdnb-gKPK5NA9PA-ZgZw4XSmXpYWZKRG3Gxcb6rcUDdDx-9mlYP4bHCDbWBZqeByuqPqFwEnJ0uTtuDvTR2MaSymrDwi5YMoi).\n- **`unsustainable_unit_economics`:** Pricing compression ($9–$20/mo entry plans vs. $0 Cloudflare / ~$5/mo VPS self-hosted Umami) alongside higher infra overhead for ClickHouse + PostgreSQL architectures (2–4GB+ RAM). *Internal margins/COGS remain unverified.* Sources: [getopen.so](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGaFZLCh4ucLBPPbuN2wfjbwUclX1uVfcMiWyHzDkpMdm3ivY0TqZUVa35uMmugO-HhA8y6qOgzG4B5okxX1P1zFILvf9vJqifNR9E6KnTOZP0Oq3wC_t4SpYvmv0CNZ5kQUElvmbhX61fAruqQFET2DtYazsM=), [haloy.dev](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFrgiTF6IViLOPRwumx3CVHEraoAchB_LZmOkNfYiyClTFZXBkV6bu8YQfnkSqn9UEULUOPlt11Th6yrWBH2tZ2z-OOxIgARhunSTBcpIPcUCAs7w==), [use-apify.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGn0kuaLNqU10CBFnu2VcEbcckMZ42wjZaQ3W9wxHv-L5QvU5eq4ADXN2a9skvs4Q8OwpeEuIrU_S1A_Xk4mR2LnfEeaNIUFZF6X6666dbPF1ofOHfcOqMJClHm9T1inbR9fq4GpmTWh7A==).\n- **`no_pmf` (differentiation / switching urgency):** While GDPR/CNIL rules and 30–60% GA4 data loss create real pain, the generic value proposition adds no unserved capability to make buyers switch from Plausible, Umami, or Cloudflare. Sources: [growth-onomics.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH26GoRbkc3R5mKtc9vFrxDefz3XssG47AlN7YvEbgPPTrdGcsRwP_ghTw9tUkzQlS4jrAPKGanvzbJmEBzwRa7gSZrf-Itbfxk5xpdZ3YbdlPqacnN10X1h-ACpTxjfY9WKin_KakP0ChJrlAIz31G2xU=), [usehardal.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGF4T0Q4gAgFnBUiBwcp-CjAwabIsK1rTkRK3GgXxDEKeA30Ms6nSK1tpK8m1Cx8EPzOQtNFZT3ZIDnwNxSITZt2XdR_32m0YhMeR5F13pbMjfyr3ihSIluGV9t0pSgx2QsnxxYdfsqZ0wUouVEJDXx_u4TUoo=).\n\n*(Additional technical/legal friction noted at level `1`: ad blockers undercount known cloud analytics domains by 10–30%, AI/headless bots slip past cookieless filters, and CNIL/ePrivacy consent exemptions bar cross-site tracking and persistent IDs. Sources: [haloy.dev](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFrgiTF6IViLOPRwumx3CVHEraoAchB_LZmOkNfYiyClTFZXBkV6bu8YQfnkSqn9UEULUOPlt11Th6yrWBH2tZ2z-OOxIgARhunSTBcpIPcUCAs7w==), [globewick.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGPPd8lV82HNLz7htmaPkqPgREYZTd5Ay9qH3Cl_z7u--q3TV9BNHsSmCaVDFIMmve4NdXH6X6Po3P7E-ZQRvBqYxOjmo7DhS-YAmeHOq8VFTxiuaEAymEUiu_NAR64aARxAIa-vBcwgbg==).)*\n\n### Unassessed internal risks\nRequires private founder/company data (excluded from pre-build scoring):\n- `exhausted_runway` (`Ran Out of Cash`): runway, burn rate, fundraising capacity.\n- `founder_conflict` / `governance_problems` (`Team/Founder Conflict`): team dynamics, equity/governance, decision process.\n- Actual internal COGS, infrastructure cost per million events, CAC, churn, conversion from self-hosted to paid, and lost-deal reasons.\n\n### Matching startups with revealed fates\n- **Beam Analytics (`beamanalytics.io`):** Shut down September 1, 2026 ([beam-privacy.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFOKOHj3OjYZW2OqCvuZRO1Co_w1jny2igbSHqus6nAyh80twW7I0lBh7zxOL5zG0Gwhi74KE8DdJhvYBUEacZ10u65MbNi4vap93Tct0cDPCrxuzxjQa9IqrrnfLoGQJws9Qlr)); no closure post-mortem/root cause was reported in the search results.\n- **Panelbear:** Shut down, with operations integrated/redirected via Cronitor ([panelbear.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHSl9SOfdnJdZFRaX3pZWu9xXW-gJphq-DwBazpP_csVD1qFekhZ6g32mK6yFwiZtkLqWYLh8RCbZIun5jbM0JayQGXU82-51NKxyMyJdyWfebpCQ==)).\n- **Splitbee:** Sunset after being acquired by Vercel to build Vercel's bundled analytics ([splitbee.io](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEbM0USwsbsv6nSvK1ECEMKJPnfSX7cbHJ-ZzNnC5PacaHJVjCAfXVdwhohmQlEQ1guxqxVNaNVauPU-I27CuWNGSF_OAsm85hN)).\n\n### Source limitations & smallest next test\n- Search snippets did not disclose verified incumbent ARR figures or post-mortem root causes for Beam Analytics or Panelbear, and source URLs are search redirects.\n- **Smallest test:** Pick one specific wedge (e.g., first-party proxied bot-resistant analytics for EU SaaS/e-commerce) and pitch 20 current GA4/Plausible/Umami users with a landing page + pre-order/paid pilot button; pass threshold: ≥3 paid pilots (≥$20/mo) citing a gap incumbents do not solve."
+}

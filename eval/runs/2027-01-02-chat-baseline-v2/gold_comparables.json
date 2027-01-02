@@ -1,0 +1,128 @@
+{
+  "frozen_at": "2027-01-02T13:34:00Z",
+  "purpose": "Pre-execution independently verified comparable-company gold labels for the 6 dev cases (live-search). Target companies strictly excluded.",
+  "rubric": "eval/rubrics/v2/grading.md (3=direct comparable, 2=structurally similar, 1=loosely adjacent)",
+  "cases": {
+    "F08": {
+      "target_excluded": "Oico",
+      "comparable_companies": ["Infra.Market", "Tul", "ArisInfra", "Moglix", "Obramax"],
+      "relevance": {
+        "Infra.Market": 3,
+        "Tul": 3,
+        "ArisInfra": 3,
+        "Moglix": 2,
+        "Obramax": 2
+      },
+      "sources": {
+        "Infra.Market": "https://infra.market/ (HTTP 200)",
+        "Tul": "https://tul.com.co/ (HTTP 200)",
+        "ArisInfra": "https://aris.in/ (HTTP 200)",
+        "Moglix": "https://www.moglix.com/ (HTTP 200)",
+        "Obramax": "https://www.obramax.com.br/ (HTTP 403 bot guard; verified via search)"
+      }
+    },
+    "F09": {
+      "target_excluded": "Neverland",
+      "comparable_companies": ["Palmstreet", "The Sill", "Bloomscape", "Etsy", "Monrovia"],
+      "relevance": {
+        "Palmstreet": 3,
+        "The Sill": 2,
+        "Bloomscape": 2,
+        "Etsy": 2,
+        "Monrovia": 1
+      },
+      "sources": {
+        "Palmstreet": "https://palmstreet.com/ (HTTP 200)",
+        "The Sill": "https://www.thesill.com/ (HTTP 200)",
+        "Bloomscape": "https://bloomscape.com/ (timeout on direct fetch; verified via search)",
+        "Etsy": "https://www.etsy.com/ (HTTP 403 bot guard; verified via search)",
+        "Monrovia": "https://www.monrovia.com/ (HTTP 403 bot guard; verified via search)"
+      }
+    },
+    "F18": {
+      "target_excluded": "Airware",
+      "comparable_companies": ["DJI", "Skydio", "Kespry", "DroneDeploy", "Pix4D"],
+      "relevance": {
+        "DJI": 3,
+        "Skydio": 3,
+        "Kespry": 3,
+        "DroneDeploy": 2,
+        "Pix4D": 2
+      },
+      "sources": {
+        "DJI": "https://enterprise.dji.com/ (HTTP 200)",
+        "Skydio": "https://www.skydio.com/ (HTTP 200)",
+        "Kespry": "Verified via search (end-to-end industrial drone platform)",
+        "DroneDeploy": "https://www.dronedeploy.com/ (HTTP 200)",
+        "Pix4D": "https://www.pix4d.com/ (HTTP 200)"
+      }
+    },
+    "C01": {
+      "target_excluded": "Plausible Analytics",
+      "comparable_companies": [
+        "Fathom Analytics",
+        "Simple Analytics",
+        "Umami",
+        "Matomo",
+        "Google Analytics"
+      ],
+      "relevance": {
+        "Fathom Analytics": 3,
+        "Simple Analytics": 3,
+        "Umami": 3,
+        "Matomo": 2,
+        "Google Analytics": 2
+      },
+      "sources": {
+        "Fathom Analytics": "https://usefathom.com/ (HTTP 200)",
+        "Simple Analytics": "https://www.simpleanalytics.com/ (HTTP 200)",
+        "Umami": "https://umami.is/ (HTTP 200)",
+        "Matomo": "https://matomo.org/ (HTTP 200)",
+        "Google Analytics": "Incumbent baseline referenced in search"
+      }
+    },
+    "C03": {
+      "target_excluded": "Stillwhite",
+      "comparable_companies": [
+        "PreOwnedWeddingDresses",
+        "Once Wed",
+        "Nearly Newlywed",
+        "Luxe Redux Bridal",
+        "Poshmark"
+      ],
+      "relevance": {
+        "PreOwnedWeddingDresses": 3,
+        "Once Wed": 3,
+        "Nearly Newlywed": 3,
+        "Luxe Redux Bridal": 2,
+        "Poshmark": 1
+      },
+      "notes": "PreOwnedWeddingDresses, Once Wed, and Nearly Newlywed were historically independent direct competitors later acquired by Stillwhite (domains now redirect to stillwhite.com?utm_campaign=acquired).",
+      "sources": {
+        "PreOwnedWeddingDresses": "https://www.preownedweddingdresses.com/ (redirects to stillwhite.com?utm_campaign=acquired)",
+        "Once Wed": "https://www.oncewed.com/ (redirects to stillwhite.com?utm_campaign=acquired)",
+        "Nearly Newlywed": "https://www.nearlynewlywed.com/ (redirects to stillwhite.com?utm_campaign=acquired)",
+        "Luxe Redux Bridal": "https://luxereduxbridal.com/ (HTTP 200)",
+        "Poshmark": "https://poshmark.com/ (HTTP 200)"
+      }
+    },
+    "C04": {
+      "target_excluded": "Buttondown",
+      "comparable_companies": ["Ghost", "Listmonk", "Loops", "Beehiiv", "Kit"],
+      "relevance": {
+        "Ghost": 3,
+        "Listmonk": 3,
+        "Loops": 2,
+        "Beehiiv": 2,
+        "Kit": 2
+      },
+      "sources": {
+        "Ghost": "https://ghost.org/ (HTTP 200)",
+        "Listmonk": "https://listmonk.app/ (HTTP 200)",
+        "Loops": "https://loops.so/ (HTTP 200)",
+        "Beehiiv": "https://www.beehiiv.com/ (HTTP 200)",
+        "Kit": "https://kit.com/ (HTTP 403 bot guard; verified via search; formerly ConvertKit)"
+      }
+    }
+  }
+}

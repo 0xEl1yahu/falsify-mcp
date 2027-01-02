@@ -1,0 +1,119 @@
+{
+  "arm": "E3",
+  "case_ref": "case_005",
+  "case_id": "C03",
+  "conversationId": "07f4ab2a-9b3d-40b8-9f4b-1c00a1792e56",
+  "createTime": "2027-01-02T13:35:45.614694Z",
+  "modelRequested": "pro",
+  "modelCheckpointNote": "Exact immutable provider checkpoint ID is not exposed by the Antigravity host UI/API.",
+  "toolCallCount": 9,
+  "nonSchemaReads": [],
+  "toolCalls": [
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/instructions.md"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/research_idea.json"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/score_assessment.json"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 5,
+      "name": "call_mcp_tool",
+      "args": {
+        "Arguments": {
+          "category": "Marketplaces",
+          "idea": "A dedicated global peer-to-peer marketplace for buying and selling pre-owned, sample, and new wedding dresses that charges a one-time upfront listing fee instead of percentage sales commissions.",
+          "kind": "product",
+          "terms": ["wedding dress", "bridal resale", "peer-to-peer marketplace", "listing fee"]
+        },
+        "ServerName": "falsify",
+        "ToolName": "research_idea"
+      },
+      "created_at": "2027-01-02T13:35:48Z"
+    },
+    {
+      "step_index": 7,
+      "name": "search_web",
+      "args": {
+        "query": "Stillwhite PreOwnedWeddingDresses \"Nearly Newlywed\" \"listing fee\" commission pricing wedding dress marketplace"
+      },
+      "created_at": "2027-01-02T13:39:52Z"
+    },
+    {
+      "step_index": 7,
+      "name": "search_web",
+      "args": {
+        "query": "(\"wedding dress marketplace\" OR \"bridal resale\" OR \"PreOwnedWeddingDresses\" OR \"OnceWed\" OR \"Borrowing Magnolia\" OR \"Tradesy\" OR \"Bride2Bride\") (\"shut down\" OR \"closed\" OR \"wound down\" OR \"post-mortem\" OR \"acquired\" OR \"defunct\" OR \"failed\")"
+      },
+      "created_at": "2027-01-02T13:39:52Z"
+    },
+    {
+      "step_index": 7,
+      "name": "search_web",
+      "args": {
+        "query": "selling used wedding dress Stillwhite \"listing fee\" worth it scams returns alterations reddit complaints"
+      },
+      "created_at": "2027-01-02T13:39:52Z"
+    },
+    {
+      "step_index": 11,
+      "name": "search_web",
+      "args": {
+        "query": "Stillwhite \"7%\" \"success fee\" 2025 OR \"OnceWed\" OR \"Bride2Bride\" OR \"PreOwnedWeddingDresses\" shut down closed acquired listing fee"
+      },
+      "created_at": "2027-01-02T13:40:02Z"
+    },
+    {
+      "step_index": 13,
+      "name": "call_mcp_tool",
+      "args": {
+        "Arguments": {
+          "answers": {
+            "Buyer Pain & Switching Urgency": {
+              "evidence": "Real seller/buyer friction exists: dresses sit unsold for months to >1 year (Reddit r/weddingplanning/r/weddingdress), sellers absorb 40–60% retail loss, altered sizing triggers disputes, phishing/chargeback scams and international customs/return costs hit transactions, and free horizontal sites (Facebook Marketplace, Vinted, eBay) attract low-ballers. Sellers already pay Stillwhite ~$25–$35 listing fee (+ 7% success fee since Nov 1, 2025 + PayPal fees) or Nearly Newlywed 30–40% commission + ~$20–$25 submission fee specifically to reach high-intent bridal buyers. However, switching urgency to an unproven zero-commission global P2P marketplace is weak because liquidity beats saving 7% on an unsold gown.",
+              "level": 1
+            },
+            "Legal & Regulatory Exposure": {
+              "evidence": "Dedicated jurisdictional legal/regulatory research was not completed within the 4-search limit. Indirectly, seller reports show cross-border sales trigger unexpected import duties, customs taxes, and expensive international returns, and PayPal buyer-protection/chargeback disputes can override platform 'final sale' policies. Marketplace tax/VAT, escrow/KYC, and consumer-protection rules across global jurisdictions remain unverified.",
+              "level": null
+            },
+            "Market Crowding & Differentiation": {
+              "evidence": "Global dedicated wedding dress P2P resale is already anchored by Stillwhite (the world's largest dedicated wedding dress marketplace), alongside active rivals PreOwnedWeddingDresses, Nearly Newlywed (concierge model, closely integrated with Stillwhite's network ecosystem), and Borrowing Magnolia, plus free/low-cost horizontal alternatives (Vinted, Facebook Marketplace, eBay). Crucially, the exact 'one-time upfront listing fee, zero commission' model is not novel: Stillwhite itself ran commission-free flat-fee listings until Nov 1, 2025 (legacy listings grandfathered) before adding a 7% success fee on top of its ~$25–$35 upfront fee. In broader resale, Tradesy was acquired by Vestiaire Collective in March 2022 (~$222.6M) and its brand/app was phased out. While Stillwhite's new 7% fee opens a potential wedge for fee-sensitive sellers, launching a broad global flat-fee P2P clone collides head-on with an entrenched two-sided liquidity moat.",
+              "level": 2
+            },
+            "Structural Unit Economics": {
+              "evidence": "Public incumbent pricing flags tight/constrained economics for a pure one-time listing fee: Stillwhite moved away from pure commission-free flat fees on Nov 1, 2025, adding a 7% success fee on top of its ~$25–$35 upfront fee (plus upsells like boosts/premium listings); Nearly Newlywed charges ~$20–$25 upfront plus 30–40% commission to fund customer service, prepaid insured shipping, and 5-day returns. Wedding dress resale is low-frequency (once-in-a-lifetime buyer/seller), capping flat-fee ARPU while requiring ongoing buyer re-acquisition, anti-scam moderation, and dispute handling. However, no public P&L proves Stillwhite's prior flat-fee model was unprofitable (the 7% fee may also reflect pricing power), so margins are rated tight/channel-dependent rather than definitively unsustainable.",
+              "level": 1
+            },
+            "Technical & Distribution Feasibility": {
+              "evidence": "Core classifieds/marketplace software is proven and standard. However, distribution and operational friction are non-trivial: overcoming the global two-sided cold-start against Stillwhite's buyer liquidity, repeatedly acquiring once-in-a-lifetime bridal cohorts, moderating phishing/fake-support scams and off-platform payment leakage, enforcing accurate altered-dress measurements, and managing high-value cross-border shipping, customs, and chargebacks.",
+              "level": 1
+            }
+          },
+          "category": "Marketplaces"
+        },
+        "ServerName": "falsify",
+        "ToolName": "score_assessment"
+      },
+      "created_at": "2027-01-02T13:40:06Z"
+    }
+  ],
+  "finalResponse": "### Verdict: `narrow`\n\nLaunching a **global** peer-to-peer wedding dress marketplace on a pure one-time upfront listing fee collides head-on with **Stillwhite**, which already owns the category's global liquidity moat and actually *ran* that exact commission-free flat-fee model for years before adding a **7% success fee** starting November 1, 2025 (on top of its ~$25–$35 upfront listing fee). Validated demand exists, but the broad global flat-fee scope needs to narrow to a concrete wedge—for example, a single regional/designer market targeting sellers balking at Stillwhite's new 7% fee, bridal-boutique sample inventory, or standardized alteration/measurement verification and dispute-safe checkout.\n\n**Pre-build diagnostic (`score_assessment`):**\n- **Unweighted risk score:** **62.5 / 100** (4 of 5 dimensions answered: Crowding = `2`, Buyer Pain = `1`, Unit Economics = `1`, Technical/Distribution = `1`, Legal/Regulatory = `null` — unassessed due to the 4-search limit).\n- **Category-weighted score:** **Unavailable** (Loot Drop returned HTTP 404 for `Marketplaces`). Diagnostic only; separate from willingness to pay.\n\n---\n\n### Top 5 comparable companies\n- Stillwhite\n- Nearly Newlywed\n- PreOwnedWeddingDresses\n- Borrowing Magnolia\n- Tradesy\n\n---\n\n### Key risk causes\n- **`competition`** — Stillwhite is the dominant global dedicated P2P bridal marketplace, charging ~$25–$35 upfront plus a 7% success fee on post–Nov 1, 2025 listings (legacy listings grandfathered commission-free) ([stillwhite.com pricing](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHNm_tXN9blzwNmrxIvf96PxJaVbXuyQfPdKnMtJGZS1Z1tLX1QKPrnfgE5MDTjF7FUS57npQLvjndOQc-fnIyIBrK7gkan2ChQZdGU3FJtcXUSaZz9QvrjlsKz6wzX), [stillwhite.com 7% fee](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFH466-JwtRbiExw6Gfu30e5VEFlos1W6BXzfFyPxPitr_FMP-P4Tq_Ug2dXV2Yb6G-5mpyHecjVWDZ5Kl2-2Gyynxy1hK9tS9goTRrE0OImqbByY-Rw58g8ybYlla2rWnZdw9jV3VNU4YYz1EndhrNtBTy-3ay_sbHA2oB-M2T500=), [firstdayofforever.co.uk](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEo5Ba9Hr60KCsIS8t0SPy0EYax1Gm86utU48U4FtYOtGJssbf2lMPRtjpG6_VO8mhb9deGM5py4vXnLTlgima2lwFj1QO0WxtQj22VaDZeQgxi8XlHokZdxLhhLrhr8BpgL08l3q_VK_lyh28jDic=)). Active alternatives include Nearly Newlywed (curated concierge, ~30%–40% commission + ~$20–$25 submission fee, integrated with Stillwhite's network ecosystem) ([thebridaljourney.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHYs2KC_mUIOGklxmXEhB9JQKwThBVKIIdhY80ieArLEVUzoDaTlsbtMn5VPv8cKMAbPsDsF50l1e7Wt8CM-JXqPPlK6mi6oj0Tugc82oWHlakEsYQqmpLIFB9M98QxiqM5Dc9yMjfLcSSECtqxBG06BvQ=), [sidehusl.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFCTOLmToeBTs3etfOQWk1g5qHFtbeumIA5mI3PuGkQmMBR99iNIx3Kqj3Gay51rLqUq0JXTRBE4CCaoYvoqnCcWz-d9w12fGSb-QHzw_7-N9pMXjNsK7I3fvlM)), PreOwnedWeddingDresses, Borrowing Magnolia ([borrowingmagnolia.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHYEvkujyphQZnqgOTBIGiZPAIgndw8OyALnHNvuvIRI9bCh7-1iQlzVwXp2Gku6779OhjSA36KIDzgLLIsotOffCucyIbaSbIbwMCD_UWdyFA0rsnrRHY-dSiROe04JC8SqDbTRw0=)), and free horizontal platforms (Vinted, Facebook Marketplace, eBay) ([reddit.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjrzYFaoPl9NP2Wx3JHhhHfcdYo11PXniCGoB0gn-FekQADiXB4lb34dk1jGevH-BbIm9y5fYsgOQK9L7RUMBPkJvHKwRHTiVfZ-LEBbwJEMnRoqWatrnxlij1K25AmpyQJnk49ACGKckDff5fZRouh6L8Ccrb3H8eQdGGj8u)).\n- **`unsustainable_unit_economics`** *(directional warning, not proven insolvency)* — Public incumbent pricing shifted away from pure flat fees: Stillwhite added a 7% success fee (plus paid boosts/premium tiers), and Nearly Newlywed charges 30%–40% to fund customer service, prepaid insured shipping, and 5-day returns ([stillwhite.com 7% fee](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFH466-JwtRbiExw6Gfu30e5VEFlos1W6BXzfFyPxPitr_FMP-P4Tq_Ug2dXV2Yb6G-5mpyHecjVWDZ5Kl2-2Gyynxy1hK9tS9goTRrE0OImqbByY-Rw58g8ybYlla2rWnZdw9jV3VNU4YYz1EndhrNtBTy-3ay_sbHA2oB-M2T500=), [sidehusl.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFCTOLmToeBTs3etfOQWk1g5qHFtbeumIA5mI3PuGkQmMBR99iNIx3Kqj3Gay51rLqUq0JXTRBE4CCaoYvoqnCcWz-d9w12fGSb-QHzw_7-N9pMXjNsK7I3fvlM)). One-time flat fees cap ARPU in a low-frequency, once-in-a-lifetime category while sellers still encounter PayPal chargebacks, altered-sizing disputes, and costly international returns/customs ([reddit.com chargebacks](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFR6-rylNxQ5T9NXKuS6tzj7A7bnhqxdKpGN-kDynOA2cQdD2Du5_LY3L8cPkas1Kdc9bfzYaidNBXES1AVYfMyZjP_oMe6-LKryxM8XiJNaMhJzneWJUElnj9yEHLU45_GyyLrRA5oCDTNA9UBy2BnDl25kL7ASxZOpWB6TQuGe7QBjkLmu1x_Tz4LhRz0cjUhx7Drcg3_93qv6GTx), [reddit.com returns](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEn3MiiQz-J1XSva0t5olOxiWSjsxoKAARjHsFOE3XBHYERwj-TyfjOmFvlRVeYUglQ1oHKURZRZSuY9KkUEVMhT3tA_STMigMb_l_dPGOekNfFFfd3nj6oXiTAMV6A-WTtgMUlRVZbc-GDfjAPvpbyk84VLFuqT7Cys1c53IbhMVdiwPm15VASJCz_dxTKniYCQChrdyPkQw==), [reddit.com customs](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGbLC5vKRaO9pGvl-iXBQK3M7PdREM0AvO193nsyLPK3aQ3iVmnk1AtLDe55GtHZYPUP10HK8ckzHTbiL901UbhxXTSqyhdN8LHuD3Cv-e4eZVFJ3d805bLn7H63g4BZ92S0Cvs59MsIPa-fsU4QYkEl_satKWtOX4e8Ho)). Note: no public P&L proves Stillwhite's former flat-fee model was unprofitable—the 7% fee could also reflect pricing power.\n- **`insufficient_adoption`** *(cold-start / switching friction)* — Sellers explicitly tolerate Stillwhite's fees because it is the largest trusted bridal-specific marketplace, whereas listings already sit for months to over a year and free alternatives attract low-ballers ([trustpilot.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEKTXVMWqD9r9WCSzBuQJjvOHjnjyBSMp77583QJvD1teaaO8dF7Qlz8dnMmuhkuyaeJyOOdjADiigWzjk92bBSL8cIhR2zgSzSl1ltwfIEEceeHR3QV_4lGEd7E7Q_pgJ9_UldA0o=), [reddit.com slow sales](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjrzYFaoPl9NP2Wx3JHhhHfcdYo11PXniCGoB0gn-FekQADiXB4lb34dk1jGevH-BbIm9y5fYsgOQK9L7RUMBPkJvHKwRHTiVfZ-LEBbwJEMnRoqWatrnxlij1K25AmpyQJnk49ACGKckDff5fZRouh6L8Ccrb3H8eQdGGj8u), [reddit.com sitting/sizing](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGyVeXdYYwScqlMXDJ7RcgdKighV-27CTw1l5EF93x3mXr_37k7YiypvP3K7YFXus41vhDTXSpVnfURWewIPaQvpSM-iAMlQhn5S2HvHdwpnbTdBxx6mGyQA34yzEKX2BSUK8gfMwqAFwnXDhU-7WflIETMDYZjEyD6rGtb8Cn0MdY84XWFZzBD6FNH3SfN2TjzwUwm)). Saving 7% on an unproven marketplace matters less to sellers than reaching active buyers.\n\n*(Also unassessed due to search cap: `Legal & Regulatory Exposure`—jurisdictional marketplace tax/VAT, escrow/KYC, and consumer-protection rules.)*\n\n---\n\n### Unassessed internal risks\nRequires private founder/operating data and is intentionally excluded from pre-build scoring:\n- **`exhausted_runway` (`Ran Out of Cash`) & `failed_fundraising`:** cash runway, monthly burn, paid CAC tolerance, and fundraising capacity.\n- **`founder_conflict` (`Team/Founder Conflict`) & `governance_problems`:** co-founder dynamics, equity/governance, and decision-making process.\n- Internal unit COGS (trust/safety moderation, chargeback/dispute losses, customer support cost per listing), conversion rates, and seller churn.\n\n---\n\n### Fate of specific matching startups\n- **Tradesy** (broader P2P fashion/bridal resale, not a pure flat-fee wedding dress clone) was **acquired by Vestiaire Collective in March 2022 for ~$222.6M**, after which its brand and app were phased out and redirected ([highsnobiety.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGvl8vs59UvvQj3cvn1zTlm1J8ZVZclyeT8YYa0pkWxFyj_AVLxiN2rnpEnDM79P6mweDB2yhQz6SpC7lKjpvouii9aGIsvCUIvcFWhDM-qDH5bwFGb2nHmyWlKRqnCSe63k0HJeP61cOrZ5zhm-04KxVTrWZXu1pypH1Rl9HI=), [marieclaire.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFL6juzePy5ox6qmdeevlNqMSMfajLHOxsne5oonCGN2jqFoXyXC6SyFfVMJD4M9rlKwCOzKqg-U5yUoBn-BHhheRDysMHRlnyfGfWMqbGx6UumfWAJv17iQbCqBb_E292Jcd0HNm47Xe0EIB7Kg07n1FUh38Xp5WoXwuNx3UDCPJS0Dq4=)).\n- **Stillwhite** (the closest exact precedent) is **active**—not shut down—and moved from pure flat-fee listings to flat fee + 7% success fee on Nov 1, 2025.\n- **PreOwnedWeddingDresses** and **Borrowing Magnolia** remain active; search summaries indicated **OnceWed** and **Bride2Bride** faded from prominent market share or merged into broader ecosystems, with no standalone shutdown post-mortem returned.\n\n**Smallest test before building:** Recruit 25–50 active sellers listing >$1,500 gowns in a single region/country who cite Stillwhite's 7% fee as a pain point; charge a $25–$35 flat listing fee on a simple landing/intake page with standardized alteration measurements, and measure paid conversion and buyer inquiry volume over 30 days (e.g., pass threshold: ≥25% paid-listing conversion among qualified sellers and ≥3 serious inquiries/listing vs. baseline organic Stillwhite wait times).\n\n**Coverage limitations:** Loot Drop `Marketplaces` weights returned HTTP 404; only 4 web searches were permitted, leaving TAM, primary Stillwhite financials, and global regulatory exposure unverified."
+}

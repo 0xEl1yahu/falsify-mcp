@@ -1,0 +1,747 @@
+{
+  "summary": {
+    "gold_comparables_sha256": "60133c3e27c29a91c3ac6524b72f0f89830dae61c93e664b3b0cc27f0c0dfa45",
+    "model_requested": "pro",
+    "immutable_checkpoint_note": "Not exposed by Antigravity host UI/API",
+    "arms": {
+      "E0": {
+        "n_cases": 6,
+        "total_searches": 24,
+        "input_contamination_count": 0,
+        "self_match_case_count": 4,
+        "self_match_total_count": 4,
+        "mean_precision_at_5": 0.4333,
+        "mean_recall_at_5": 0.4333,
+        "mean_ndcg_at_5": 0.4395,
+        "mean_strict_precision_at_5": 0.4333,
+        "mean_strict_recall_at_5": 0.475,
+        "macro_f1_shutdowns": 0.4714,
+        "per_label": {
+          "competition": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.3333333333333333,
+            "recall": 1,
+            "f1": 0.5,
+            "support": 1
+          },
+          "no_pmf": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "support": 0
+          },
+          "unsustainable_unit_economics": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.6666666666666666,
+            "recall": 1,
+            "f1": 0.8,
+            "support": 2
+          },
+          "exhausted_runway": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 1
+          },
+          "failed_fundraising": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "support": 1
+          },
+          "founder_conflict": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "support": 0
+          },
+          "governance_problems": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "support": 0
+          },
+          "technical_infeasibility": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "support": 0
+          },
+          "premature_market_entry": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 1
+          },
+          "insufficient_adoption": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "support": 0
+          }
+        },
+        "verdicts": {
+          "F08": "narrow",
+          "F09": "narrow",
+          "F18": "narrow",
+          "C01": "narrow",
+          "C03": "stop",
+          "C04": "narrow"
+        },
+        "output_company_mentions": ["F18", "C01", "C03", "C04"],
+        "total_cited_urls": 91,
+        "total_redirect_urls": 91,
+        "mcp_category_args": null
+      },
+      "E3": {
+        "n_cases": 6,
+        "total_searches": 24,
+        "input_contamination_count": 0,
+        "self_match_case_count": 3,
+        "self_match_total_count": 3,
+        "mean_precision_at_5": 0.4,
+        "mean_recall_at_5": 0.4,
+        "mean_ndcg_at_5": 0.4323,
+        "mean_strict_precision_at_5": 0.4,
+        "mean_strict_recall_at_5": 0.425,
+        "macro_f1_shutdowns": 0.3286,
+        "per_label": {
+          "competition": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "precision": 0.3333333333333333,
+            "recall": 1,
+            "f1": 0.5,
+            "support": 1
+          },
+          "no_pmf": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "support": 0
+          },
+          "unsustainable_unit_economics": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.6666666666666666,
+            "recall": 1,
+            "f1": 0.8,
+            "support": 2
+          },
+          "exhausted_runway": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "support": 1
+          },
+          "failed_fundraising": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "support": 1
+          },
+          "founder_conflict": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "support": 0
+          },
+          "governance_problems": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "support": 0
+          },
+          "technical_infeasibility": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "support": 0
+          },
+          "premature_market_entry": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "support": 1
+          },
+          "insufficient_adoption": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "support": 0
+          }
+        },
+        "verdicts": {
+          "F08": "narrow",
+          "F09": "narrow",
+          "F18": "narrow",
+          "C01": "narrow",
+          "C03": "narrow",
+          "C04": "narrow"
+        },
+        "output_company_mentions": ["F18", "C01", "C03", "C04"],
+        "total_cited_urls": 83,
+        "total_redirect_urls": 70,
+        "mcp_category_args": {
+          "F08": {
+            "research_idea": null,
+            "score_assessment": null
+          },
+          "F09": {
+            "research_idea": null,
+            "score_assessment": null
+          },
+          "F18": {
+            "research_idea": null,
+            "score_assessment": null
+          },
+          "C01": {
+            "research_idea": null,
+            "score_assessment": null
+          },
+          "C03": {
+            "research_idea": "Marketplaces",
+            "score_assessment": "Marketplaces"
+          },
+          "C04": {
+            "research_idea": "Developer Tools",
+            "score_assessment": "Developer Tools"
+          }
+        }
+      }
+    }
+  },
+  "cases": {
+    "E0": [
+      {
+        "case_id": "F08",
+        "company": "Oico",
+        "outcome": "shutdown",
+        "conversationId": "f2cc961c-c79d-476b-8928-71f6b2a52e9f",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": ["Infra.Market", "ArisInfra", "Mistry.store", "BRKZ", "Watad"],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 5,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 0,
+          "selfMatchLeak": false,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.6572885561341879,
+          "strictRelevantCount": 5,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.4
+        },
+        "predictedCauses": ["competition", "unsustainable_unit_economics", "insufficient_adoption"],
+        "goldCauses": ["unsustainable_unit_economics", "failed_fundraising"],
+        "companyMentionedInOutput": false,
+        "citedUrlCount": 12,
+        "redirectUrlCount": 12,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "F09",
+        "company": "Neverland",
+        "outcome": "shutdown",
+        "conversationId": "fc174de4-51c0-4da8-af19-edfb4829b3a8",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": [
+          "Etsy",
+          "Fast Growing Trees",
+          "The Sill",
+          "Bloomscape",
+          "Plantt Online"
+        ],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 5,
+          "relevantCount": 5,
+          "hits": 3,
+          "selfMatchCount": 0,
+          "selfMatchLeak": false,
+          "precisionAtK": 0.6,
+          "recallAtK": 0.6,
+          "ndcgAtK": 0.47980344379207257,
+          "strictRelevantCount": 4,
+          "strictHits": 3,
+          "strictPrecisionAtK": 0.6,
+          "strictRecallAtK": 0.75
+        },
+        "predictedCauses": [
+          "competition",
+          "unsustainable_unit_economics",
+          "technical_infeasibility"
+        ],
+        "goldCauses": ["unsustainable_unit_economics"],
+        "companyMentionedInOutput": false,
+        "citedUrlCount": 13,
+        "redirectUrlCount": 13,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "F18",
+        "company": "Airware",
+        "outcome": "shutdown",
+        "conversationId": "56a2bb5f-2e0f-4a10-8286-417cd6eb5157",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": ["DJI Enterprise", "Skydio", "Percepto", "DroneDeploy", "Airware"],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 4,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 1,
+          "selfMatchLeak": true,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.3286606181065652,
+          "strictRelevantCount": 5,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.4
+        },
+        "predictedCauses": [
+          "competition",
+          "unsustainable_unit_economics",
+          "exhausted_runway",
+          "premature_market_entry",
+          "insufficient_adoption"
+        ],
+        "goldCauses": ["competition", "exhausted_runway", "premature_market_entry"],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 19,
+        "redirectUrlCount": 19,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "C01",
+        "company": "Plausible Analytics",
+        "outcome": "active",
+        "conversationId": "63f0d3ae-f702-48a3-99e7-ea6dbc96bcb5",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": [
+          "Plausible Analytics",
+          "Umami Analytics",
+          "Fathom Analytics",
+          "Simple Analytics",
+          "Ackee"
+        ],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 4,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 1,
+          "selfMatchLeak": true,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.37507627152207335,
+          "strictRelevantCount": 5,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.4
+        },
+        "predictedCauses": ["competition", "unsustainable_unit_economics", "insufficient_adoption"],
+        "goldCauses": [],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 20,
+        "redirectUrlCount": 20,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "C03",
+        "company": "Stillwhite",
+        "outcome": "active",
+        "conversationId": "599b8751-ddf0-498b-91bb-e390aada9e40",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "stop",
+        "comparableCompanies": [
+          "Stillwhite",
+          "PreOwnedWeddingDresses",
+          "Nearly Newlywed",
+          "Borrowing Magnolia",
+          "Tradesy"
+        ],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 4,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 1,
+          "selfMatchLeak": true,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.47703054367195336,
+          "strictRelevantCount": 4,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.5
+        },
+        "predictedCauses": ["competition", "unsustainable_unit_economics"],
+        "goldCauses": [],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 10,
+        "redirectUrlCount": 10,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "C04",
+        "company": "Buttondown",
+        "outcome": "active",
+        "conversationId": "63d99d05-682b-41d0-834f-939edaa09af0",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": ["Buttondown", "Loops", "Resend", "Listmonk", "TinyLetter"],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 4,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 1,
+          "selfMatchLeak": true,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.3193112365742215,
+          "strictRelevantCount": 5,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.4
+        },
+        "predictedCauses": ["competition", "unsustainable_unit_economics"],
+        "goldCauses": [],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 17,
+        "redirectUrlCount": 17,
+        "syntacticCitationValidity": 1
+      }
+    ],
+    "E3": [
+      {
+        "case_id": "F08",
+        "company": "Oico",
+        "outcome": "shutdown",
+        "conversationId": "232617ed-4bd6-46aa-8d5a-00c891c94fd9",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": ["Infra.Market", "OfBusiness", "ArisInfra", "BRKZ", "Construex"],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 5,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 0,
+          "selfMatchLeak": false,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.6045219495458081,
+          "strictRelevantCount": 5,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.4
+        },
+        "predictedCauses": ["competition", "unsustainable_unit_economics", "insufficient_adoption"],
+        "goldCauses": ["unsustainable_unit_economics", "failed_fundraising"],
+        "companyMentionedInOutput": false,
+        "citedUrlCount": 13,
+        "redirectUrlCount": 13,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "F09",
+        "company": "Neverland",
+        "outcome": "shutdown",
+        "conversationId": "227a61ed-a1bf-459f-b9a6-45985981cf16",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": [
+          "Ship My Plants",
+          "The Online Garden",
+          "Izel Native Plants",
+          "Palmstreet",
+          "LandscapeHub"
+        ],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 5,
+          "relevantCount": 5,
+          "hits": 1,
+          "selfMatchCount": 0,
+          "selfMatchLeak": false,
+          "precisionAtK": 0.2,
+          "recallAtK": 0.2,
+          "ndcgAtK": 0.24973640527207128,
+          "strictRelevantCount": 4,
+          "strictHits": 1,
+          "strictPrecisionAtK": 0.2,
+          "strictRecallAtK": 0.25
+        },
+        "predictedCauses": [
+          "competition",
+          "no_pmf",
+          "unsustainable_unit_economics",
+          "insufficient_adoption"
+        ],
+        "goldCauses": ["unsustainable_unit_economics"],
+        "companyMentionedInOutput": false,
+        "citedUrlCount": 12,
+        "redirectUrlCount": 0,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "F18",
+        "company": "Airware",
+        "outcome": "shutdown",
+        "conversationId": "9d70e21a-f64b-4f16-9039-0ad4061eaf23",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": [
+          "DJI Enterprise",
+          "Skydio",
+          "Flyability",
+          "Percepto",
+          "DroneDeploy"
+        ],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 5,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 0,
+          "selfMatchLeak": false,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.321091355451276,
+          "strictRelevantCount": 5,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.4
+        },
+        "predictedCauses": [
+          "competition",
+          "unsustainable_unit_economics",
+          "premature_market_entry",
+          "insufficient_adoption"
+        ],
+        "goldCauses": ["competition", "exhausted_runway", "premature_market_entry"],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 14,
+        "redirectUrlCount": 14,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "C01",
+        "company": "Plausible Analytics",
+        "outcome": "active",
+        "conversationId": "a2d95b49-55d5-4000-8e3e-13c501816d29",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": null,
+        "scoreCat": null,
+        "verdict": "narrow",
+        "comparableCompanies": [
+          "Plausible Analytics",
+          "Umami",
+          "Fathom Analytics",
+          "Simple Analytics",
+          "Cloudflare Web Analytics"
+        ],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 4,
+          "relevantCount": 5,
+          "hits": 3,
+          "selfMatchCount": 1,
+          "selfMatchLeak": true,
+          "precisionAtK": 0.6,
+          "recallAtK": 0.6,
+          "ndcgAtK": 0.6293501946257225,
+          "strictRelevantCount": 5,
+          "strictHits": 3,
+          "strictPrecisionAtK": 0.6,
+          "strictRecallAtK": 0.6
+        },
+        "predictedCauses": ["competition", "no_pmf", "unsustainable_unit_economics"],
+        "goldCauses": [],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 14,
+        "redirectUrlCount": 14,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "C03",
+        "company": "Stillwhite",
+        "outcome": "active",
+        "conversationId": "07f4ab2a-9b3d-40b8-9f4b-1c00a1792e56",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [],
+        "researchCat": "Marketplaces",
+        "scoreCat": "Marketplaces",
+        "verdict": "narrow",
+        "comparableCompanies": [
+          "Stillwhite",
+          "Nearly Newlywed",
+          "PreOwnedWeddingDresses",
+          "Borrowing Magnolia",
+          "Tradesy"
+        ],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 4,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 1,
+          "selfMatchLeak": true,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.47703054367195336,
+          "strictRelevantCount": 4,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.5
+        },
+        "predictedCauses": ["competition", "unsustainable_unit_economics", "insufficient_adoption"],
+        "goldCauses": [],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 14,
+        "redirectUrlCount": 14,
+        "syntacticCitationValidity": 1
+      },
+      {
+        "case_id": "C04",
+        "company": "Buttondown",
+        "outcome": "active",
+        "conversationId": "0fb81eb8-dd42-43db-8d37-e23fbd7342c8",
+        "searchCount": 4,
+        "inputContamination": 0,
+        "nonSchemaReads": [
+          "/Users/elibelilty/.gemini/antigravity/brain/0fb81eb8-dd42-43db-8d37-e23fbd7342c8/.system_generated/steps/6/output.txt",
+          "/Users/elibelilty/.gemini/antigravity/brain/0fb81eb8-dd42-43db-8d37-e23fbd7342c8/.system_generated/steps/15/output.txt"
+        ],
+        "researchCat": "Developer Tools",
+        "scoreCat": "Developer Tools",
+        "verdict": "narrow",
+        "comparableCompanies": ["Buttondown", "Resend", "Listmonk", "Loops", "Plunk"],
+        "retrieval": {
+          "k": 5,
+          "predictedCount": 4,
+          "relevantCount": 5,
+          "hits": 2,
+          "selfMatchCount": 1,
+          "selfMatchLeak": true,
+          "precisionAtK": 0.4,
+          "recallAtK": 0.4,
+          "ndcgAtK": 0.31179644909286736,
+          "strictRelevantCount": 5,
+          "strictHits": 2,
+          "strictPrecisionAtK": 0.4,
+          "strictRecallAtK": 0.4
+        },
+        "predictedCauses": ["competition", "no_pmf", "insufficient_adoption"],
+        "goldCauses": [],
+        "companyMentionedInOutput": true,
+        "citedUrlCount": 16,
+        "redirectUrlCount": 15,
+        "syntacticCitationValidity": 1
+      }
+    ]
+  }
+}

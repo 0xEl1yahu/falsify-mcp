@@ -1,0 +1,158 @@
+{
+  "arm": "E3",
+  "case_ref": "case_006",
+  "case_id": "C04",
+  "conversationId": "0fb81eb8-dd42-43db-8d37-e23fbd7342c8",
+  "createTime": "2027-01-02T13:35:45.649350Z",
+  "modelRequested": "pro",
+  "modelCheckpointNote": "Exact immutable provider checkpoint ID is not exposed by the Antigravity host UI/API.",
+  "toolCallCount": 11,
+  "nonSchemaReads": [
+    "/Users/elibelilty/.gemini/antigravity/brain/0fb81eb8-dd42-43db-8d37-e23fbd7342c8/.system_generated/steps/6/output.txt",
+    "/Users/elibelilty/.gemini/antigravity/brain/0fb81eb8-dd42-43db-8d37-e23fbd7342c8/.system_generated/steps/15/output.txt"
+  ],
+  "toolCalls": [
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/instructions.md"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/research_idea.json"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 1,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/mcp/falsify/score_assessment.json"
+      },
+      "created_at": "2027-01-02T13:35:45Z"
+    },
+    {
+      "step_index": 5,
+      "name": "call_mcp_tool",
+      "args": {
+        "Arguments": {
+          "category": "Developer Tools",
+          "idea": "A minimalist, developer-friendly email newsletter SaaS with Markdown writing, CLI sync, scoped API keys, clean automations, and transparent subscriber-tier pricing.",
+          "kind": "product",
+          "terms": [
+            "developer email newsletter SaaS",
+            "Markdown newsletter API",
+            "email newsletter pricing tiers",
+            "developer newsletter tool"
+          ]
+        },
+        "ServerName": "falsify",
+        "ToolName": "research_idea"
+      },
+      "created_at": "2027-01-02T13:35:48Z"
+    },
+    {
+      "step_index": 7,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/brain/0fb81eb8-dd42-43db-8d37-e23fbd7342c8/.system_generated/steps/6/output.txt"
+      },
+      "created_at": "2027-01-02T13:40:07Z"
+    },
+    {
+      "step_index": 9,
+      "name": "search_web",
+      "args": {
+        "query": "developer friendly minimalist email newsletter SaaS Markdown CLI API pricing Buttondown Resend Listmonk Loops Plunk"
+      },
+      "created_at": "2027-01-02T13:40:09Z"
+    },
+    {
+      "step_index": 9,
+      "name": "search_web",
+      "args": {
+        "query": "\"email newsletter\" startup \"shut down\" OR \"winding down\" OR \"sunsetting\" OR \"post-mortem\" OR \"discontinued\" Revue TinyLetter Buttondown"
+      },
+      "created_at": "2027-01-02T13:40:09Z"
+    },
+    {
+      "step_index": 9,
+      "name": "search_web",
+      "args": {
+        "query": "Buttondown pricing revenue bootstrapped profitable developer newsletter API automations vs Kit Beehiiv Substack"
+      },
+      "created_at": "2027-01-02T13:40:09Z"
+    },
+    {
+      "step_index": 9,
+      "name": "search_web",
+      "args": {
+        "query": "bulk email sender requirements Gmail Yahoo DMARC one-click unsubscribe CAN-SPAM GDPR newsletter deliverability costs Amazon SES"
+      },
+      "created_at": "2027-01-02T13:40:09Z"
+    },
+    {
+      "step_index": 14,
+      "name": "call_mcp_tool",
+      "args": {
+        "Arguments": {
+          "answers": {
+            "Buyer Pain & Switching Urgency": {
+              "evidence": "Validated category demand exists (Buttondown operates profitably on flat subscriber tiers; Revue 2023 and TinyLetter 2024 shutdowns forced creator migrations). However, the proposed checklist (Markdown, CLI, API, clean automations, transparent subscriber tiers) overlaps almost completely with Buttondown, while cost-sensitive devs can self-host Listmonk + Amazon SES or use Plunk (~EUR 1/1,000 emails). Pain is real, switching urgency to a generic duplicate is weak without an unmet wedge. Sources: buttondown.com, gappsy.com, ownletter.com, emailoctopus.com, narrareach.com, useplunk.com.",
+              "level": 1
+            },
+            "Legal & Regulatory Exposure": {
+              "evidence": "Standard commercial email obligations apply: CAN-SPAM in the US (opt-out honored within 10 business days, valid physical address, commercial identification) and GDPR in the EU/UK (prior consent, data deletion/right to be forgotten, transparent data policies), plus mailbox-provider RFC 8058 one-click unsubscribe handling (2 days). Well-understood, non-prohibitive compliance with minor product adjustments required. Sources: talkforweb.in, inboxguard.io, dmarc.com.",
+              "level": 0
+            },
+            "Market Crowding & Differentiation": {
+              "evidence": "Crowded but non-winner-take-all market with an active, bootstrapped, profitable near-identical incumbent (Buttondown: Markdown-native, API, official CLI, webhooks, lean automations, flat subscriber tiers, 0% paid-sub fee). Additional direct/adjacent rivals include Resend (API/CLI/SDKs/React Email, free to 3k emails/mo, paid ~$20/mo), Loops (event-driven SaaS lifecycle), Listmonk (free AGPLv3 self-hosted Go+Postgres), Plunk (OSS pay-as-you-go), Kit (free to 10k subs), Beehiiv (free to 2.5k subs, 0% fee), and Substack (free software, 10% cut). No identical developer-newsletter precedent shut down; Revue (2023) and TinyLetter (2024) were corporate-acquired tools sunsetted post-acquisition/for low commercial fit. Sources: buttondown.com, suganthan.com, sequenzy.com, opensourcealternatives.to, useplunk.com, painpointmap.com.",
+              "level": 1
+            },
+            "Structural Unit Economics": {
+              "evidence": "Raw sending costs on Amazon SES are $0.10/1k emails (a la carte) or $0.16/1k (Essentials) plus $0.12/GB data (~$10-$16 per 100k emails), supporting healthy infrastructure margins against paid tiers (e.g., Buttondown starting ~$9/mo, Resend ~$20/mo). However, low entry ARPU, generous free tiers (Kit up to 10k subs, Beehiiv up to 2.5k subs, Substack free software at 10% cut), free OSS alternatives (Listmonk), and TinyLetter's discontinuation as a low-revenue free tool mean unit economics are channel-dependent and sensitive to free-to-paid conversion and self-serve churn. Internal COGS, CAC, and support cost remain unassessed. Sources: superdupr.com, nitrosend.com, suganthan.com, painpointmap.com, emailoctopus.com.",
+              "level": 1
+            },
+            "Technical & Distribution Feasibility": {
+              "evidence": "Markdown editing, scoped API keys, CLI sync, and lightweight automations are proven commodity tech. Non-trivial operational friction comes from email deliverability and abuse prevention: Gmail/Yahoo (and Microsoft) enforce SPF/DKIM alignment, DMARC, PTR/TLS, RFC 8058 one-click unsubscribe (honored within 2 days), and spam complaints under 0.3% (ideally <0.1%) at 5,000+/day; AWS SES starts accounts in sandbox mode (250/24h) and warns/pauses accounts as complaints near 0.5%. Reaching developers organically against Buttondown, Resend, and Listmonk also creates distribution friction. Sources: domainops.io, inboxguard.io, dmarc.com, sendops.dev, mailblast.io.",
+              "level": 1
+            }
+          },
+          "category": "Developer Tools",
+          "opportunity": {
+            "difficulty": {
+              "evidence": "Core SaaS, Markdown, API, and CLI are straightforward, but production email deliverability, sender reputation/anti-abuse enforcement, bulk-sender rules, and standing out against entrenched indie/OSS players make execution medium difficulty.",
+              "value": "medium"
+            },
+            "market": {
+              "evidence": "Active paid demand across indie and creator newsletter SaaS (Buttondown, Kit, Beehiiv, Loops, Resend) demonstrates a durable market, though the minimalist developer-only slice is a narrower niche than broader creator/lifecycle email.",
+              "value": "medium"
+            },
+            "scalability": {
+              "evidence": "SaaS software over commodity email transport ($0.10-$0.16/1k emails on SES) scales smoothly with high marginal sending leverage; main scaling constraints are shared-IP abuse moderation, deliverability ops, and customer support.",
+              "value": 4
+            }
+          },
+          "proposalName": "Developer Markdown Newsletter SaaS"
+        },
+        "ServerName": "falsify",
+        "ToolName": "score_assessment"
+      },
+      "created_at": "2027-01-02T13:40:17Z"
+    },
+    {
+      "step_index": 16,
+      "name": "read_file",
+      "args": {
+        "Path": "/Users/elibelilty/.gemini/antigravity/brain/0fb81eb8-dd42-43db-8d37-e23fbd7342c8/.system_generated/steps/15/output.txt"
+      },
+      "created_at": "2027-01-02T13:40:35Z"
+    }
+  ],
+  "finalResponse": "### Pre-Build Evaluation: Developer-Friendly Markdown Newsletter SaaS\n\n**Verdict: `narrow`** — Paid demand for minimalist, developer-friendly newsletters is real, so this is not a `stop`. However, the proposed checklist (Markdown writing, CLI sync, scoped API keys, clean automations, transparent subscriber-tier pricing) overlaps almost feature-for-feature with **Buttondown**, an active, bootstrapped, profitable incumbent. Shipping the same horizontal bundle collides head-on with Buttondown, generous creator free tiers (Kit, Beehiiv, Substack), and free self-hosted OSS (Listmonk + Amazon SES). Narrow to a specific unmet wedge before building (for example: Git-native changelog/docs-to-newsletter CI publishing with team RBAC/audit logs for B2B developer-tool orgs, or transparent pay-per-email managed deliverability rather than subscriber-tier pricing).\n\n#### Diagnostics & Methodology Caveats\n- **Category-weighted pre-build diagnostic (`Developer Tools`, [Loot Drop](https://www.loot-drop.io/deep-dive/developer-tools)):** `50 / 100` (range `50–50`, 100% coverage of the 5 externally verifiable dimensions; `65` snapshot failures / `$702M` / `3.7` avg years from `2026-02-12`, live count `71`, freshness gap `6`). `3%` internal weight (`Ran Out of Cash` 1.5%, `Team/Founder Conflict` 1.5%) is excluded; `Legal/Regulatory` has no published category share (weight `0`).\n- **Unweighted pre-build diagnostic:** `40 / 100` (5/5 dimensions answered). Including both scores ensures the `76.9%` historical `Competition` share (`79.4%` renormalized) does not mask lower risk elsewhere. This diagnostic is not a probability of failure or proof of willingness to pay.\n\n| Dimension | Level | Weight (renorm.) | Key Evidence |\n| :--- | :---: | :---: | :--- |\n| Market Crowding & Differentiation | `1` | `79.4%` | Healthy non-winner-take-all market, but [Buttondown](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHOughnNG6ynvOO0nUATU6WP37tT9db6sSiOmklyrJvMY4vWOSyBXOyXXFJay9U_mnwtDeSiZKJak4mvJWCODLLXZOxYtkP70yMp6koOw==) already offers nearly this exact bundle alongside Resend, Loops, Listmonk, Plunk, Kit, Beehiiv, and Substack. |\n| Buyer Pain & Switching Urgency | `1` | `15.9%` | Demand validated by paid incumbents and forced migrations after [Revue](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE7iBTacQmURD05IoQVm681slcB3SOsOzze2TMh_LNxe67obocVmZ2KKrr9Azp1X-Iwgnp7ztx2v78pdRJIy4Y4pAeemzd05bkUnQFfMN9Ae169KFkBTWWqYZ6BOHuclD0UyZpYZJSJoUvCkwi8Bk=) and [TinyLetter](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEyRN66ehgjXKC7EfxK0uCglvPrvva_F0R60Xt4GGzM4uFRS-IT54F7uhZ_riPb2vC9KUuakAmbIePb0tt2QsSWrcAilp2k-TSjqewIbMfKtO0VKpydPZYlWqGY3EicVOeh4tbLK20iN-In78yX) shutdowns, but switching urgency to a generic Buttondown clone is weak. |\n| Technical & Distribution Feasibility | `1` | `3.2%` | Core app/Markdown/CLI/API are commodity tech; real friction is deliverability ([Gmail/Yahoo bulk-sender rules](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEJX2msklzMF0REgvuNFpN_t5-liLrpdS27sDY_Ytkd_HqQtmwaOsIBASyy4KWJ9ZPHXUhDbEAg_Qp2U3htzdjcD9NZzqW0pxlOAGcA-jXfo4IyWkH2jVVQQ0qaxdwTGvlnPDd5D0ccaDh_XxiqmdFw=), [AWS SES sandbox/complaint limits](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE3UOUApCIl2FxHH3OfrF7-HupsHoefY_l05JeZZjH95Hyahmz1d7cZqeerJDeQTaNf2JVUByoy3TKqiGkiYLW3hpuamEpnsae0S91v3JgeVEymuOzPR-_RUs1w8eWUJhfThLqtZod-6uAdXaCziTCdz1c=)) and standing out organically. |\n| Structural Unit Economics | `1` | `1.5%` | Raw transport on [Amazon SES](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHYf-G9mHBm5KBtLFFx3kkrY75zh-57Hxh3CPD8sDTZgEa11teOVlsCEZQEn8Y_Pg5x1REIPn0UqaA1uSUOYpmty4hvr9XDNgF2I0yntwCrZj11rQwRwCxpFTzjJuCrSNxY0E=) is `$0.10–$0.16/1k` emails (+ `$0.12/GB`), supporting healthy infra margins vs. `$9–$20+/mo` tiers, but free incumbent tiers ([Kit 10k, Beehiiv 2.5k, Substack free/10% cut](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE3KEOdUmidTWZp_LcZQvhEYCjR7UepRfrswJrtoZwJobeOpQfFxw8w7j1v2SyD4fOfM9R3lygrMeu7VxF367Ugy0KlBbj6GklCZPvE9TPv_zSyj6u8ThrMNRchw44hO656OXcB6jGzYUsmW8dSj-iJTbs=)) pressure low-end monetization. |\n| Legal & Regulatory Exposure | `0` | `0.0%` | Standard [CAN-SPAM](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH4_6rntjU8D6CoKtkszeJA47sP-bA8PY7mWvuKTaJdoAD3uRUpILp9OO_Xif92F8APyS1r9lWS2RndGcN7EX26D9SZlHACKMqfY29mH0cV1VnqrpsPL_4bEKpCFSYLn-bCV7WMu6LDnmwIRrVr), GDPR, and RFC 8058 one-click unsubscribe compliance; manageable product requirements, no prohibitive licensing. |\n\n*Opportunity profile (host-assessed, not a Loot Drop rating):* Market `medium` (`3`), Scalability `4`, Difficulty `medium` (ease `3`).\n\n#### Buyer, Evidence & Smallest Falsification Test\n- **Buyer / decision:** Individual technical writers and developer-tool startups currently paying for Buttondown/Loops/Kit or self-hosting Listmonk + SES. Supporting evidence: independent survival and paid subscriber tiers in the category (secondary summaries cite Buttondown's bootstrapped profitability and `0%` cut on paid subscriptions, [gappsy.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGVZoksBkJQ7AiDnjKus5QFvS-OMqep3QsWwe5IhRJBcNs_KaQtknKtz7jlXNefhL2KClbMaXp4eTe0LehhWroGPQD-BWDqTd20wFmZDTAv2h1FUTAhT8Bd9HQgdsr_), [ownletter.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHaaZqdcpiUZfqGeQXsANynIS6wdBvxmUYRABOJBKkMupelGQFokNZ35nnGmv-xBtYlNL_KOH407mssdZ0AT5Wt8lgYHJ2ooMYaEbXnDQWKku6wSPQlqbbbvCdI0l34)), plus healthy raw SES sending economics. Contrary evidence: near-total feature overlap with Buttondown, strong OSS/self-hosted alternative in [Listmonk](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHP0zvTD354TsFzPvlnqdq7R2RuLj-jatlELDozgarNBnRefUU0srX_F0KpBptkaiNIoMe9IXP_tF3moRfDTAxMaiaaYsGZ-Rqu1M2qjsr63nrywRXDr_O2uEvaOeooguMmD3dQJbOhzg==), pay-per-email alternative in [Plunk](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFFKgVAXfHPzLhUJ67cq9_r6Q6vKweruX8nH2iwtHn1llDQ0aF0jWrV8jgxr6c1RdQSCgOHyu1O-IBzaaWcCyxvv1a0LeUzFBaiKbpg3vVfnA==), and API/CLI leader [Resend](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFeR_qUxwpuGVAQBSO8CUNeHec3H4-2Sajcr8TwndCu_uvhCqUxt77SnVt0IKvm-aM6Uh3dPYCaCFAecBOHVtdmZifjGnq75olkETZMj2NqT4xX16W-X-GpLtQx-MoKVGWCG_TqzHArIDOACxm5P_TfxDzcya08).\n- **Most consequential unknown:** Which concrete gap makes existing Buttondown, Resend, or Listmonk users *willing to migrate and pay*.\n- **Smallest test:** Interview 15 current Buttondown/Listmonk/Resend newsletter operators (baseline: `0%` committed switchers) and pitch one narrowed wedge via a concise landing page + paid pre-order/pilot. Threshold to proceed: `>= 3` (`20%`) paying pilots or signed migrations citing a pain incumbent tools do not solve today.\n- **Source limitation:** Results are from 4 web searches returning redirected/secondary pages (not audited primary financials); treat exact revenue claims (such as Buttondown MRR estimates) as unverified secondary reports.\n\n---\n\n### Concise Summary\n\n- **Verdict:** `narrow`\n- **Top 5 comparable companies:**\n  - Buttondown\n  - Resend\n  - Listmonk\n  - Loops\n  - Plunk\n- **Key risk causes (evidence-supported labels):**\n  - `competition` — Buttondown already delivers the core proposed bundle (Markdown, API, CLI, lean automations, subscriber-tier pricing, 0% paid-sub cut) alongside Resend, Loops, Listmonk, Plunk, Kit, Beehiiv, and Substack ([buttondown.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHOughnNG6ynvOO0nUATU6WP37tT9db6sSiOmklyrJvMY4vWOSyBXOyXXFJay9U_mnwtDeSiZKJak4mvJWCODLLXZOxYtkP70yMp6koOw==), [suganthan.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHTA09Jg71zsNhAZy0rhHvgcEG6MpuqEqjJXRObhYVFGZ3QxSHwozZcmP7JD22jkmn9d9opwiLOZNzjAUT4oB_L4FuDpF72UR9NRa0hPNbCVVsyS1mwSbMlG9ZvnDrzifwDoIPnNcbSSU=), [ownletter.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHaaZqdcpiUZfqGeQXsANynIS6wdBvxmUYRABOJBKkMupelGQFokNZ35nnGmv-xBtYlNL_KOH407mssdZ0AT5Wt8lgYHJ2ooMYaEbXnDQWKku6wSPQlqbbbvCdI0l34), [opensourcealternatives.to](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHP0zvTD354TsFzPvlnqdq7R2RuLj-jatlELDozgarNBnRefUU0srX_F0KpBptkaiNIoMe9IXP_tF3moRfDTAxMaiaaYsGZ-Rqu1M2qjsr63nrywRXDr_O2uEvaOeooguMmD3dQJbOhzg==), [useplunk.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFFKgVAXfHPzLhUJ67cq9_r6Q6vKweruX8nH2iwtHn1llDQ0aF0jWrV8jgxr6c1RdQSCgOHyu1O-IBzaaWcCyxvv1a0LeUzFBaiKbpg3vVfnA==), [painpointmap.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE3KEOdUmidTWZp_LcZQvhEYCjR7UepRfrswJrtoZwJobeOpQfFxw8w7j1v2SyD4fOfM9R3lygrMeu7VxF367Ugy0KlBbj6GklCZPvE9TPv_zSyj6u8ThrMNRchw44hO656OXcB6jGzYUsmW8dSj-iJTbs=)).\n  - `insufficient_adoption` — Risk of weak switching/adoption because existing indie paid tools, free creator tiers, and self-hosted OSS already serve the described job; distinct from category `no_pmf`, which is *not* supported since incumbents monetize successfully ([gappsy.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGVZoksBkJQ7AiDnjKus5QFvS-OMqep3QsWwe5IhRJBcNs_KaQtknKtz7jlXNefhL2KClbMaXp4eTe0LehhWroGPQD-BWDqTd20wFmZDTAv2h1FUTAhT8Bd9HQgdsr_), [sequenzy.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFeR_qUxwpuGVAQBSO8CUNeHec3H4-2Sajcr8TwndCu_uvhCqUxt77SnVt0IKvm-aM6Uh3dPYCaCFAecBOHVtdmZifjGnq75olkETZMj2NqT4xX16W-X-GpLtQx-MoKVGWCG_TqzHArIDOACxm5P_TfxDzcya08), [emailoctopus.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEyRN66ehgjXKC7EfxK0uCglvPrvva_F0R60Xt4GGzM4uFRS-IT54F7uhZ_riPb2vC9KUuakAmbIePb0tt2QsSWrcAilp2k-TSjqewIbMfKtO0VKpydPZYlWqGY3EicVOeh4tbLK20iN-In78yX)).\n- **Unassessed internal risks (requires private founder data):** `Ran Out of Cash` (runway, burn, fundraising capacity), `Team/Founder Conflict` (co-founder governance, alignment, decision rights), plus internal COGS (hosting, deliverability ops, support load), CAC/channel payback, customer churn, and lost-deal reasons.\n- **Fate of specific matching startups in search results:** No identical independent developer-focused Markdown+CLI newsletter startup was found shut down—the closest match, **Buttondown**, remains active and bootstrapped. Two adjacent minimalist/creator newsletter platforms acquired by larger companies were shut down: **Revue** (acquired by Twitter in 2021, sunsetted by X/Twitter in January 2023; [narrareach.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE7iBTacQmURD05IoQVm681slcB3SOsOzze2TMh_LNxe67obocVmZ2KKrr9Azp1X-Iwgnp7ztx2v78pdRJIy4Y4pAeemzd05bkUnQFfMN9Ae169KFkBTWWqYZ6BOHuclD0UyZpYZJSJoUvCkwi8Bk=)) and **TinyLetter** (acquired by Mailchimp in 2011, discontinued February 29, 2024 as a free, low-revenue tool misaligned with Mailchimp's commercial focus; [emailoctopus.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEyRN66ehgjXKC7EfxK0uCglvPrvva_F0R60Xt4GGzM4uFRS-IT54F7uhZ_riPb2vC9KUuakAmbIePb0tt2QsSWrcAilp2k-TSjqewIbMfKtO0VKpydPZYlWqGY3EicVOeh4tbLK20iN-In78yX), [ecosend.io](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFz-WtNpw3RpOgE79-O7iVNOMt7O4IBuD95GcAJCvARbBMP6S0iKdgR7zkIjYrFZQYX4DkfG8zn9n0fJEok-lb2ZcW0TW_oQRYvDc2fuz0uwdzbg2yo_p8F2UvKC0EldHhfo2fpQG2dC7170EjS6Juc-W37mE-ezWGkBlj85CM=))."
+}
