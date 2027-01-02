@@ -5,6 +5,8 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-02
 
+- docs(eval): add PR #17-19 audit and clean 12-session chat baseline v2 ([`72a7cd7`](https://github.com/0xEl1yahu/falsify-mcp/commit/72a7cd7d09e28eac4b9cb703c6f4408f7eec03a4))
+- Merge pull request #19 from 0xEl1yahu/feat/eval-v3-baseline-run ([`cb004c7`](https://github.com/0xEl1yahu/falsify-mcp/commit/cb004c7c3e51a75905205bb5e820c26fe2218fea), PR [#19](https://github.com/0xEl1yahu/falsify-mcp/pull/19))
 - feat(eval): record first genuine E0 vs real-MCP E3 baseline run (PR-3) ([`5b95ca9`](https://github.com/0xEl1yahu/falsify-mcp/commit/5b95ca9176b2d19ec1e39fa47b1d432c4afc867a))
 - Merge pull request #18 from 0xEl1yahu/data/eval-v3-baseline ([`ea99476`](https://github.com/0xEl1yahu/falsify-mcp/commit/ea99476f3f63d5c917e785aade7021d04c911877), PR [#18](https://github.com/0xEl1yahu/falsify-mcp/pull/18))
 - data(eval): add verified v3-baseline cohort with frozen pre-cutoff evidence ([`de33f99`](https://github.com/0xEl1yahu/falsify-mcp/commit/de33f99357864a5efdc78a3d190ea3d3b63cd95e))
