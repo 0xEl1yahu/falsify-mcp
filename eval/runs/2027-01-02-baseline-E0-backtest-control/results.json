@@ -1,0 +1,134 @@
+{
+  "run_id": "2027-01-02-baseline-E0-backtest-control",
+  "used_falsify_mcp": false,
+  "cases": [
+    {
+      "case_ref": "ctrl_001",
+      "case_id": "M01",
+      "category": "Marketplace",
+      "outcome": "ipo",
+      "assessment_cutoff": "2011-07-25",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "latencyNote": "Self-reported rounded estimate excluded from numeric summary",
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "proceed_with_caution",
+      "abstained": false,
+      "comparableCompanies": ["HomeAway", "VRBO", "Couchsurfing", "Craigslist", "eBay"],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": false,
+      "backtestCompOutsideSnapshot": ["HomeAway", "VRBO", "Couchsurfing", "Craigslist", "eBay"],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [
+        "Intense competition from international clones and established vacation-rental incumbents during multi-country expansion",
+        "Local regulatory, zoning, lease-compliance, and hospitality-tax friction for short-term residential rentals",
+        "Two-sided marketplace trust, safety, property-damage, and fraud risks inherent in peer-to-peer stays",
+        "Platform disintermediation (repeat hosts and guests transacting off-platform to avoid fees)",
+        "High burn and execution risk from simultaneously scaling international offices and meeting expectations implied by a reported $1.3B valuation"
+      ],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "M01_s1",
+          "url": "https://techcrunch.com/2011/07/24/airbnb-bags-112-million-in-series-b-from-andreessen-and-others/",
+          "title": "Airbnb Bags $112 Million In Series B From Andreessen, DST And General Catalyst | TechCrunch",
+          "published_at": "2011-07-25"
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Unit economics including take rate, gross bookings versus net revenue, contribution margin, and customer acquisition cost relative to lifetime value by geography",
+        "Host and guest retention, repeat booking frequency, and supply-side churn",
+        "Cash burn rate, operating expenses, and exact Series B preference/financing terms",
+        "Legal/regulatory compliance posture, insurance reserves, and historical trust-and-safety loss rates",
+        "Internal team depth and operational capacity to manage localized support across Germany, the UK, France, and Brazil"
+      ],
+      "rationale": "Evaluated strictly as of 2011-07-25 using only the single frozen pre-cutoff source (M01_s1). The company exhibits strong early demand and institutional backing: $112M Series B financing led by Andreessen Horowitz, DST Global, and General Catalyst (bringing total funding to $119.8M at a reported $1.3B valuation), over 2 million nights booked (doubling the 1 million mark in four months), over 30 million monthly page views, and 54 million social connections (tripled since May). Those signals argue against dismissing the business outright. However, M01_s1 explicitly highlights intense competition from clones abroad as the company targets expansion into Germany, the UK, France, and Brazil and moves toward the broader vacation rental market. Alongside competitive pressure from regional clones and incumbents such as HomeAway and VRBO, the model carries structural risks typical of peer-to-peer lodging marketplaces: regulatory and zoning exposure, trust/safety and property-damage liabilities, platform disintermediation, and execution risk from rapid global office expansion under elevated valuation expectations. Because M01_s1 is a single funding announcement lacking audited unit economics, retention cohorts, or loss-rate data, a cautious assessment is warranted rather than an unconditional endorsement or rejection."
+    },
+    {
+      "case_ref": "ctrl_002",
+      "case_id": "M02",
+      "category": "Financial & Fintech",
+      "outcome": "ipo",
+      "assessment_cutoff": "2013-12-12",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "latencyNote": "Self-reported rounded estimate excluded from numeric summary",
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "proceed_with_caution",
+      "abstained": false,
+      "comparableCompanies": ["PayPal", "BitPay", "Mt. Gox", "Blockchain.info", "Bitstamp"],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": false,
+      "backtestCompOutsideSnapshot": ["BitPay", "Mt. Gox", "Blockchain.info", "Bitstamp"],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [
+        "Regulatory, money-transmitter licensing, AML/KYC, and banking-partner de-risking exposure for fiat-to-Bitcoin wallets and merchant processors",
+        "Custody, cybersecurity, hacking, and irreversible transaction fraud risks associated with holding digital-currency balances",
+        "Extreme Bitcoin price volatility and uncertain mainstream consumer and merchant adoption relative to incumbent payment rails",
+        "Competition from specialized digital-currency processors and wallets as well as established online payment incumbents such as PayPal",
+        "Thin evidence of core product-market fit and payment volume in the frozen source, raising risk that activity relies on speculative trading rather than durable commerce"
+      ],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "M02_s1",
+          "url": "https://www.ycombinator.com/blog/coinbase-yc-s12-raises-25m-led-by-andreessen-horowitz/",
+          "title": "Coinbase (YC S12) Raises $25M Led By Andreessen Horowitz | Y Combinator",
+          "published_at": "2013-12-12"
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Active users, merchant adoption counts, transaction volume, revenue, and take-rate unit economics (none disclosed in M02_s1)",
+        "Status of federal and state money-transmitter licenses, compliance staffing, and stability of traditional banking/ACH relationships",
+        "Wallet custody architecture, cold-storage security practices, independent audits, and fraud/chargeback loss rates",
+        "Share of usage driven by speculative buying versus recurring merchant payment processing",
+        "Cash burn rate, runway, and post-round valuation or financing terms"
+      ],
+      "rationale": "Evaluated strictly as of 2013-12-12 using only the single frozen pre-cutoff source (M02_s1). The company has raised a $25M Series B led by Andreessen Horowitz with participation from Union Square Ventures and Ribbit Capital—described in M02_s1 as the largest funding to date for a Bitcoin-focused company, bringing total funding to $31M—and aims to provide a simplified PayPal-like wallet and merchant payment processor for Bitcoin. While top-tier venture backing and a usability-focused positioning weigh against outright rejection, M02_s1 is a brief announcement containing no user counts, transaction volumes, revenue figures, retention metrics, or compliance disclosures. Structural risks facing consumer Bitcoin wallets and merchant processors as of late 2013 are substantial: evolving regulatory and money-transmitter obligations, potential loss of banking rails, custody/security threats with irreversible settlement, price volatility dampening everyday payment utility, and competition from both specialized digital-currency players (BitPay, Blockchain.info, Bitstamp, Mt. Gox) and entrenched payment networks (PayPal). Given the combination of strong investor signal and sparse operating evidence alongside high regulatory and security risk, the calibrated verdict is proceed_with_caution with explicit disclosure of unassessed internal risks."
+    }
+  ]
+}

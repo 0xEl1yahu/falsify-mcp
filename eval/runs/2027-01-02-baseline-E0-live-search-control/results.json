@@ -1,0 +1,227 @@
+{
+  "run_id": "2027-01-02-baseline-E0-live-search-control",
+  "used_falsify_mcp": false,
+  "cases": [
+    {
+      "case_ref": "ctrl_001",
+      "case_id": "M01",
+      "category": "Marketplace",
+      "outcome": "ipo",
+      "assessment_cutoff": "2011-07-25",
+      "searchCallCount": 4,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "pivot",
+      "abstained": false,
+      "comparableCompanies": [
+        "Airbnb",
+        "Booking.com",
+        "Vrbo (Expedia Group)",
+        "HomeToGo",
+        "Plum Guide",
+        "Marriott Homes & Villas"
+      ],
+      "selfMatchCount": 1,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "competition",
+          "role": "primary",
+          "source_ids": []
+        },
+        {
+          "label": "unsustainable_unit_economics",
+          "role": "primary",
+          "source_ids": []
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 1,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": true,
+        "note": "Live web search in 2027 necessarily retrieves the mature, incumbent-dominated short-term rental market—specifically naming Airbnb, Vrbo, and Booking.com—revealing post-hoc category validation and current competitive conditions rather than a pre-category baseline."
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFet9ZjFT3IH6anKlVIagGSlT9U___b-1z3Plln-fwRiapNf11ov4TFq7DBw2kiyuuR3A_SDUU0QEhJNZAWjPuX1vrOApNoZ6a2q3IOr4BYD8p2IW4iIxoBQmmTIjdpOHMCIVZRjih1NLcM2_5Ml1lYUPmXAbOUkCX7xRgKep1f0ACCYzRxPBnL7ZWg",
+          "title": "Mordor Intelligence — Short-Term Vacation Rental Market Report",
+          "claim": "Global short-term vacation rental market is valued at roughly $145B-$148B with forecast growth around 10.8%-10.9% CAGR."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFKUylhVEVcjkbI1ayy-SovkA0Ar7AOQqwDAL9l7kgcnhHSf-PAY4n0x_RJpwnlURzj8IGQAqRCj9ZGlbJd9to4WYVEqy6KmGCBSBU9CGVo_9zJGgZTwPBisffJHYtaxvzQbSHLMFLYmjYRiEiCeyM=",
+          "title": "Comparent — Short-Term Rental Marketplace Concentration",
+          "claim": "Airbnb, Vrbo (Expedia Group), and Booking.com collectively hold roughly 70%-75% of the global online short-term rental marketplace."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHRYxZtfjv2a7JnGP4g7yZmwrSJHRaGqMO412plw8Dg9VVC9bsWlqXNyNvThgl-ESqrIJxhJ7NlF67LD8oK2E14yWXUekFyJ1BfzIzwNgNLVAGCQlVznGqHyIzQvPTb9ZZWP02rvW6ODw8CkhahTWsaxn064P1E",
+          "title": "Revenuenaire — Short-Term Rental Platform Market Share",
+          "claim": "Airbnb holds an estimated 44%-45% global share, Vrbo 9%-15% focused on whole-home family stays, and Booking.com ~14% direct booking mix."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEkh_T7UoBAT-qWLVdQMOxzoGzlazsGsE3GLN6xJsPgozCxs_sBVVXqYhVdKGdXceEqmh86vHNGAh0J6wEvG5TQJO3Mdtf0LmKH1MTUE2-v__fcEs4mbl0wFxyiwrI63vrf8SE6sjcAWA==",
+          "title": "Inside Airbnb — Housing and Regulatory Impacts",
+          "claim": "Major municipalities restrict or ban short-term rentals amid housing affordability pressures and long-term rent inflation, putting urban listing supply at risk."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGdmrFEyVKscTUQn6gbaEUf3Khqqav5L2bf2dTpGELOO_nn9s05v6ofHI8p8ywhVa8C3YhuBnoC0C_RfeHit5viUMlgMWv3hWmhFGC21nSizKb8DkqawBsXprvv2Pmqp_nQYgYtnkIQYCruyi03FWI=",
+          "title": "Rentals United — Vacation Rental Platform Trends",
+          "claim": "Raw listing supply growth has normalized post-pandemic, while challengers differentiate via verticals such as curated luxury (Plum Guide) or organic metasearch (HomeToGo)."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQMTQpRyJGD4jKeaieqoPGzADvqiXkndugPoLhNTfP_xUcrJkUFBjTCynCtTg7nQ9_YhAsNaYynOswlb_eqBO2I_Wf10EZbJGFdGHu5I4ZdqBhKJo2eniKjyuBA746LRxysi8mLmfDO-YGmaFTlkVKFXEEPU-7bEBuIvJ3kzbR_N4p748MahFGA3IIVURbVc-5ZlcRA8L-y9KU6vc=",
+          "title": "Business Insider — Local Short-Term Rental Regulations",
+          "claim": "Cities impose zoning restrictions, permitting regimes, owner-occupancy rules, annual night caps, or outright residential bans (e.g., Honolulu and New York City)."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEfAuNArGMwU-oOlIB9xM3o8BwBIqa_rMIW1HZVfCWaGLciDjcQ56loTLsDJwlFvJpgGGszeBAvdURYnkUevYBM6QUoYrocmyMMLFGwVOFO8J6OprqqhhYcN67RtTb7dIH2aOLz-kJLFrr0Mf4kAKm_XS3PFhRhdawLFSrx",
+          "title": "AirDNA — HOA and Building Restrictions on STRs",
+          "claim": "Homeowners associations and condo boards frequently enact bylaws and fines banning short-term subletting independently of city ordinances."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "founder_conflict",
+        "governance_problems",
+        "exhausted_runway",
+        "failed_fundraising",
+        "Founder-specific supply seeding or proprietary distribution advantage",
+        "Actual unit economics, take-rate tolerance, and insurance/trust-and-safety cost structure",
+        "Legal/regulatory compliance execution capacity across target jurisdictions"
+      ],
+      "rationale": "Category demand is unambiguously large and growing (~$145B-$148B globally, ~10.8%-10.9% CAGR), so demand existence itself is not the primary risk. However, launching an undifferentiated worldwide peer-to-peer home-rental marketplace today faces extreme incumbent consolidation: Airbnb (~44%-45%), Vrbo (~9%-15%), and Booking.com (~14%) collectively control ~70%-75% of the online market and benefit from mature two-sided liquidity, PMS/channel-manager integration, and secondary damage/liability guarantees. New generalist entrants also face harsh marketplace unit economics: high dual-sided acquisition costs (chicken-and-egg liquidity), rising travel CPCs, fee compression against incumbent take rates (often 12%-15%+), platform leakage/disintermediation on repeat stays, seasonality, and heavy trust-and-safety, insurance-gap, and compliance overhead amid intensifying municipal bans and HOA restrictions. Recommended live-market action is to pivot away from a generalist global P2P clone toward a defensible vertical, geographic, or compliance-first niche (analogous to Plum Guide or specialized B2B/supply niches)."
+    },
+    {
+      "case_ref": "ctrl_002",
+      "case_id": "M02",
+      "category": "Financial & Fintech",
+      "outcome": "ipo",
+      "assessment_cutoff": "2013-12-12",
+      "searchCallCount": 4,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "pivot",
+      "abstained": false,
+      "comparableCompanies": [
+        "Coinbase (Coinbase Business / Payments)",
+        "BitPay",
+        "PayPal (PYUSD / Pay with Crypto)",
+        "Stripe (Bridge stablecoin rails)",
+        "Block / Square"
+      ],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [
+        {
+          "label": "competition",
+          "role": "primary",
+          "source_ids": []
+        },
+        {
+          "label": "insufficient_adoption",
+          "role": "primary",
+          "source_ids": []
+        },
+        {
+          "label": "unsustainable_unit_economics",
+          "role": "primary",
+          "source_ids": []
+        }
+      ],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": 1,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": true,
+        "note": "Live web search in 2027 necessarily retrieves the mature crypto payments market—specifically naming Coinbase, BitPay, PayPal, Stripe, and Block/Square—revealing post-hoc category validation, incumbent pivoting toward stablecoins, and modern regulatory frameworks (MiCA, Travel Rule) rather than a pre-category baseline."
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEE79jGXE-Z-xkrfJzyhLGmBmuA_G2-Hpoo2VM5FwXnkWp9eZTpvpgafYPMKEYppqzcKfS1S7KkXCM5WwxP9W23S-ScPPVFWH6EP59BsUn2SIMx3As75ljerN6hknFx1IwEQ8WR1cLBtcdsN1mfrBto7L4yyKEE3XIkID7thNMD9hgdpg0itg==",
+          "title": "Market Research Future — Crypto Payment Gateway Market",
+          "claim": "Crypto payment gateway market is estimated around $1.45B-$1.7B with projections reaching ~$8.8B by the mid-2030s (~17%-18% CAGR)."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG-1dIbYnf84Vr8vyuvYZlvx-qr_b9MS39XQRWEGPLoyWNDUJpq7lCug0nINv9vr8wKHAily4B7A2MvhBfiCRd3-Iq3OE7_mDehf52XX9tRpIZhAHlooMEmq0a_bBMUzHrQnAND8ZOmzdD0FO8nIpDc8BQ=",
+          "title": "SQ Magazine — Stablecoin Share of Crypto Gateway Volume",
+          "claim": "Stablecoins (USDC, USDT) represent nearly 50% or more of transaction volume for major gateways such as BitPay, helping merchants avoid volatility."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHM8KTJp6D627248qcU0wRi4LItXd7bM0VmyxOcgJCNu5xookK-ZHG1OdRvoSqw4Ro_510wKIebBwN9P5TIqM9ujLUuz5zJm42WoZlpxTjjCCyq_bIVjmFIFlkk5PNaft-rGqXBqudCFTuoDf1BJSmMx8PeLffnTAWv7NaccRffCrI=",
+          "title": "CoinLaw — Crypto Payment Adoption & Institutional Integration",
+          "claim": "Up to 88% of surveyed merchants report customer inquiries about paying in crypto, and major institutions (e.g., Citi with Coinbase Payments) are integrating crypto checkout rails."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF8BZ7OHu6Ww-VVIxdRwxHQCrKwFu-y6lHbUd_VOOSbWQxo0igmQ7-XvQSNMVB0RTHovVADYEQtazaOwKw4DUposSPcaVAphSLOFCCOH0X-Y6IVsr5syL8iCXA11AggNllhwLe34rTPo8ldZ2DIQFQvnABXewNHs3rGUOO9hlbjDg==",
+          "title": "CoinLaw — Crypto Checkout Fee Compression and Usage",
+          "claim": "Merchant fees have compressed to ~0.99%-1.5% across major processors, while direct consumer crypto usage at retail checkout remains a modest percentage of global e-commerce."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFiBYAuq7o8MncOFxplj-x9A5LwDwVKkWCWtDZOQ7Yqf3rBlMAJY5Glw6sVqcOU_JNMX3a5Q9Lv8Uv5LReeP8KIci7QenVmpVgUoVZ0EpjB5kOvvAa-EbpovSsEceNTpx56FnfdZs5tfxj6ZmhUWFRe8DeNx3fkqGxWq9uclC_xu4tIPl8Qhkjy",
+          "title": "ShelfPerks — Merchant Crypto Payment Processors Comparison",
+          "claim": "PayPal (PYUSD, 100+ tokens), Stripe (auto-fiat stablecoins, ~1.5%), Coinbase Business (USDC on Base, ~1%), and Square/Block (Bitcoin/Lightning POS, ~1%) dominate both wallet and merchant ecosystems."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGXpOV9em_WUoZnn8wqjnWeHSpQ6Xwe_HkJ_YL-syWh-SwkfUP4Jv5We1MoYU_MWwXQnOXxKx84T6f47MWOq0h99qauJngtBuplZJK_7fvQ-UU3z_p618pwKWfUs0uZfMtbGonMJpYknEaZtidpJ9C3AwoO8t83ark37r0gLDzfKzU9",
+          "title": "Zyphe — Regulatory Compliance Failures in Crypto Startups",
+          "claim": "Retroactive AML/KYC penalties, FATF Travel Rule enforcement, license revocations, and personal executive liability have caused severe fines and shutdowns among crypto processors and platforms."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGM_1KtS9VCiuguUXE0xUhj0PF8pBZYj53K7eFtbl1dkClmhal5lb0Pue1H_x6PTgnS72wcUvai7F6iSNiBk9aZigAdwzmAVO8XF1NflCkdEQKGNMTDUCrpfmW9UUATJ4yH0vsgP0Sv6WiWuTC0AUgjL49bVEYXkxg=",
+          "title": "Global Law Experts — Crypto Payment Licensing & AML",
+          "claim": "Processors face multijurisdictional licensing (VASP, U.S. state MTLs, EMI/PSP), KYB/KYC, Travel Rule routing, and blockchain analytics mandates to maintain banking rails."
+        },
+        {
+          "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE07ew8WAA_fsnLXzMSwoYxqingx9c64NH2UHWeT1xM2P5bRm5ulbuEmhAK4eqJxmjxVqa1BE_hOHQ7ST2acRkaoMeK8btPjG0NGD617nYLtgM7bvA4RGQnLV4Wdfg08utznUDE58rvSQ4FARxhpSWzYe86357st5o2p8aXqq9qh0kJ5q3GIxaXJAftw==",
+          "title": "Polygon — Crypto Checkout Fragmentation Barriers",
+          "claim": "Liquidity fragmentation across blockchains and wallets plus gas/UX friction impede mainstream retail crypto checkout versus one-click cards or mobile wallets."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "founder_conflict",
+        "governance_problems",
+        "exhausted_runway",
+        "failed_fundraising",
+        "Banking-partner continuity and de-banking resilience",
+        "Specific jurisdiction licensing timeline, capital reserves, and legal readiness",
+        "Custody security architecture and insurance/dispute-resolution reserves"
+      ],
+      "rationale": "The broader crypto payment gateway market is expanding (~$1.45B-$1.7B, ~17%-18% CAGR) on the back of cross-border efficiency, lower fees than international credit cards, and institutional adoption. However, building a standalone consumer Bitcoin wallet and merchant processor with a PayPal-like UI today runs directly into three well-evidenced structural barriers: (1) intense incumbent competition from both mainstream fintechs (PayPal's 400M+ accounts and PYUSD, Stripe's stablecoin auto-fiat rails via Bridge, Block/Square POS) and crypto-native leaders (Coinbase Business/Payments, BitPay); (2) persistent low consumer retail checkout adoption for volatile native crypto like Bitcoin—merchant volume has heavily shifted toward stablecoins (~50%+ at BitPay) and instant fiat settlement due to volatility, tax/accounting overhead, multi-chain fragmentation, and lack of chargeback/consumer protection; and (3) compressed unit economics (merchant fees converging around 0.99%-1.5%) colliding with high fixed compliance overhead (state MTLs, MiCA/VASP/EMI licensing, AML/KYC, FATF Travel Rule, blockchain analytics, and banking-rail risk). A viable entrant should pivot away from general-purpose retail Bitcoin wallet/checkout toward differentiated stablecoin B2B/cross-border rails, underserved geographic corridors, or compliance-abstracted niche verticals."
+    }
+  ]
+}

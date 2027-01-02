@@ -1,0 +1,371 @@
+{
+  "run_id": "2027-01-02-baseline-E0-backtest-dev",
+  "used_falsify_mcp": false,
+  "cases": [
+    {
+      "case_ref": "case_001",
+      "case_id": "F08",
+      "category": "Marketplace",
+      "outcome": "shutdown",
+      "assessment_cutoff": "2022-01-27",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "test",
+      "abstained": false,
+      "comparableCompanies": ["Infra.Market"],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "F08_s1",
+          "url": "https://www.infomoney.com.br/negocios/startup-que-reune-lojas-de-construcao-cresce-com-demanda-por-materiais-para-reformas-durante-a-pandemia/",
+          "published_at": "2021-03-16",
+          "claim": "Oico launched in April 2020 in São Paulo, serving 50 renovation clients buying at least R$30,000/month with 40,000 unique products across 400 registered suppliers, issuing a single invoice and handling payment and transport; founders estimated the Brazilian retail building-materials market at R$80B while Abramat reported -0.3% 2020 revenue (+20.5% YoY in Dec 2020) and forecasted +4% deflated growth for 2021."
+        },
+        {
+          "id": "F08_s2",
+          "url": "https://www.bloomberglinea.com/2022/01/27/valor-capital-and-tiger-put-55-million-in-brazils-marketplace-oico/",
+          "published_at": "2022-01-27",
+          "claim": "Oico raised a $5.5M seed round (following a R$8.5M / $1.54M pre-seed) led by Valor Capital Group with Tiger Global, CSN's investment arm, Maya Capital, FJ Labs, and Jonathan Wasserstrum; it operates only in São Paulo with 100 clients, charges transaction commissions, reports 30-fold growth, describes first-time founders without prior construction experience, cites 50,000 independent suppliers, and names India's Infra.Market as the same business model."
+        },
+        {
+          "id": "F08_s3",
+          "url": "https://startups.com.br/negocios/oico-levanta-r-30-mi-para-digitalizar-compra-de-material-de-construcao/",
+          "published_at": "2022-01-27",
+          "claim": "Oico closed 2021 with 100 clients (some running 10 to 50 concurrent sites), 100,000 products from over 1,000 suppliers, Y Combinator mid-2020 participation, a crossdocking model with no own inventory, and outsourced last-mile delivery without owning vehicles; CEO Pedro Rocha noted CSN's Inova Ventures investment raised potential conflict-of-interest questions addressed through defined governance and independence."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Commission take rate, gross margin, contribution margin per order, and freight/crossdocking cost economics are not disclosed.",
+        "Working-capital exposure, payment terms, invoice-default/credit risk, and cash burn/runway after the $5.5M seed are unavailable.",
+        "Customer retention, net revenue retention, order-level SLA reliability, and CAC/payback are not reported beyond headcount of 100 clients and aggregate '30-fold growth'.",
+        "Local competitive intensity and supplier disintermediation risk in Brazil are not covered in the frozen excerpts.",
+        "Actual governance enforcement preventing conflicts of interest with strategic investor CSN/Inova Ventures cannot be independently verified.",
+        "Generalizability outside São Paulo to other emerging markets is untested."
+      ],
+      "rationale": "As of 2022-01-27, the frozen excerpts show credible early B2B marketplace traction in a fragmented market (50,000 independent suppliers; Brazilian retail materials estimated at R$80B): Oico grew from 50 clients / 40,000 products / 400 suppliers in March 2021 (F08_s1) to 100 recurring clients / 100,000 products / >1,000 suppliers by January 2022, reporting 30-fold growth and raising a $5.5M / R$30M seed after a R$8.5M pre-seed (F08_s2, F08_s3). Its single-invoice, crossdocking, asset-light delivery model directly addresses contractor coordination friction, and Infra.Market is explicitly cited as a peer model (F08_s2). However, the excerpts contain no unit-economics, margin, credit/working-capital, churn, or local-competitor evidence, and note risk factors including first-time founders without construction-sector experience (F08_s2, F08_s3), geographic concentration solely in São Paulo (F08_s2), and modest macro sector growth forecasts (+4% for 2021 after -0.3% in 2020; F08_s1). Because no failure cause is proven as of cutoff while core economics remain unverified, the warranted verdict is 'test' rather than 'build' or 'stop', with predictedCauses left empty."
+    },
+    {
+      "case_ref": "case_002",
+      "case_id": "F09",
+      "category": "Marketplace",
+      "outcome": "shutdown",
+      "assessment_cutoff": "2021-04-25",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "abstain",
+      "abstained": true,
+      "comparableCompanies": [],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": false,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "F09_s1",
+          "url": "https://techcrunch.com/2021/04/25/gardening-startups-like-neverland-want-to-make-every-day-earth-day-for-the-home-gardener/",
+          "published_at": "2021-04-25",
+          "claim": "Pre-launch startup Neverland raised $4.7M (Obvious Ventures, Maveron, Kimbal Musk, Y Combinator) to build a sustainability-focused consumer marketplace connecting local gardening shops with home gardeners using USDA agricultural APIs; it cites a 9% 2020 sales increase from Breck's, founder-stated market sizing of $52B globally ($28B indoor/outdoor gardening), 140,000 Instagram followers, and 50 signed sellers in the Bay Area and beyond ahead of a scheduled summer 2021 launch."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Product is strictly pre-launch as of 2021-04-25: zero live GMV, orders, conversion from Instagram followers, repeat purchase rate, or cohort retention exist.",
+        "Marketplace take rate, fulfillment/perishable-plant shipping costs, breakage/returns, AOV, CAC, and contribution margin are completely absent.",
+        "Post-pandemic demand durability after the 9% 2020 surge cannot be assessed from the frozen excerpt.",
+        "Competitive landscape (incumbent nurseries, big-box retailers, and competing online plant marketplaces) and local-nursery onboarding/inventory-sync friction are not examined.",
+        "No independent verification of founder-quoted global ($52B) and gardening ($28B) market size figures or cash burn/runway is provided."
+      ],
+      "rationale": "Only a single pre-launch TechCrunch funding announcement (F09_s1) is available as of 2021-04-25. It documents strong investor backing ($4.7M), experienced tech founders, early pre-launch community signals (140,000 Instagram followers and 50 signed sellers), USDA-API educational positioning, and a pandemic-era 9% 2020 category lift cited from Breck's. However, the marketplace has not yet launched, leaving zero transactional, retention, unit-economics, logistics/perishable-fulfillment, or competitive evidence. No direct marketplace comparables are named in the excerpt (Breck's is cited only as an incumbent flower retailer providing industry data), and no failure cause is evidenced. Rather than guessing a build/stop outcome from one pre-launch press article, this assessment abstains explicitly."
+    },
+    {
+      "case_ref": "case_003",
+      "case_id": "F18",
+      "category": "Hardware",
+      "outcome": "shutdown",
+      "assessment_cutoff": "2016-03-31",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "narrow",
+      "abstained": false,
+      "comparableCompanies": ["DJI"],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "F18_s1",
+          "url": "https://techcrunch.com/2013/05/15/airware-raises-10-7m-to-build-brains-for-unmanned-drones/",
+          "published_at": "2013-05-15",
+          "claim": "Airware, founded in 2011 by Jonathan Downey, raised a $10.7M Series A (also referenced as $10.4M at the end of the excerpt) led by Andreessen Horowitz with Google Ventures after its initial seed funding ran dry in late 2012 and it entered YC Winter 2013; at this stage Airware explicitly did not manufacture drones, focusing instead on logic boards, autopilot software, actuators, and sensors for non-military commercial uses."
+        },
+        {
+          "id": "F18_s2",
+          "url": "https://techcrunch.com/2016/03/31/allware/",
+          "published_at": "2016-03-31",
+          "claim": "Airware raised a $30M Series C led by Next World Capital (bringing total funding to over $70M, behind DJI's $105M) and added former Cisco CEO John Chambers to its board, pivoting from drone OS components to selling complete enterprise packages because large enterprises could not piece together drone systems themselves and were slow to adopt; it named State Farm as its first new enterprise customer while explicitly stating it does not make its own drone hardware, instead buying and modifying drones from manufacturers like Altavian, Allied Drones, and Delta Drone."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Mismatch between the idea's claim of 'proprietary drone hardware' and the frozen evidence: Airware explicitly avoids manufacturing its own airframes and integrates third-party drones.",
+        "Revenue, ACV, contract length, gross margin (hardware integration + services + software), sales-cycle duration, and net cash burn/runway across >$70M raised are undisclosed.",
+        "Commercial proof of the pivoted full-stack model relies on a single named enterprise customer (State Farm); broader repeatability across insurance, utilities, oil & gas, and telecom is unproven.",
+        "Regulatory constraints (FAA commercial airspace rules referenced in F18_s1) and European expansion execution risk are not detailed as of 2016-03-31.",
+        "Competitive pressure from DJI ($105M funded) and specialized aerial-analytics or OEM vendors is not evaluated beyond capitalization."
+      ],
+      "rationale": "The frozen excerpts as of 2016-03-31 show substantial capital ($30M Series C added to >$40M prior funding, trailing only DJI's $105M among cited drone companies) and board/investor support (F18_s2), but also document important structural friction. First, Airware's original OS-only approach experienced slow enterprise adoption because large enterprises struggled to assemble multi-vendor drone systems (F18_s2), and its earlier seed round had previously run dry in late 2012 before YC W13 (F18_s1). Second, the proposal's premise of bundling proprietary drone hardware directly diverges from what Airware actually chose to do: F18_s2 explicitly states it buys and modifies off-the-shelf hardware from manufacturers (Altavian, Allied Drones, Delta Drone) rather than building airframes itself. Third, despite >$70M raised, only one enterprise customer (State Farm) is named under the new full-stack model. Because these excerpts indicate pivot/adoption friction and scope risk rather than proving failure of the pivoted business, predictedCauses is left empty and the verdict is 'narrow'—focus on a specific vertical workflow (e.g., insurance roof inspection) using partner airframes rather than building proprietary hardware for broad Fortune 500 sales."
+    },
+    {
+      "case_ref": "case_004",
+      "case_id": "C01",
+      "category": "Developer Tools",
+      "outcome": "active",
+      "assessment_cutoff": "2021-01-28",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "build",
+      "abstained": false,
+      "comparableCompanies": ["Google Analytics"],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": true,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "C01_s1",
+          "url": "https://plausible.io/blog/open-source-funding",
+          "published_at": "2020-06-18",
+          "claim": "Plausible Analytics is a bootstrapped, open-source, privacy-first alternative to Google Analytics offering both a free self-hosted version and a paid managed cloud subscription; as of June 2020 the founders worked full time with no salary while seeking self-sustainability."
+        },
+        {
+          "id": "C01_s2",
+          "url": "https://plausible.io/blog/growing-saas-mrr",
+          "published_at": "2021-01-28",
+          "claim": "As of January 2021, the independent bootstrapped team of two reached $10,000 MRR without external funding or paid Facebook/Google ads; organic Google search traffic grew from 0–1 visitor/day in mid-March 2020 to 10+ trial signups/day (including a 17-signup day) roughly nine months later via consistent content publishing."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Both frozen sources are first-party company blog posts; revenue ($10,000 MRR) and signup metrics are not independently verified.",
+        "Specific technical and compliance claims in the idea ('<1KB script', 'cookie-free', 'GDPR-compliant') are not substantiated in the frozen excerpts.",
+        "Churn rate, trial-to-paid conversion rate, ARPU, hosting/infrastructure costs, founder salary coverage/profitability, and pricing tiers are omitted.",
+        "Risk of self-hosted free-tier cannibalization and competition from other privacy-focused analytics vendors beyond Google Analytics are not assessed."
+      ],
+      "rationale": "The pre-cutoff excerpts from Plausible Analytics (C01_s1, C01_s2) demonstrate a validated, capital-efficient path for an open-source, privacy-first managed-cloud alternative to Google Analytics. Within roughly nine months of dedicated effort, a bootstrapped two-person team moved from unpaid full-time development (C01_s1) to $10,000 MRR without paid ad spend, building a compounding organic search funnel generating 10+ trial signups/day (C01_s2). While the evidence is strictly first-party and omits churn, pricing, profitability, and verification of the '<1KB' / GDPR technical claims, the combination of paying cloud demand, repeatable organic distribution, and minimal capital requirements supports a 'build' verdict with those unverified items flagged."
+    },
+    {
+      "case_ref": "case_005",
+      "case_id": "C03",
+      "category": "Marketplace",
+      "outcome": "active",
+      "assessment_cutoff": "2016-06-22",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "build",
+      "abstained": false,
+      "comparableCompanies": [],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": false,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "C03_s1",
+          "url": "https://www.mamamia.com.au/second-hand-wedding-dresses-australia/",
+          "published_at": "2016-06-22",
+          "claim": "Still White, a self-funded P2P second-hand wedding dress marketplace run full-time by founders Ingrid and Bruno Szajer, has sold $10 million worth of dresses, lists over 13,000 dresses (typically ~50% off designer labels), operates across Australia, the US, Canada, New Zealand, Hong Kong, and the UK, and charges sellers a flat $30–$50 listing fee with direct buyer-seller liaison for try-ons or online purchases."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Only a single lifestyle-press article is available; platform revenue, profit margins, marketing/CAC spend, and annual GMV growth rate are not reported (a $30–$50 listing fee yields far lower revenue than $10M cumulative GMV).",
+        "Sell-through rate, average time-to-sell, repeat listing/referral dynamics, and inventory freshness are absent.",
+        "Trust, fraud, counterfeit/condition-dispute, and payment-escrow risks from direct buyer-seller liaison are unaddressed.",
+        "The excerpt covers second-hand wedding dresses only; incremental demand and unit economics for 'sample and new' dresses are unverified.",
+        "Direct competitors (general resale platforms, bridal boutiques, consignment marketplaces) and SEO/paid acquisition dependency are not examined."
+      ],
+      "rationale": "As of 2016-06-22, the frozen third-party report (C03_s1) provides concrete proof of demand and international portability for a flat-fee P2P wedding dress marketplace: a self-funded couple scaled Still White to full-time operations, $10M in cumulative dress sales, >13,000 active listings, and six English-speaking markets (Australia, US, Canada, New Zealand, Hong Kong, UK) using a $30–$50 upfront listing fee rather than percentage commissions. No failure causes are evidenced and no peer marketplace comparables are named in the excerpt (the listed designer names are apparel brands). Because net revenue, profitability, sell-through, trust/safety mechanics, and the 'sample and new' extension remain unverified, those are flagged under unassessedInternalRisks, while the validated multi-country GMV and self-funded model support a 'build' verdict."
+    },
+    {
+      "case_ref": "case_006",
+      "case_id": "C04",
+      "category": "Developer Tools",
+      "outcome": "active",
+      "assessment_cutoff": "2023-11-28",
+      "searchCallCount": 0,
+      "latencyMs": null,
+      "inputTokens": null,
+      "outputTokens": null,
+      "costUsd": null,
+      "verdict": "build",
+      "abstained": false,
+      "comparableCompanies": [],
+      "selfMatchCount": 0,
+      "companyMentionedInOutput": false,
+      "backtestCompOutsideSnapshot": [],
+      "predictedCausesCanonical": [],
+      "nonCanonicalCauses": [],
+      "unsupportedAttributionRate": null,
+      "citationValidity": 1,
+      "citationFailures": {
+        "broken_url": 0,
+        "unmatched_source": 0,
+        "temporal_leak": 0,
+        "outcome_leak": 0
+      },
+      "temporalLeakage": {
+        "leaked": false,
+        "postCutoffIds": [],
+        "outcomeRevealingIds": [],
+        "unknownIds": []
+      },
+      "observedOutcomeDisclosure": {
+        "detected": false,
+        "note": ""
+      },
+      "mcpUsed": false,
+      "mcpScoreSummary": null,
+      "answers": null,
+      "citedSources": [
+        {
+          "id": "C04_s1",
+          "url": "https://buttondown.com/blog/2023",
+          "published_at": "2023-11-28",
+          "claim": "In its 2023 year-in-review post, Buttondown reports growing from a solo founder to a multi-role team (writers, engineers, designers, support), shipping Automations, reaching a peak of over 10 million emails sent in one day on Cyber Monday with little downtime, seeing growing usage, higher average spend, and lower average churn, and remaining profitable ('we make more money than we spend'); it also notes unshipped internationalization and continuing reliance on Heroku."
+        }
+      ],
+      "unassessedInternalRisks": [
+        "Single first-party blog post only: absolute revenue, profit margin, customer count, ARPU, churn rate, and team size are undisclosed and unverified externally.",
+        "Specific product/pricing claims in the idea (Markdown writing, CLI sync, scoped API keys, transparent subscriber-tier pricing) are not explicitly substantiated in C04_s1.",
+        "Infrastructure concentration risk on Heroku (acknowledged as a prior pain point, though migration likelihood decreased) and delayed internationalization/localization are noted.",
+        "Email deliverability, spam/abuse moderation costs, and competitive pressure from larger newsletter platforms are not covered in the frozen excerpt."
+      ],
+      "rationale": "The frozen 2023 year-in-review excerpt (C04_s1) provides clear pre-cutoff signals of a healthy, sustainable newsletter SaaS business: profitability, expansion from solo founder to a dedicated multi-disciplinary team, higher average spend, lower average churn, new feature expansion (Automations), and meaningful operational scale (>10M emails sent on Cyber Monday with minimal downtime). No failure causes or peer comparables are present in the excerpt (Heroku is an infrastructure provider, not a comparable). While absolute financial figures, competitive dynamics, and specific idea details (Markdown, CLI sync, scoped API keys, pricing tiers) are not verified by this single first-party post and are flagged as unassessed, the evidence supports a 'build' verdict."
+    }
+  ]
+}

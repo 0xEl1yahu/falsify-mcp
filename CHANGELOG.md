@@ -5,6 +5,8 @@ Generated deterministically from git history via `npm run changelog`. Changelog-
 
 ## 2027-01-02
 
+- feat(eval): record first genuine E0 vs real-MCP E3 baseline run (PR-3) ([`5b95ca9`](https://github.com/0xEl1yahu/falsify-mcp/commit/5b95ca9176b2d19ec1e39fa47b1d432c4afc867a))
+- Merge pull request #18 from 0xEl1yahu/data/eval-v3-baseline ([`ea99476`](https://github.com/0xEl1yahu/falsify-mcp/commit/ea99476f3f63d5c917e785aade7021d04c911877), PR [#18](https://github.com/0xEl1yahu/falsify-mcp/pull/18))
 - data(eval): add verified v3-baseline cohort with frozen pre-cutoff evidence ([`de33f99`](https://github.com/0xEl1yahu/falsify-mcp/commit/de33f99357864a5efdc78a3d190ea3d3b63cd95e))
 
 ## 2027-01-01
